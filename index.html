@@ -9,6 +9,150 @@ scripts:
 {%- assign a = site.author -%}
 {%- assign h = site.home -%}
 <div class="container">
+  {%- if h.layout == "headline" %}
+  {%- comment %} home → layout: headline — the name sits in the header, the slogan is the big title,
+       then the typewriter and About in the left column, the photo on the right.
+       Every size is in _config.yml → home (slogan_size, roles_size, about_title_size, about_size,
+       greeting_size, icon_size, photo_width, photo_ratio, hero_gap, about_gap, icons_position) {% endcomment %}
+  {%- assign tunnel_on = false %}{% if site.effects.opening_tunnel %}{% assign tunnel_on = true %}{% endif %}
+  {%- assign icons_at = h.icons_position | default: "text" %}
+  {%- capture hero_vars -%}
+  --photo-w: {{ h.photo_width | default: 440 }}px; --photo-ar: {{ h.photo_ratio | default: '4 / 5' }}; --slogan-px: {{ h.slogan_size | default: 62 }}px; --slogan-n: {{ h.slogan_size | default: 62 }};
+  {%- if h.roles_size %} --roles-px: {{ h.roles_size }}px;{% endif %}
+  {%- if h.about_title_size %} --about-title-px: {{ h.about_title_size }}px;{% endif %}
+  {%- if h.about_size %} --about-px: {{ h.about_size }}px;{% endif %}
+  {%- if h.greeting_size %} --greet-px: {{ h.greeting_size }}px;{% endif %}
+  {%- if h.icon_size %} --icon-px: {{ h.icon_size }}px;{% endif %}
+  {%- if h.hero_gap %} --hero-gap: {{ h.hero_gap }}px;{% endif %}
+  {%- if h.about_gap %} --about-gap: {{ h.about_gap }}px;{% endif %}
+  {%- if h.icons_gap %} --icons-gap: {{ h.icons_gap }}px;{% endif %}
+  {%- if h.photo_blur != nil %} --dof: {{ h.photo_blur }}px;{% endif %}
+  {%- if h.quote_offset %} --quote-y: {{ h.quote_offset }}px;{% endif %}
+  {%- if h.quote_size %} --quote-k: {{ h.quote_size }};{% endif %}
+  {%- endcapture %}
+  {%- capture hero_links %}<div class="photo-links" id="contact"{% if tunnel_on %} data-land style="--d: 1s"{% endif %}>{% include social-links.html email=true %}{% include travel-icon.html %}</div>{% endcapture %}
+  <section class="intro intro-headline" aria-labelledby="name" style="{{ hero_vars | strip }}">
+    <h1 class="visually-hidden" id="name">{{ a.name }}</h1>
+    <div class="hero{% if tunnel_on %} has-tunnel{% endif %} icons-at-{{ icons_at }}" id="hero">
+      <div class="intro-head hero-text"{% unless tunnel_on %} data-reveal{% endunless %}>
+        <div class="hero-slogan" data-land="h">{% include slogan.html %}</div>
+        {%- comment %} home → roles_style: type (the typewriter), static (just the first role, no typing) or none {% endcomment %}
+        {%- assign roles_style = h.roles_style | default: "type" %}
+        {%- if h.roles and h.roles.size > 0 and roles_style != "none" %}
+        <p class="roles{% if roles_style == 'static' %} is-static{% endif %}" data-land style="--d: 0.7s">
+          <span class="visually-hidden">{{ h.roles | join: ", " }}</span>
+          <span class="roles-text" aria-hidden="true" data-roles="{{ h.roles | jsonify | escape }}">{{ h.roles.first | escape }}</span><span class="caret" aria-hidden="true"></span>
+        </p>
+        {%- endif %}
+        {%- comment %} home → about_title_show: false hides the "About" heading only; the text stays {% endcomment %}
+        <div class="intro-about" data-land style="--d: 0.85s">
+          {%- if h.about_title_show == false %}
+          <h2 class="visually-hidden">{{ h.about_title | escape }}</h2>
+          {%- else %}
+          <h2 class="section-title">{{ h.about_title | escape }}</h2>
+          {%- endif %}
+          <div class="prose">
+            {{ h.bio | markdownify }}
+          </div>
+        </div>
+        {%- if icons_at != "photo" %}
+        {{ hero_links }}
+        {%- endif %}
+      </div>
+      <div class="hero-side{% unless tunnel_on %} reveal-delay-1{% endunless %}"{% unless tunnel_on %} data-reveal{% endunless %} data-land="photo" style="--d: 0.15s">
+        <div class="portrait hero-photo">
+          {%- comment %} effects → photo_parallax: a 3D photo with depth of field — the card tilts toward the mouse,
+               the pier behind you is blurred (home → photo_blur) and moves (home → photo_parallax_px), you stay sharp and still,
+               and a few soft light spots float in front (effects → photo_bokeh). Tilt: home → photo_tilt (degrees). {% endcomment %}
+          <div class="photo{% if site.effects.photo_parallax %} photo-px{% unless site.effects.photo_bokeh %} no-bokeh{% endunless %}{% endif %}"{% if site.effects.photo_parallax %} data-px="{{ h.photo_parallax_px | default: 12 }}" data-tilt-deg="{{ h.photo_tilt | default: 8 }}"{% else %} data-tilt{% endif %}>
+            <span class="photo-initials" aria-hidden="true">YH</span>
+            {%- if site.effects.photo_parallax and site.effects.photo_layers %}
+            {%- comment %} effects → photo_layers: you and the pier behind you move separately.
+                 images/profile-bg.jpg is the photo with you removed; images/profile-person.webp is just you {% endcomment %}
+            <span class="px-bg" aria-hidden="true" style="background-image: url('/images/profile-bg.jpg')"></span>
+            <img class="px-me" src="/images/profile-person.webp" alt="Portrait of {{ a.name }}" width="900" height="1125" onerror="this.previousElementSibling.remove(); this.src='/images/profile.jpg'; this.onerror=null">
+            <span class="px-fg" aria-hidden="true"></span>
+            {%- elsif site.effects.photo_parallax %}
+            {%- comment %} photo_layers off: the whole photo tilts as one card {% endcomment %}
+            <img class="px-me" src="/images/profile.jpg" alt="Portrait of {{ a.name }}" width="900" height="1125" onerror="this.remove()">
+            {%- else %}
+            <img src="/images/profile.jpg" alt="Portrait of {{ a.name }}" width="340" height="425" onerror="this.remove()">
+            {%- endif %}
+            <span class="glare" aria-hidden="true"></span>
+          </div>
+        </div>
+        {%- if icons_at == "photo" %}
+        {{ hero_links }}
+        {%- endif %}
+      </div>
+      {%- if tunnel_on %}
+      {%- comment %} effects → opening_tunnel; the words are home → tunnel_words (a leading * makes one orange);
+           the background behind them is home → tunnel_background: none, stars or tokens {% endcomment %}
+      <div class="hero-tunnel" aria-hidden="true" data-bg="{{ h.tunnel_background | default: 'none' }}" data-words="{{ h.tunnel_words | jsonify | escape }}"></div>
+      {%- endif %}
+    </div>
+
+    {%- if h.research.text %}
+    {%- assign sphere_on = false %}{% if site.effects.keyword_sphere and h.sphere_words and h.sphere_words.size > 0 %}{% assign sphere_on = true %}{% endif %}
+    {%- if sphere_on %}<div class="research-row">{% endif %}
+    <div class="research-wrap" data-reveal>
+      <span class="rb-halo" aria-hidden="true"></span>
+      {%- assign r_repl = false %}
+      {%- if h.research.label_style == "repl" %}{% assign r_repl = true %}{% endif %}
+      <div class="research-banner{% if r_repl %} is-repl{% endif %}" data-tilt="0.4">
+        <span class="glare" aria-hidden="true"></span>
+        {%- if r_repl %}
+        {%- comment %} Python prompt style: ">>> yu.research_interests", and the sentence below is the string it returns {% endcomment %}
+        {%- assign repl_line = h.research.repl | default: "yu.research_interests" %}
+        {%- assign repl_obj = repl_line | split: "." | first %}
+        {%- assign repl_rest = repl_line | remove_first: repl_obj %}
+        <p class="research-label research-repl"><span class="visually-hidden">{{ h.research.label | escape }}</span><span aria-hidden="true"><span class="rp">&gt;&gt;&gt;</span> {{ repl_obj | escape }}<span class="ra">{{ repl_rest | escape }}</span></span></p>
+        {%- else %}
+        <p class="research-label">{% include icon.html name="spark" %}{{ h.research.label | escape }}</p>
+        {%- endif %}
+        <p class="research-text">
+          <span class="visually-hidden">{{ h.research.text | escape }}</span>
+          <span class="research-ghost" aria-hidden="true">{% if r_repl %}<span class="rq">&#39;</span>{% endif %}{{ h.research.text | escape }}{% if r_repl %}<span class="rq">&#39;</span>{% endif %}</span>
+          <span class="research-live" aria-hidden="true">{% if r_repl %}<span class="rq">&#39;</span>{% endif %}<span class="research-typed" data-type-once="{{ h.research.text | escape }}">{{ h.research.text | escape }}</span>{% if r_repl %}<span class="rq">&#39;</span>{% endif %}<span class="caret"></span></span>
+        </p>
+      </div>
+    </div>
+    {%- if sphere_on %}
+    {%- comment %} effects → keyword_sphere: a ball of research keywords (home → sphere_words; a leading * makes a word orange); drag to turn it {% endcomment %}
+    <div class="kw-sphere" role="group" aria-label="{{ h.sphere_label | default: 'Research keywords' | escape }}" data-words="{{ h.sphere_words | jsonify | escape }}" data-reveal></div>
+    </div>
+    {%- endif %}
+    {%- endif %}
+
+    {%- if h.stats and h.stats.size > 0 %}
+    <ul class="stat-strip" data-reveal-stagger>
+      {%- for st in h.stats %}
+      <li data-reveal>
+        <span class="stat-num"><span class="count"{% if site.effects.odometer %} data-odo="{{ st.number }}"{% else %} data-count="{{ st.number }}"{% endif %}>{{ st.number }}</span>{{ st.suffix | escape }}</span>
+        <span class="stat-label">{{ st.label | escape }}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+
+    {%- if site.effects.marquee and h.marquee and h.marquee.size > 0 %}
+    <div class="marquee" data-reveal>
+      <div class="marquee-track">
+        <ul class="marquee-list">
+          {%- for k in h.marquee %}
+          <li>{{ k | escape }}</li>
+          {%- endfor %}
+        </ul>
+        <ul class="marquee-list" aria-hidden="true">
+          {%- for k in h.marquee %}
+          <li>{{ k | escape }}</li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+    {%- endif %}
+  </section>
+  {%- else %}
   <section class="intro" aria-labelledby="name">
     <div class="intro-head" data-reveal>
       <h1 class="display-name" id="name">{{ a.name }}</h1>
@@ -52,44 +196,7 @@ scripts:
     </div>
 
     <div class="intro-about reveal-delay-2" data-reveal>
-      {%- if h.slogan_show and h.slogan_big %}
-      {%- if h.slogan_style == "magazine" %}
-      {%- assign slogan_words = h.slogan_big | split: " " %}
-      <div class="slogan slogan-mag">
-        <p class="slogan-text"><span class="visually-hidden">{{ h.slogan_big | escape }} {{ h.slogan | escape }}</span>{% for w in slogan_words %}<span class="sw" aria-hidden="true">{{ w | escape }}</span>{% unless forloop.last %}&#32;{% endunless %}{% endfor %}</p>
-        {%- if h.slogan %}
-        <p class="slogan-sub" aria-hidden="true">{{ h.slogan | escape }}</p>
-        {%- endif %}
-      </div>
-      {%- else %}
-      {%- comment %} Quote style: one sentence after a big pale quote mark; the words listed in slogan_highlight get a highlighter stroke {% endcomment %}
-      {%- comment %} slogan_break: the first line holds only slogan_big; the rest wraps on its own {% endcomment %}
-      {%- capture slogan_full %}{{ h.slogan_big | strip }}{% if h.slogan %}{% if h.slogan_break %}[[SLBR]]{% else %} {% endif %}{{ h.slogan | strip }}{% endif %}{% endcapture %}
-      {%- assign slogan_html = slogan_full | escape %}
-      {%- if h.slogan_marker and h.slogan_highlight %}
-      {%- comment %} first swap each phrase for a placeholder, so a later phrase can't match inside an earlier one {% endcomment %}
-      {%- for hl in h.slogan_highlight %}
-      {%- assign hl_text = hl | strip | escape %}
-      {%- if hl_text != "" %}
-      {%- capture hl_token %}[[SLHL{{ forloop.index }}]]{% endcapture %}
-      {%- assign slogan_html = slogan_html | replace_first: hl_text, hl_token %}
-      {%- endif %}
-      {%- endfor %}
-      {%- for hl in h.slogan_highlight %}
-      {%- assign hl_text = hl | strip | escape %}
-      {%- capture hl_token %}[[SLHL{{ forloop.index }}]]{% endcapture %}
-      {%- capture hl_mark %}<mark class="sl-hl">{{ hl_text }}</mark>{% endcapture %}
-      {%- assign slogan_html = slogan_html | replace_first: hl_token, hl_mark %}
-      {%- endfor %}
-      {%- endif %}
-      {%- assign slogan_html = slogan_html | replace: "[[SLBR]]", "<br>" %}
-      {%- assign sl_hl_o = h.slogan_marker_strength | default: 60 | divided_by: 100.0 %}
-      {%- assign sl_q_o = h.slogan_quote_strength | default: 62 | divided_by: 100.0 %}
-      <div class="slogan slogan-quote{% if h.slogan_glow == false %} no-glow{% endif %}" style="{% if h.slogan_marker_color %}--sl-hl: {{ h.slogan_marker_color | escape }}; {% endif %}--sl-hl-o: {{ sl_hl_o }}; --sl-q-o: {{ sl_q_o }}">
-        <p class="slogan-text">{{ slogan_html }}</p>
-      </div>
-      {%- endif %}
-      {%- endif %}
+      {% include slogan.html %}
       {%- if h.about_title_show == false %}
       <h2 class="visually-hidden">{{ h.about_title | escape }}</h2>
       {%- else %}
@@ -153,6 +260,7 @@ scripts:
     </div>
     {%- endif %}
   </section>
+  {%- endif %}
 
   {%- if h.news and h.news.size > 0 %}
   <section class="home-news" aria-labelledby="news-title">

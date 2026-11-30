@@ -53,6 +53,7 @@
   {%- if site.effects.icon_glow %} iconglow{% endif -%}
   {%- if site.effects.holiday_colors %} holidaycolors{% endif -%}
   {%- if site.effects.footer_skyline %} skyline{% endif -%}
+  {%- if site.effects.footer_stars %} footstars{% endif -%}
   {%- if site.effects.footer_swimmer %} swimmer{% endif -%}
   {%- if site.effects.footer_seasons %} seasons{% endif -%}
   {%- if site.effects.latte_cursor %} lattecursor{% endif -%}
@@ -77,6 +78,9 @@
   {%- if site.effects.travel_replay %} replay{% endif -%}
   {%- if site.effects.globe_planes %} planes{% endif -%}
   {%- if site.effects.polaroids %} polaroids{% endif -%}
+  {%- if site.effects.opening_tunnel %} tunnel{% endif -%}
+  {%- if site.effects.photo_parallax %} parallax{% endif -%}
+  {%- if site.effects.keyword_sphere %} sphere{% endif -%}
 {%- endcapture -%}
 <html lang="en"{% if page.theme %} class="theme-{{ page.theme }}"{% endif %} data-fx="{{ fx | strip }}" style="--hdr-sky-opacity: {{ site.header.sky_opacity | default: 0.17 }}; --home-title-scale: {{ site.home.title_scale | default: 1 }}; --hdr-glass: {{ site.header.glass_opacity | default: 45 }}%"{% if site.easter_egg.enabled %} data-egg="{{ site.easter_egg.secret | downcase | escape }}" data-egg-msg="{{ site.easter_egg.message | escape }}"{% if site.easter_egg.sound %} data-egg-sound{% endif %}{% if site.easter_egg.image and site.easter_egg.image != "" %} data-egg-img="{{ site.easter_egg.image | relative_url }}"{% endif %}{% endif %}>
 <head>
@@ -118,10 +122,19 @@
 <script id="egg-data" type="application/json">{"eggs": {{ site.eggs | jsonify }}, "tz": {{ site.footer_clock.timezone | default: "America/New_York" | jsonify }}, "highlights": {{ site.cv.highlights | jsonify }}, "greeting": {{ site.home.greeting | jsonify }}, "iconSeconds": {{ site.home.icon_glow_seconds | default: 2.5 | jsonify }}, "orbit": {{ site.home.orbit_icons | jsonify }}, "code": {{ site.home.code_rain | jsonify }}, "joke": {{ site.home.ask_joke | jsonify }}, "email": {{ site.author.email | jsonify }}}</script>
 <script src="/assets/js/eggs.js?v={{ site.time | date: '%s' }}"></script>
 <script src="/assets/js/more-fx.js?v={{ site.time | date: '%s' }}"></script>
+{%- if page.section == "home" and site.home.layout == "headline" %}
+<script src="/assets/js/hero.js?v={{ site.time | date: '%s' }}"></script>
+{%- endif %}
 <script src="/assets/js/fx-plus.js?v={{ site.time | date: '%s' }}"></script>
 <script src="/assets/js/eggs-plus.js?v={{ site.time | date: '%s' }}"></script>
 <script src="/assets/js/eggs-more.js?v={{ site.time | date: '%s' }}"></script>
 <script src="/assets/js/cafe.js?v={{ site.time | date: '%s' }}"></script>
+{%- assign want_seasons = false %}
+{%- if site.header.fx and site.header.fx != "none" %}{% assign want_seasons = true %}{% endif %}
+{%- if site.effects.footer_stars %}{% assign want_seasons = true %}{% endif %}
+{%- if want_seasons %}
+<script src="/assets/js/seasons.js?v={{ site.time | date: '%s' }}"></script>
+{%- endif %}
 {%- if site.holidays.enabled %}
 {%- assign hd = site.holidays %}
 <script id="holiday-data" type="application/json">{"tz": {{ site.footer_clock.timezone | default: "America/New_York" | jsonify }}, "h": {{ site.holidays | jsonify }}, "bday": {{ site.eggs.birthday | jsonify }}}</script>

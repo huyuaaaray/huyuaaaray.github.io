@@ -1,0 +1,312 @@
+/* Home page, headline layout (_config.yml → home → layout: headline).
+   Each part has its own switch in _config.yml → effects:
+     opening_tunnel   words fly out of the middle of the screen, then the slogan lands in its place
+                      (background behind the words: home → tunnel_background)
+     photo_parallax   a 3D photo card that tilts toward the mouse (on phones: follows the tilt of the phone)
+     photo_layers     with it, the pier behind you is soft and moves while you stay sharp and still
+     photo_bokeh      soft light spots floating in front of the photo
+     keyword_sphere   a ball of research keywords next to the Research card; drag to turn it */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var fx = (root.getAttribute('data-fx') || '').split(/\s+/);
+  var has = function (n) { return fx.indexOf(n) !== -1; };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isLite = function () { return root.classList.contains('lite'); };
+  var hero = document.getElementById('hero');
+  if (!hero) return;
+
+  /* runs fn on every frame while el is on screen */
+  var onFrames = function (el, fn) {
+    var on = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { on = es[0].isIntersecting; }).observe(el);
+    }
+    var loop = function (t) { if (on && !document.hidden) fn(t); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  };
+
+  /* ---------- Photo: 3D card with depth of field ----------
+     The card tilts toward the mouse (home → photo_tilt, degrees), the blurred pier behind you slides
+     with it (home → photo_parallax_px, home → photo_blur), the light spots in front slide the other way,
+     and you stay put — so you seem to stand out of the photo. */
+  var photo = hero.querySelector('.photo-px');
+  if (photo && has('parallax') && !reduceMotion) {
+    var bg = photo.querySelector('.px-bg'), fg = photo.querySelector('.px-fg'), glare = photo.querySelector('.glare');
+    var tx = 0, ty = 0, x = 0, y = 0, lastMove = -1e9, tilt = null;
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = photo.getBoundingClientRect();
+      // the mouse anywhere on the hero moves the photo; right over the photo it moves the most
+      tx = Math.max(-0.5, Math.min(0.5, (e.clientX - (r.left + r.width / 2)) / Math.max(r.width * 1.6, 300)));
+      ty = Math.max(-0.5, Math.min(0.5, (e.clientY - (r.top + r.height / 2)) / Math.max(r.height * 1.4, 300)));
+      lastMove = performance.now();
+    });
+    hero.addEventListener('pointerleave', function () { lastMove = -1e9; });
+    // phones and tablets: lean the phone and the photo follows (where the browser allows it)
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma == null || e.beta == null) return;
+      tilt = { x: Math.max(-0.5, Math.min(0.5, e.gamma / 50)), y: Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 50)) };
+    });
+    onFrames(photo, function (t) {
+      if (isLite()) return;
+      if (performance.now() - lastMove > 2500) {                 // nobody is moving the mouse: drift slowly
+        if (tilt) { tx = tilt.x; ty = tilt.y; }
+        else { tx = Math.sin(t / 1700) * 0.2; ty = Math.cos(t / 2300) * 0.15; }
+      }
+      x += (tx - x) * 0.07;
+      y += (ty - y) * 0.07;
+      var amp = Number(photo.getAttribute('data-px')) || 12;     // read each frame, so a preview can change them
+      var deg = Number(photo.getAttribute('data-tilt-deg'));
+      if (isNaN(deg)) deg = 8;
+      var k = amp * Math.min(1, photo.clientWidth / 440);       // the distance is set for a 440px photo
+      photo.style.transform = 'perspective(1100px) rotateX(' + (-y * deg * 2).toFixed(2) + 'deg) rotateY(' + (x * deg * 2).toFixed(2) + 'deg)';
+      photo.style.setProperty('--sx', x.toFixed(3));
+      photo.style.setProperty('--sy', y.toFixed(3));
+      if (bg) bg.style.transform = 'translate3d(' + (x * k * 2).toFixed(2) + 'px, ' + (y * k * 1.2).toFixed(2) + 'px, 0) scale(1.08)';
+      if (fg) fg.style.transform = 'translate3d(' + (-x * k * 3.2).toFixed(2) + 'px, ' + (-y * k * 2.2).toFixed(2) + 'px, 0)';
+      if (glare) { glare.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%'); glare.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%'); }
+    });
+  }
+
+  /* ---------- Opening: words fly out of a tunnel, then the slogan lands ----------
+     The background behind the words is _config.yml → home → tunnel_background
+     (none or stars; more can be added through window.heroTunnelBgs). */
+  var tunnel = hero.querySelector('.hero-tunnel');
+  var slogan = hero.querySelector('.slogan');
+  var timers = [], stopBg = null;
+  var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
+  // more openings can be added from outside: window.heroTunnelBgs[name] =
+  //   { dark, bg, noWords, duration, make(tunnel, x, y, info) → stop(), out(tunnel) }
+  //   noWords: it draws its own text instead of the flying words; duration: ms before the slogan lands
+  var EXTRA = window.heroTunnelBgs || (window.heroTunnelBgs = {});
+  var DARK = { stars: 1, tokens: 1 };
+
+  var land = function () {
+    hero.classList.remove('intro-on');
+    void hero.offsetWidth;
+    hero.classList.add('intro-land');
+    if (tunnel) {
+      var ext = EXTRA[tunnel.getAttribute('data-bg')];
+      if (ext && ext.out) { tunnel.classList.add('keep'); ext.out(tunnel); }
+      tunnel.classList.add('is-out');
+      later(function () { tunnel.textContent = ''; tunnel.style.background = ''; tunnel.classList.remove('keep'); if (stopBg) { stopBg(); stopBg = null; } }, ext && ext.out ? 1300 : 950);
+    }
+    // the camera "focuses" on you: the pier behind goes soft as the slogan lands
+    if (photo) photo.classList.remove('is-sharp');
+    window.dispatchEvent(new Event('herolanded'));
+    // draw the quote mark and the highlighter strokes again, now that the slogan can be seen
+    if (slogan) {
+      slogan.classList.remove('is-lit');
+      void slogan.offsetWidth;
+      slogan.classList.add('is-lit');
+    }
+  };
+
+  /* stars: a night sky flying out of the middle */
+  var starsBg = function (ox, oy) {
+    var c = document.createElement('canvas');
+    c.className = 'tb';
+    tunnel.appendChild(c);
+    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var F = 520, far = 3200, near = 40, run = true, last = performance.now(), parts = [];
+    for (var i = 0; i < 320; i++) parts.push({ a: Math.random() * 6.283, r: 60 + Math.random() * 260, z: near + Math.random() * (far - near), k: Math.random() });
+    var frame = function (now) {
+      if (!run) return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      g.clearRect(0, 0, W, H);
+      parts.forEach(function (p) {
+        var z0 = p.z;
+        p.z -= 700 * dt * (0.6 + p.k * 0.8);
+        if (p.z < near) { p.z = far; p.a = Math.random() * 6.283; return; }
+        var s0 = F / z0, s1 = F / p.z, al = Math.min(1, (far - p.z) / 1200);
+        var x0 = ox + Math.cos(p.a) * p.r * s0, y0 = oy + Math.sin(p.a) * p.r * s0;
+        var x1 = ox + Math.cos(p.a) * p.r * s1, y1 = oy + Math.sin(p.a) * p.r * s1;
+        g.fillStyle = 'rgba(255, 255, 255, ' + (al * 0.9).toFixed(3) + ')';
+        g.beginPath(); g.arc(x1, y1, Math.max(0.5, Math.min(2.6, s1 * 1.6)), 0, 6.283); g.fill();
+        if (s1 > 0.5) { g.strokeStyle = 'rgba(255, 255, 255, ' + (al * 0.25).toFixed(3) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return function () { run = false; c.remove(); };
+  };
+
+  /* tokens: orange and blue code rain, with a calm patch in the middle so the words read */
+  var tokensBg = function (ox, oy) {
+    var c = document.createElement('canvas');
+    c.className = 'tb';
+    tunnel.appendChild(c);
+    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight, fs = 16, drops = [], run = true, last = performance.now();
+    c.width = W * dpr; c.height = H * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var CH = 'AILLMUF01{}[]()<>=+*/#λθσ∂∑≈→p|x'.split('');
+    for (var i = 0; i < Math.ceil(W / fs); i++) drops.push({ y: Math.random() * -H, v: 140 + Math.random() * 260 });
+    g.font = '500 ' + fs + 'px ui-monospace, Menlo, Consolas, monospace';
+    var frame = function (now) {
+      if (!run) return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      g.fillStyle = 'rgba(5, 10, 20, 0.16)';                       // the trail fades behind each drop
+      g.fillRect(0, 0, W, H);
+      drops.forEach(function (d, k) {
+        d.y += d.v * dt;
+        g.fillStyle = k % 7 === 0 ? 'rgba(250, 110, 60, 0.95)' : 'rgba(110, 150, 255, 0.85)';
+        g.fillText(CH[(Math.random() * CH.length) | 0], k * fs, d.y);
+        if (d.y > H + 20) { d.y = -20 - Math.random() * 200; d.v = 140 + Math.random() * 260; }
+      });
+      var gr = g.createRadialGradient(ox, oy, 0, ox, oy, 280);
+      gr.addColorStop(0, 'rgba(5, 10, 20, 0.5)');
+      gr.addColorStop(1, 'rgba(5, 10, 20, 0)');
+      g.fillStyle = gr;
+      g.fillRect(ox - 280, oy - 280, 560, 560);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return function () { run = false; c.remove(); };
+  };
+
+  /* the background layer behind the words */
+  var makeBg = function (bg, ox, oy, info) {
+    var ext = EXTRA[bg];
+    if (ext) {
+      if (ext.bg) tunnel.style.background = ext.bg;
+      return ext.make ? ext.make(tunnel, ox, oy, info) || null : null;
+    }
+    if (bg === 'stars') return starsBg(ox, oy);
+    if (bg === 'tokens') { tunnel.style.background = '#050a14'; return tokensBg(ox, oy); }
+    return null;
+  };
+
+  var play = function () {
+    timers.forEach(clearTimeout); timers = [];
+    if (stopBg) { stopBg(); stopBg = null; }
+    tunnel.textContent = '';
+    tunnel.style.animation = 'none';
+    tunnel.style.background = '';
+    tunnel.classList.remove('is-out', 'keep');
+    if (photo) photo.classList.add('is-sharp');
+    // over the whole page, header included (inside the page it would sit under the header)
+    if (tunnel.parentNode !== document.body) document.body.appendChild(tunnel);
+    hero.classList.add('tunnel-live');
+    hero.classList.remove('intro-land');
+    hero.classList.add('intro-on');
+    var words = [];
+    try { words = JSON.parse(tunnel.getAttribute('data-words') || '[]') || []; } catch (e) { words = []; }
+    if (!words.length) { land(); return; }
+    var bg = tunnel.getAttribute('data-bg') || 'none';
+    tunnel.classList.toggle('is-dark', EXTRA[bg] ? !!EXTRA[bg].dark : !!DARK[bg]);
+    // the words come out of the middle of the screen
+    var ox = Math.round(window.innerWidth / 2), oy = Math.round(window.innerHeight / 2);
+    tunnel.style.setProperty('--ox', ox + 'px');
+    tunnel.style.setProperty('--oy', oy + 'px');
+    var ext = EXTRA[bg] || {};
+    var sEl = slogan && (slogan.querySelector('.slogan-text') || slogan);
+    var sloganText = sEl ? (sEl.innerText || sEl.textContent).replace(/\s+/g, ' ').trim() : '';   // innerText keeps the line break as a space
+    stopBg = makeBg(bg, ox, oy, { words: words, slogan: sloganText });
+    if (ext.noWords) { later(land, ext.duration || 2900); return; }
+    var layer = document.createElement('div');
+    layer.className = 'tw';
+    tunnel.appendChild(layer);
+    var STEP = 170, LIFE = 1800;
+    var spread = Math.max(80, Math.min(240, window.innerWidth * 0.16));
+    words.forEach(function (w, k) {
+      later(function () {
+        var text = String(w), hot = text.charAt(0) === '*';
+        if (hot) text = text.slice(1);
+        var el = document.createElement('span');
+        el.textContent = text;
+        el.className = hot ? 'hot' : (k % 3 === 1 ? '' : 'lite');
+        var a = k * 2.4 + Math.random() * 0.8, r = spread * (0.25 + Math.random() * 0.75);
+        var dx = Math.cos(a) * r, dy = Math.sin(a) * r * 0.6;
+        layer.appendChild(el);
+        var an = el.animate([
+          { transform: 'translate(-50%, -50%) translate3d(' + (dx * 0.25).toFixed(1) + 'px, ' + (dy * 0.25).toFixed(1) + 'px, -850px)', opacity: 0 },
+          { opacity: 1, offset: 0.2 },
+          { opacity: 1, offset: 0.78 },
+          { transform: 'translate(-50%, -50%) translate3d(' + (dx * 2.2).toFixed(1) + 'px, ' + (dy * 2.2).toFixed(1) + 'px, 420px)', opacity: 0 }
+        ], { duration: LIFE, easing: 'cubic-bezier(.35, 0, .75, .55)' });
+        an.onfinish = function () { el.remove(); };
+      }, k * STEP);
+    });
+    later(land, ext.duration || words.length * STEP + 800);
+  };
+
+  if (tunnel && has('tunnel') && !reduceMotion && 'animate' in tunnel) {
+    hero.classList.add('intro-on');
+    var start = function () {
+      // only play it when the top of the page is on screen; otherwise just show everything
+      if (hero.getBoundingClientRect().bottom < 0) { land(); return; }
+      play();
+    };
+    if (root.classList.contains('intro')) {
+      window.addEventListener('introdone', function () { setTimeout(start, 150); }, { once: true });
+    } else {
+      setTimeout(start, 250);
+    }
+    // lets a preview page play it again, e.g. with another background: heroOpening.replay('stars')
+    window.heroOpening = {
+      replay: function (bg) {
+        if (bg) tunnel.setAttribute('data-bg', bg);
+        window.scrollTo(0, 0);
+        play();
+      }
+    };
+  } else if (hero.classList.contains('has-tunnel')) {
+    land();
+  }
+
+  /* ---------- Keyword sphere next to the Research card ---------- */
+  var box = document.querySelector('.kw-sphere');
+  if (box && has('sphere')) {
+    var list = [];
+    try { list = JSON.parse(box.getAttribute('data-words') || '[]') || []; } catch (e) { list = []; }
+    var pts = list.map(function (w, i) {
+      var text = String(w), hot = text.charAt(0) === '*';
+      if (hot) text = text.slice(1);
+      var yy = 1 - (i + 0.5) * 2 / list.length, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996;
+      var el = document.createElement('span');
+      el.textContent = text;
+      el.setAttribute('aria-hidden', 'true');
+      if (hot) el.className = 'hot';
+      box.appendChild(el);
+      return { x: Math.cos(th) * rr, y: yy, z: Math.sin(th) * rr, el: el };
+    });
+    box.setAttribute('aria-label', (box.getAttribute('aria-label') || '') + ': ' + list.map(function (w) { return String(w).replace(/^\*/, ''); }).join(', '));
+    var ax = 0.3, ay = 0, vx = 0, vy = 0.005, drag = null;
+    box.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY };
+      box.classList.add('is-dragging');
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      vy = (e.clientX - drag.x) * 0.0022;
+      vx = (e.clientY - drag.y) * 0.0022;
+      drag = { x: e.clientX, y: e.clientY };
+    });
+    var endDrag = function () { drag = null; box.classList.remove('is-dragging'); };
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    onFrames(box, function () {
+      var R = Math.min(box.clientWidth * 0.38, box.clientHeight * 0.4);
+      if (!drag) { vy += (0.005 - vy) * 0.02; vx += (0 - vx) * 0.04; }
+      if (!reduceMotion || drag) { ay += vy; ax += vx; }
+      var ca = Math.cos(ax), sa = Math.sin(ax), cb = Math.cos(ay), sb2 = Math.sin(ay);
+      pts.forEach(function (q) {
+        var px = q.x * cb + q.z * sb2, pz = -q.x * sb2 + q.z * cb, py = q.y * ca - pz * sa;
+        pz = q.y * sa + pz * ca;
+        var k = 420 / (420 - pz * R);
+        q.el.style.transform = 'translate(-50%, -50%) translate(' + (px * R * k).toFixed(1) + 'px, ' + (py * R * k).toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
+        q.el.style.opacity = (0.22 + 0.78 * (pz + 1) / 2).toFixed(2);
+        q.el.style.zIndex = Math.round((pz + 1) * 50);
+      });
+    });
+  }
+})();

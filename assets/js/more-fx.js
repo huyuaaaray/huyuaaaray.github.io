@@ -56,7 +56,7 @@
   }
 
   /* ---------- Aurora: slow colored light behind the name on the home page ---------- */
-  var intro = document.querySelector('.intro');
+  var intro = document.querySelector('main .intro');   // not just '.intro': the page itself has that class while the first-visit intro plays
   if (has('aurora') && intro) {
     var au = document.createElement('div');
     au.className = 'aurora';
@@ -134,7 +134,24 @@
       window.addEventListener('load', layout);
       setTimeout(layout, 300);
       setTimeout(layout, 2500);                                         // again after fonts and reveals settle
+      window.addEventListener('herolanded', function () { setTimeout(layout, 200); setTimeout(layout, 1400); });   // after the opening, the page settles into place
+      if ('ResizeObserver' in window) new ResizeObserver(function () { layout(); }).observe(intro);
     }
+  }
+
+  /* ---------- CV: the section list marks the section you are reading (used by cv → toc_style: roman) ---------- */
+  var tocNav = document.querySelector('nav.toc[data-toc]');
+  if (tocNav) {
+    var tocLinks = Array.prototype.slice.call(tocNav.querySelectorAll('a[href^="#"]'));
+    var tocSecs = tocLinks.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var tocMark = function () {
+      var line = window.innerHeight * 0.35, cur = 0;
+      tocSecs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < line) cur = i; });
+      tocLinks.forEach(function (a, i) { a.classList.toggle('is-active', i === cur); });
+    };
+    var tocTick = false;
+    window.addEventListener('scroll', function () { if (!tocTick) { tocTick = true; requestAnimationFrame(function () { tocTick = false; tocMark(); }); } }, { passive: true });
+    tocMark();
   }
 
   /* ---------- 3D tilt cards: News items, place cards and CV entries tilt toward the mouse ---------- */

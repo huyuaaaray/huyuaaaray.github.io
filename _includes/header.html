@@ -1,9 +1,18 @@
 <a class="skip-link" href="#main">{{ site.skip_link | default: "Skip to content" | escape }}</a>
-<header class="site-header">
+{%- comment %} header → fx: the seasons in the header (assets/js/seasons.js) {% endcomment %}
+<header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}"{% endif %}>
   <div class="container header-inner">
+    {%- comment %} header.show_name puts "Yu Hu" in the top-left corner; header.logo_in_footer moves the gator to the footer {% endcomment %}
+    {%- if site.header.logo_in_footer %}
+    <a class="brand-home" href="/" aria-label="{{ site.author.name }}, home">
+      {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
+    </a>
+    {%- else %}
     <a class="brand" href="/" aria-label="{{ site.author.name }}, home">
       <img src="/images/header-icon.png" alt="" width="98" height="96">
+      {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
     </a>
+    {%- endif %}
     <div class="header-right">
       <nav class="tabs" aria-label="Main">
         {%- for item in site.nav -%}

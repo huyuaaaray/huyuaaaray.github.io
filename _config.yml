@@ -57,6 +57,10 @@ nav:
 header:
   sky_opacity: 0.17
   glass_opacity: 45
+  show_name: true
+  logo_in_footer: true
+  logo_tip: "🐊 Go Gators!"
+  fx: auto              # the header changes with the season: auto (by the date in Gainesville), spring, summer, autumn, winter, or none
 
 home:
   description: "Yu Hu is a healthcare AI researcher at the University of Florida College of Medicine, focusing on trustworthy machine learning, clinical LLM evaluation, and the reliability and generalizability of AI in real-world healthcare."
@@ -76,7 +80,7 @@ home:
     text: "My research focuses on trustworthy machine learning and clinical AI, with an emphasis on reliable LLM reasoning, evidence grounding, and generalization across patient populations and healthcare settings."
 
   about_title: About
-  about_title_show: true
+  about_title_show: true   # false hides the "About" heading; the About text stays
   slogan_show: true
   slogan_style: quote
   slogan_big: "Trustworthy AI"
@@ -84,7 +88,8 @@ home:
   slogan_glow: false
   slogan_marker: true
   slogan_break: true
-  slogan_marker_color: "#fb7349"
+  slogan_marker_color: "#fa4616"
+  slogan_quote_color: ""   # the quote mark's color; empty = the same as the highlighter
   slogan_marker_strength: 60
   slogan_quote_strength: 62
   title_scale: 0.85
@@ -92,6 +97,56 @@ home:
     - "Trustworthy AI"
     - "generalizes"
   icon_glow_seconds: 2.5
+
+  layout: headline
+  photo_width: 450
+  photo_ratio: "3 / 4"
+  slogan_size: 56
+  quote_offset: -14      # the big quote mark: negative moves it up, positive down (px)
+  quote_size: 2.8      # the big quote mark, times the slogan size
+  roles_style: type      # the line under the slogan: type (typewriter), static (first role, no typing) or none
+  roles_size: 24
+  greeting_size: 22
+  about_title_size: 26
+  about_size: 17.5
+  icon_size: 48
+  icons_position: photo
+  hero_gap: 56
+  about_gap: 72
+  icons_gap: 36
+  photo_parallax_px: 0
+  photo_blur: 0
+  photo_tilt: 16
+  tunnel_background: tokens   # opening behind the flying words: tokens (orange and blue code rain), stars or none
+  tunnel_words:
+    - clinical LLM evaluation
+    - evidence grounding
+    - "*Trustworthy AI"
+    - fairness
+    - across patients
+    - causal inference
+    - clinician-in-the-loop
+    - "*that generalizes"
+    - real-world health data
+    - and clinical settings
+    - reliable reasoning
+    - Gainesville, FL
+  sphere_words:
+    - "*Trustworthy AI"
+    - "*Clinical LLM evaluation"
+    - Evidence grounding
+    - "*Generalization"
+    - Fairness
+    - Causal inference
+    - LLM-as-a-Judge
+    - GraphRAG
+    - vLLM
+    - Clinical NLP
+    - HiPerGator
+    - Real-world data
+    - Clinician-in-the-loop
+    - Patient safety
+    - Reliable reasoning
 
   bio: |
     I'm a healthcare AI researcher at the University of Florida College of Medicine. My research focuses on making AI reliable, generalizable, and trustworthy in real-world clinical practice. My work spans clinical LLM evaluation, evidence grounding, clinician-in-the-loop validation, and trustworthy machine learning, including research on algorithmic fairness and causal inference using real-world health data. I'm particularly interested in developing AI systems that clinicians can trust and that generalize across diverse patient populations and healthcare settings.
@@ -510,6 +565,9 @@ cv:
   projects_title: Selected Projects
   skills_title: Skills
   honors_title: Honors & Service
+  toc_numbers: true
+  toc_title: Contents
+  toc_style: roman      # the section list on the left: roman (I. II. III. in small capitals, the section you are reading in orange) or numbered (01 02 03)
   publications_note: "\\* Equal contribution. Full list on [Google Scholar](https://scholar.google.com/citations?user=SL4Guq4AAAAJ)."
   experience:
     - title: Data Scientist III
@@ -545,11 +603,9 @@ cv:
     - title: M.S. in Electrical and Computer Engineering
       dates: Aug 2021 – May 2023
       where: University of Florida, Gainesville, FL
-      summary: 'GPA: 3.56/4.0'
     - title: B.S. in Electrical Engineering
       dates: Sep 2016 – Jun 2020
       where: Hubei University of Technology, Wuhan, China
-      summary: 'GPA: 3.3/4.0'
   publications:
     - authors: Jiayi Tong, Lu Li, Dazheng Zhang, Kyra S. O'Brien, Yiwen Lu, Qiong Wu, Ting Zhou, Bingyu Zhang, Yu Huang, Yu Hu, et al.
       title: 'FLAT-WHITE: from target trial emulation to federated high-throughput causal machine learning using decentralized real-world data.'
@@ -738,12 +794,18 @@ effects:
   name_drink: true
   smart_header: true
   header_sky: false
-  header_fireflies: true
+  header_fireflies: false   # fireflies in the header (header → fx shows the seasons instead)
+  opening_tunnel: true
+  photo_parallax: true
+  photo_bokeh: false
+  photo_layers: false   # true: you and the pier behind you move separately (with photo_parallax)
+  keyword_sphere: false
   header_gator: false
   header_blink: true
   icon_glow: false
   holiday_colors: true
   footer_skyline: false
+  footer_stars: true    # twinkling stars in the footer, and a shooting star now and then
   footer_swimmer: false
   footer_seasons: true
   latte_cursor: false

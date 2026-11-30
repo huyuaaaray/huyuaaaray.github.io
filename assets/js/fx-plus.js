@@ -484,7 +484,7 @@
       hg.innerHTML = '<span>🐊</span>';
       header.appendChild(hg);
     }
-    var logo = header.querySelector('.brand img');
+    var logo = document.querySelector('.brand img');                      // in the header, or in the footer (header.logo_in_footer)
     if (has('blink') && logo && !reduceMotion) {
       var blinkLater = function () {
         setTimeout(function () {
@@ -583,12 +583,21 @@
     p.textContent = D.greeting[key] || '';
     if (p.textContent) {
       head.insertBefore(p, head.firstChild);
-      setTimeout(function () {
-        p.style.height = p.offsetHeight + 'px';                              // so the space can close smoothly
-        p.classList.add('is-gone');
-        setTimeout(function () { p.classList.add('is-closed'); }, 1300);
-        setTimeout(function () { p.remove(); }, 2200);
-      }, (Number(D.greeting.seconds) || 7) * 1000);
+      var greetLater = function () {
+        setTimeout(function () {
+          p.style.height = p.offsetHeight + 'px';                            // so the space can close smoothly
+          p.classList.add('is-gone');
+          setTimeout(function () { p.classList.add('is-closed'); }, 1300);
+          setTimeout(function () { p.remove(); }, 2200);
+        }, (Number(D.greeting.seconds) || 7) * 1000);
+      };
+      // headline layout with the opening tunnel: count the seconds from when the slogan lands
+      var waitHero = document.querySelector('.hero.has-tunnel');
+      if (waitHero && has('tunnel') && !reduceMotion && !waitHero.classList.contains('intro-land')) {
+        window.addEventListener('herolanded', greetLater, { once: true });
+      } else {
+        greetLater();
+      }
     }
   }
 

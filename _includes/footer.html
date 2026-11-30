@@ -11,6 +11,8 @@
       </span>
       {%- endif %}
     </span>
-    <span class="footer-social">{% include social-links.html email=true %}{% include travel-icon.html %}</span>
+    <span class="footer-social">
+      {%- if site.header.logo_in_footer %}<a class="brand footer-gator has-tip" href="/" aria-label="{{ site.author.name }}, home" data-tip="{{ site.header.logo_tip | default: site.author.name | escape }}"><img src="/images/header-icon.png" alt="" width="98" height="96"></a>{% endif -%}
+      {% include social-links.html email=true %}{% include travel-icon.html %}</span>
   </div>
 </footer>

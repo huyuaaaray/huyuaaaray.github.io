@@ -7457,8 +7457,8 @@ html[data-fx~="iconglow"] .photo-links .icon-btn.is-glow:not(:hover):not(:focus-
   background: none;
   box-shadow: none;
   font: 700 var(--sl-q) / 1 var(--serif);
-  /* the same color as the highlighter (home → slogan_marker_color), at home → slogan_quote_strength */
-  color: var(--sl-hl, #fb7349);
+  /* home → slogan_quote_color, or the same color as the highlighter (home → slogan_marker_color), at home → slogan_quote_strength */
+  color: var(--sl-q-c, var(--sl-hl, #fb7349));
   opacity: var(--sl-q-o, 0.62);
   pointer-events: none;
   transform: none;
@@ -7481,7 +7481,7 @@ html[data-fx~="iconglow"] .photo-links .icon-btn.is-glow:not(:hover):not(:focus-
 /* dark backgrounds: a lighter tint of the same color, so it still shows */
 :root[data-theme="dark"] .slogan.slogan-quote::before,
 :root.theme-night .slogan.slogan-quote::before {
-  color: color-mix(in srgb, var(--sl-hl, #fb7349) 70%, #fff);
+  color: color-mix(in srgb, var(--sl-q-c, var(--sl-hl, #fb7349)) 70%, #fff);
 }
 
 /* highlighter: a hand-drawn marker stroke across the lower part of the words —
@@ -7608,3 +7608,537 @@ html.scrolled[data-fx~="shrink"] .site-header {
 html.scrolled[data-fx~="shrink"].theme-night .site-header {
   background: color-mix(in srgb, rgb(7, 11, 31) var(--hdr-glass, 45%), transparent);
 }
+
+/* =========================================================
+   Header name and footer gator (_config.yml → header → show_name, logo_in_footer):
+   "Yu Hu" in the top-left corner of the header, and the gator moves to the footer,
+   just left of the icons on the right. The gator's easter eggs go with it.
+   ========================================================= */
+.brand-home {
+  display: flex;
+  align-items: baseline;
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 160ms var(--ease), font-size 300ms var(--ease);
+}
+
+.brand-home:hover {
+  color: var(--accent);
+}
+
+html.scrolled[data-fx~="shrink"] .brand-home {
+  font-size: 20px;
+}
+
+/* the name scramble (effects → name_decode) also works on the name in the header */
+.brand-name .dc {
+  display: inline-block;
+  text-align: center;
+  white-space: pre;
+  transition: color 450ms var(--ease);
+}
+
+.brand-name .dc.is-scrambling {
+  opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+  .brand-home {
+    font-size: 20px;
+  }
+
+  .brand-home .brand-name {
+    display: inline;
+  }
+}
+
+.footer-gator.brand {
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.footer-gator.brand img {
+  height: 0.82em;
+}
+
+/* =========================================================
+   Home, headline layout (_config.yml → home → layout: headline):
+   left column: greeting, the slogan as the big title, the typewriter, the icons, About;
+   right column: the photo (and the icons, if home → icons_position: photo).
+   Every size comes from _config.yml → home (set as --variables on the section):
+     slogan_size → --slogan-px      roles_size → --roles-px        greeting_size → --greet-px
+     about_title_size → --about-title-px   about_size → --about-px   icon_size → --icon-px
+     photo_width → --photo-w        photo_ratio → --photo-ar       hero_gap → --hero-gap
+     about_gap → --about-gap (space above About)
+   ========================================================= */
+.intro.intro-headline {
+  display: block;
+  padding-top: 56px;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--photo-w, 440px);
+  column-gap: var(--hero-gap, 72px);
+  align-items: start;
+}
+
+.hero > .hero-text,
+.hero > .hero-side {
+  grid-area: auto;                     /* not the named areas of the classic layout */
+}
+
+.hero-text {
+  min-width: 0;
+  padding-top: 26px;
+}
+
+.intro-headline .hero-photo {
+  width: auto;
+  margin-top: 0;
+}
+
+.intro-headline .photo {
+  aspect-ratio: var(--photo-ar, 4 / 5);
+}
+
+.intro-headline .greeting {
+  font-size: var(--greet-px, 16px);
+}
+
+/* the slogan as the big title (slogan_size on a laptop, smaller on narrow screens) */
+.intro-headline .slogan.slogan-quote {
+  --sl-size: clamp(36px, calc(var(--slogan-n, 62) * 0.078125vw), var(--slogan-px, 62px));   /* full size from 1280px wide */
+  --sl-q: calc(var(--sl-size) * var(--quote-k, 1.7));   /* home → quote_size, times the slogan size */
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.intro-headline .slogan-quote .slogan-text {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+/* the quote mark hangs in the margin, left of the first line */
+.intro-headline .slogan.slogan-quote::before,
+.intro-headline .slogan.slogan-quote.is-settled::before,
+.intro-headline .slogan.slogan-quote.is-instant::before {
+  left: calc(var(--sl-q) * -0.353);
+  top: calc(var(--sl-q) * -0.0706 + var(--quote-y, 0px));   /* home → quote_offset */
+}
+
+.intro-headline .roles {
+  margin: 28px 0 0;
+  font-size: var(--roles-px, 24px);
+}
+
+.intro-headline .photo-links {
+  justify-content: flex-start;
+  margin-top: var(--icons-gap, 24px);
+}
+
+.intro-headline .hero-side .photo-links {
+  justify-content: center;
+}
+
+.intro-headline .photo-links .icon-btn {
+  width: var(--icon-px, 48px);
+  height: var(--icon-px, 48px);
+  border-radius: calc(var(--icon-px, 48px) * 0.29);
+}
+
+.intro-headline .photo-links .icon-btn .icon {
+  width: calc(var(--icon-px, 48px) * 0.48);
+  height: calc(var(--icon-px, 48px) * 0.48);
+}
+
+.intro-headline .intro-about {
+  padding-top: var(--about-gap, 40px);
+}
+
+.intro-headline .intro-about > .section-title {
+  font-size: var(--about-title-px, calc(30px * var(--home-title-scale, 1)));
+}
+
+.intro-headline .intro-about .prose {
+  max-width: 68ch;
+  font-size: var(--about-px, 17px);
+}
+
+/* photo: a 3D card with depth of field (assets/js/hero.js tilts it and moves the layers).
+   Back to front: the pier (soft, home → photo_blur), you (sharp), light spots (effects → photo_bokeh) */
+.photo.photo-px {
+  will-change: transform;
+  box-shadow: calc(var(--sx, 0) * -26px) calc(20px + var(--sy, 0) * -18px) 48px rgba(20, 16, 40, 0.28),
+    0 2px 8px rgba(20, 16, 40, 0.12);
+}
+
+.photo-px .px-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 30%;
+  transform: scale(1.08);
+  filter: blur(var(--dof, 2.5px)) saturate(1.05);
+  transition: filter 1.4s var(--ease);
+  will-change: transform;
+}
+
+/* sharp while the opening plays, then the "camera" focuses on you */
+.photo-px.is-sharp .px-bg {
+  filter: none;
+  transition: none;
+}
+
+.photo-px .px-me {
+  object-position: 50% 30%;
+}
+
+.photo-px .px-fg {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  opacity: 0.95;
+  filter: blur(4px);
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 14% 20%, rgba(255, 214, 170, 0.85) 0 4%, transparent 9%),
+    radial-gradient(circle at 86% 12%, rgba(255, 255, 255, 0.7) 0 3%, transparent 7%),
+    radial-gradient(circle at 90% 62%, rgba(251, 115, 73, 0.75) 0 5%, transparent 10%),
+    radial-gradient(circle at 8% 78%, rgba(170, 190, 255, 0.8) 0 4.5%, transparent 9.5%),
+    radial-gradient(circle at 72% 94%, rgba(255, 255, 255, 0.55) 0 3%, transparent 7%),
+    radial-gradient(circle at 30% 6%, rgba(251, 115, 73, 0.5) 0 2.5%, transparent 6%);
+  will-change: transform;
+}
+
+.photo-px.no-bokeh .px-fg {
+  display: none;
+}
+
+.photo-px .glare {
+  z-index: 3;
+}
+
+/* ---------- Opening: words fly out of a tunnel (effects → opening_tunnel), then the slogan lands.
+   It covers the whole screen while it plays and starts from the middle. Its background is
+   home → tunnel_background: none (the page) or stars (a night sky). */
+.hero-tunnel {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;                        /* above the header */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-tunnel .tb,
+.hero-tunnel .tw {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-tunnel .tw {
+  perspective: 640px;
+  perspective-origin: var(--ox, 30%) var(--oy, 40%);
+}
+
+.hero-tunnel .tw span {
+  position: absolute;
+  left: var(--ox, 30%);
+  top: var(--oy, 40%);
+  white-space: nowrap;
+  font: 600 44px var(--serif);
+  color: var(--text);
+  will-change: transform, opacity;
+}
+
+.hero-tunnel .tw span.hot {
+  color: var(--mark);
+  font-size: 52px;
+}
+
+.hero-tunnel .tw span.lite {
+  font: 500 28px var(--sans);
+  color: var(--muted);
+}
+
+/* dark backgrounds: white words */
+.hero-tunnel.is-dark .tw span {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hero-tunnel.is-dark .tw span.lite {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-tunnel.is-dark .tw span.hot {
+  color: #ff9a6b;
+}
+
+/* the dark backgrounds are there from the first paint, so the page never flashes */
+.js .hero-tunnel:not(.is-out)[data-bg="stars"] {
+  background: radial-gradient(circle at 50% 50%, #1b2452, #080b1e 72%);
+}
+
+.js .hero-tunnel:not(.is-out)[data-bg="tokens"] {
+  background: #050a14;
+}
+
+
+.js .hero-tunnel {
+  animation: tunnel-failsafe 0s linear 9s forwards;   /* if the script never runs, get out of the way */
+}
+
+@keyframes tunnel-failsafe { to { opacity: 0; visibility: hidden; } }
+
+/* once the script is running it handles the timing, so the safety nets are not needed */
+.hero.tunnel-live [data-land] {
+  animation: none;
+}
+
+.hero-tunnel.is-out {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+/* a background with its own way out (a preview can add these) stays visible while it leaves */
+.hero-tunnel.is-out.keep {
+  opacity: 1;
+}
+
+.hero-tunnel.is-out .tw {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.js .hero.has-tunnel [data-land] {
+  opacity: 0;
+  animation: hero-failsafe 0s linear 9s forwards;   /* if the script never runs, show it anyway */
+}
+
+.hero.has-tunnel.intro-land [data-land] {
+  opacity: 1;
+  animation: hero-land-up 0.7s var(--d, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero.has-tunnel.intro-land [data-land="h"] {
+  animation-name: hero-land-h;
+  animation-duration: 1s;
+}
+
+.hero.has-tunnel.intro-land [data-land="photo"] {
+  animation-name: hero-land-photo;
+  animation-duration: 1.2s;
+}
+
+/* the greeting (effects → greeting) waits for the slogan */
+.hero.intro-on .greeting {
+  visibility: hidden;
+}
+
+.hero.intro-land .greeting {
+  animation: hero-land-up 0.7s 0.4s both;
+}
+
+@keyframes hero-failsafe { to { opacity: 1; } }
+@keyframes hero-land-h { from { opacity: 0; transform: scale(0.55); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hero-land-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes hero-land-photo { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero.has-tunnel [data-land] { opacity: 1; animation: none; }
+  .hero-tunnel { display: none; }
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    column-gap: min(var(--hero-gap, 72px), 48px);
+    grid-template-columns: minmax(0, 1fr) min(var(--photo-w, 440px), 40vw);
+  }
+}
+
+/* phones: one column — slogan, typewriter, photo, About, then the icons */
+@media (max-width: 760px) {
+  .intro.intro-headline {
+    padding-top: 28px;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-text {
+    display: contents;
+  }
+
+  .hero-slogan { order: 1; }
+  .intro-headline .roles { order: 2; }
+  .hero-side { order: 3; margin-top: 28px; }
+  .intro-headline .intro-about { order: 4; }
+  .hero-text > .photo-links { order: 5; }
+
+  /* on phones the quote mark sits above the first line */
+  .intro-headline .slogan.slogan-quote {
+    --sl-q: calc(var(--sl-size) * var(--quote-k, 1.7) * 0.88);
+    padding-top: calc(var(--sl-q) * 0.41);
+  }
+
+  .intro-headline .slogan.slogan-quote::before,
+  .intro-headline .slogan.slogan-quote.is-settled::before,
+  .intro-headline .slogan.slogan-quote.is-instant::before {
+    left: calc(var(--sl-size) * -0.04);
+    top: calc(var(--sl-q) * -0.067 + var(--quote-y, 0px));
+  }
+
+  .intro-headline .roles {
+    margin-top: 18px;
+    font-size: calc(var(--roles-px, 24px) * 0.8);
+  }
+
+  .intro-headline .intro-about {
+    padding-top: 40px;
+  }
+
+  .hero-tunnel .tw span { font-size: 28px; }
+  .hero-tunnel .tw span.hot { font-size: 32px; }
+  .hero-tunnel .tw span.lite { font-size: 19px; }
+}
+
+/* keyword sphere next to the Research card (effects → keyword_sphere) */
+.research-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 40px;
+  align-items: center;
+  margin-top: 48px;
+}
+
+.research-row .research-wrap {
+  margin-top: 0;
+}
+
+.kw-sphere {
+  position: relative;
+  height: 340px;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kw-sphere.is-dragging {
+  cursor: grabbing;
+}
+
+.kw-sphere span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  white-space: nowrap;
+  font: 500 14px var(--sans);
+  color: var(--text);
+  will-change: transform, opacity;
+}
+
+.kw-sphere span.hot {
+  font: 600 19px var(--serif);
+  color: var(--mark);
+}
+
+@media (max-width: 900px) {
+  .research-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kw-sphere {
+    height: 300px;
+  }
+}
+
+/* =========================================================
+   CV: the section list on the left, numbered like a magazine (cv → toc_numbers, toc_title)
+   ========================================================= */
+.toc-title {
+  margin: 0 0 10px;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.toc.is-numbered ol {
+  counter-reset: toc;
+}
+
+.toc.is-numbered li {
+  counter-increment: toc;
+}
+
+.toc.is-numbered a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.toc.is-numbered a::after {
+  content: counter(toc, decimal-leading-zero);
+  order: -1;
+  color: var(--mark);
+  font: 500 12px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0;
+}
+
+/* home → roles_style: static — the first role stays, no typing and no caret */
+.roles.is-static .caret { display: none; }
+
+/* =========================================================
+   CV: the section list in Roman numerals (cv → toc_style: roman) — I. II. III. in small capitals,
+   and the section you are reading turns orange (assets/js/more-fx.js marks it)
+   ========================================================= */
+.toc[data-toc] ol { border-left: 0; counter-reset: toc; }
+.toc[data-toc] li { counter-increment: toc; }
+.toc[data-toc] a::before { content: none; }
+
+.toc[data-toc="roman"] a {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  padding: 6px 0;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.toc[data-toc="roman"] a:hover { padding-left: 0; color: var(--text); }
+
+.toc[data-toc="roman"] a::after {
+  content: counter(toc, upper-roman) ".";
+  order: -1;
+  color: var(--muted);
+  font-variant: normal;
+}
+
+.toc[data-toc="roman"] a.is-active,
+.toc[data-toc="roman"] a.is-active::after { color: var(--mark); }
+
+/* =========================================================
+   Header seasons (header → fx) and footer stars (effects → footer_stars), drawn by assets/js/seasons.js
+   ========================================================= */
+.sfx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sfx canvas { position: absolute; left: 0; top: 0; }
+.site-header.has-season .hdr-flies { display: none; }

@@ -199,6 +199,8 @@
       var r = 0, chars = roles[0].length, deleting = true;
       var typeStep = function () {
         var delay;
+        // home → roles_style: static shows the first role and does not type
+        if (rolesEl.closest('.is-static')) { rolesEl.textContent = roles[0]; r = 0; chars = roles[0].length; deleting = true; setTimeout(typeStep, 500); return; }
         if (deleting) {
           chars--;
           delay = 45;
@@ -243,8 +245,9 @@
   });
 
   /* ---------- Name decode: the big "Yu Hu" resolves out of scrambled characters ---------- */
-  var nameEl = document.querySelector('.display-name');
-  var repelOn = !!(nameEl && has('repel') && finePointer && !reduceMotion);
+  // the big name on the classic home page, or the name in the header (header → show_name)
+  var nameEl = document.querySelector('.display-name') || document.querySelector('.brand-home .brand-name');
+  var repelOn = !!(nameEl && nameEl.classList.contains('display-name') && has('repel') && finePointer && !reduceMotion);
   var decodeName = function () {};
   if (nameEl && has('decode') && !reduceMotion) {
     var nameText = nameEl.textContent.trim();
