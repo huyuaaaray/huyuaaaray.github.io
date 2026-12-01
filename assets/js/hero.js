@@ -44,6 +44,15 @@
       lastMove = performance.now();
     });
     hero.addEventListener('pointerleave', function () { lastMove = -1e9; });
+    // home → photo_glare: the small white light sits right under the mouse
+    if (photo.classList.contains('has-glow')) {
+      photo.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = photo.getBoundingClientRect();
+        photo.style.setProperty('--pgx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        photo.style.setProperty('--pgy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      });
+    }
     // phones and tablets: lean the phone and the photo follows (where the browser allows it)
     window.addEventListener('deviceorientation', function (e) {
       if (e.gamma == null || e.beta == null) return;
@@ -270,13 +279,21 @@
   };
 
   // coming here from another page of this site (e.g. by clicking the name) skips the opening;
-  // a new visit, a link from elsewhere, or reloading the page plays it
+  // a new visit, a link from elsewhere, or reloading the page plays it.
+  // With home → opening_once it plays only the first time the home page opens in this browser tab:
+  // after that (back from the CV, the back button, a reload) it is skipped. ?opening in the address plays it anyway.
   var fromSite = false;
   try {
     var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     var navType = navEntry ? navEntry.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : 'navigate');
     fromSite = navType !== 'reload' && !!document.referrer && new URL(document.referrer).origin === location.origin;
   } catch (e) { fromSite = false; }
+  if (tunnel && tunnel.hasAttribute('data-once')) {
+    var forceOpening = /[?&]opening\b/.test(location.search), seenOpening = false;
+    try { seenOpening = sessionStorage.getItem('openingSeen') === '1'; sessionStorage.setItem('openingSeen', '1'); } catch (e) { /* storage blocked: the referrer decides */ }
+    if (seenOpening) fromSite = true;
+    if (forceOpening) fromSite = false;
+  }
 
   if (tunnel && has('tunnel') && !reduceMotion && 'animate' in tunnel && fromSite) {
     tunnel.remove();

@@ -45,6 +45,17 @@ footer_clock:
     snow: Snow
     storm: Thunderstorm
 
+# The footer changes with the time of day in Gainesville (footer_clock → timezone).
+# Each slot can be gator, waves, campus, aurora, or stars (just the site's twinkling footer stars).
+footer_scene:
+  enabled: true
+  morning: gator        # a little gator swims along the water line, with a wake behind it
+  noon: waves           # layered waves along the bottom; the mouse raises a swell
+  afternoon: campus     # Lake Alice with its bat houses, live oaks and students, Century Tower (its clock shows the time),
+                        # the auditorium, and The Swamp with its lights sweeping the sky
+  evening: aurora       # soft curtains of green, violet and orange light over the stars
+  starts: [5, 11, 14, 18]   # the hours morning, noon, afternoon and evening begin
+
 nav:
   - label: Travel
     url: /travel/
@@ -62,6 +73,11 @@ header:
   logo_tip: "🐊 Go Gators!"
   fx: auto              # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
                         # by the date in Gainesville), spring, summer, autumn, winter, or none
+  height: 56            # the header's height in px
+  height_scrolled: 50   # its height after you scroll down (with effects → header_shrink)
+  height_phone: 58      # its height on phones
+  name_fx: magnet       # the name in the top-left corner: magnet (the letters lean toward the mouse),
+                        # decode (it scrambles and resolves, again on hover; needs effects → name_decode) or none
 
 home:
   description: "Yu Hu is a healthcare AI researcher at the University of Florida College of Medicine, focusing on trustworthy machine learning, clinical LLM evaluation, and the reliability and generalizability of AI in real-world healthcare."
@@ -78,14 +94,14 @@ home:
     label: Research Interests
     label_style: repl
     repl: "yu.research_interests"
-    text: "My research focuses on trustworthy machine learning and clinical AI, with an emphasis on reliable LLM reasoning, evidence grounding, and generalization across patient populations and healthcare settings."
+    text: "My research asks three questions about clinical AI in real-world use: Is it reliable? Does it change clinical decisions? Does it improve patient outcomes?"
 
   about_title: About
   about_title_show: true   # false hides the "About" heading; the About text stays
   slogan_show: true
   slogan_style: quote
-  slogan_big: "Trustworthy AI"
-  slogan: "that generalizes across patients and clinical settings."
+  slogan_big: "Healthcare AI"
+  slogan: "bridged into clinical practice and held to the standard of care."
   slogan_glow: false
   slogan_marker: true
   slogan_break: true
@@ -95,43 +111,42 @@ home:
   slogan_quote_strength: 62
   title_scale: 0.85
   slogan_highlight:
-    - "Trustworthy AI"
-    - "generalizes"
+    - "Healthcare AI"
+    - "clinical practice"
   icon_glow_seconds: 2.5
 
   layout: headline
-  photo_width: 380
+  photo_width: 370
   photo_ratio: "3 / 4"
-  slogan_size: 56
-  quote_offset: -8      # the big quote mark: negative moves it up, positive down (px)
-  quote_size: 1.7      # the big quote mark, times the slogan size
+  slogan_size: 51
+  quote_offset: -11     # the big quote mark: negative moves it up, positive down (px)
+  quote_size: 2.6      # the big quote mark, times the slogan size
   roles_style: type      # the line under the slogan: type (typewriter), static (first role, no typing) or none
-  roles_size: 24
+  roles_fx: typewriter   # how it types: typewriter (an old typewriter — letters struck a little unevenly, "ding!",
+                         # then the paper rolls up) or plain (letter by letter with a blinking cursor, then deleted)
+  roles_color: ""        # the typed words' color; empty = UF blue (a lighter blue in dark mode)
+  roles_size: 23
   greeting_size: 22
-  about_title_size: 26
+  about_title_size: 24
   about_size: 17.5
-  icon_size: 48
+  icon_size: 54
   icons_position: photo
   hero_gap: 56
   about_gap: 52
-  icons_gap: 36
+  icons_gap: 32
   photo_parallax_px: 0
   photo_blur: 0
-  photo_tilt: 16
-  tunnel_background: tokens   # opening behind the flying words: galaxy (a turning spiral of stars), tokens (orange and blue code rain), stars or none
+  photo_tilt: 10
+  photo_halo: true        # a soft orange, blue and lavender glow breathing behind the photo
+  photo_halo_opacity: 0.36   # how strong the glow gets at its brightest (0–1); it breathes down to about half of this
+  photo_glare: true       # a small white light on the photo that follows the mouse
+  tunnel_background: stars   # opening behind the flying words: galaxy (a turning spiral of stars), tokens (orange and blue code rain), stars or none
+  opening_once: true          # play the opening only the first time the home page is opened in a browser tab
+                              # (going to the CV and back, or reloading, skips it; add ?opening to the address to see it again)
   tunnel_words:
-    - clinical LLM evaluation
-    - evidence grounding
-    - "*Trustworthy AI"
-    - fairness
-    - across patients
-    - causal inference
-    - clinician-in-the-loop
-    - "*that generalizes"
-    - real-world health data
-    - and clinical settings
-    - reliable reasoning
-    - Gainesville, FL
+    - "*Healthcare AI"
+    - "*clinical practice"
+    - "*standard of care"
   sphere_words:
     - "*Trustworthy AI"
     - "*Clinical LLM evaluation"
@@ -150,7 +165,7 @@ home:
     - Reliable reasoning
 
   bio: |
-    I'm a healthcare AI researcher at the University of Florida College of Medicine. My research focuses on making AI reliable, generalizable, and trustworthy in real-world clinical practice. My work spans clinical LLM evaluation, evidence grounding, clinician-in-the-loop validation, and trustworthy machine learning, including research on algorithmic fairness and causal inference using real-world health data. I'm particularly interested in developing AI systems that clinicians can trust and that generalize across diverse patient populations and healthcare settings.
+    I'm a healthcare AI researcher at the University of Florida College of Medicine, studying how to make AI reliable and trustworthy in real clinical workflows. My work spans clinical LLM evaluation, clinician-in-the-loop validation, EHR data quality and representation, and fairness and causal inference with real-world health data, aiming to show, with the same standard of evidence as any clinical intervention, whether clinical AI truly improves care.
 
   stats:
     - number: 7
@@ -569,6 +584,8 @@ cv:
   toc_numbers: true
   toc_title: Contents
   toc_style: roman      # the section list on the left: roman (I. II. III. in small capitals, the section you are reading in orange) or numbered (01 02 03)
+  toc_active_scale: 1.2 # the section you are reading is this much bigger (1.2 = 20% bigger; roman style)
+  toc_click: bar        # when you click a section: bar (a bar of light on the left) or none
   publications_note: "\\* Equal contribution. Full list on [Google Scholar](https://scholar.google.com/citations?user=SL4Guq4AAAAJ)."
   experience:
     - title: Data Scientist III
@@ -766,7 +783,7 @@ effects:
   aurora: false
   card_slideshow: true
   card_expand: true
-  scroll_line: true
+  scroll_line: false
   flip_clock: false
   hand_underline: true
   tilt_cards: true
@@ -849,7 +866,7 @@ eggs:
     show: true
     text: "Hi there, fellow developer! Thanks for peeking under the hood. Say hi: huyuaaaray@gmail.com"
   tab_away:
-    show: true
+    show: false   # the tab title changing to "Come back!" / "Welcome back!" — off
     away_title: "🐊 Come back!"
     back_title: "👋 Welcome back!"
   screensaver:

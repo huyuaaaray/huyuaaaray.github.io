@@ -1,0 +1,341 @@
+/* The footer by time of day in Gainesville (_config.yml → footer_scene):
+     morning    a little gator swims along the water line, with a wake behind it
+     noon       layered waves along the bottom; the mouse raises a swell
+     afternoon  the campus: Lake Alice with its bat houses (bats pouring out, a gator in the water), live oaks with
+                students walking under them, Century Tower (its clock shows the time, the bells ring out),
+                the auditorium with its glowing window, and The Swamp with its lights sweeping the sky
+     evening    soft curtains of aurora light over the stars
+   Each slot can also be "stars": the site's own twinkling footer stars (effects → footer_stars).
+   The time zone is footer_clock → timezone. Nothing is drawn while the footer is off screen. */
+(function () {
+  'use strict';
+  var foot = document.querySelector('.site-footer');
+  var cfg = document.getElementById('footer-scene-data');
+  if (!foot || !cfg) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var C = {};
+  try { C = JSON.parse(cfg.textContent) || {}; } catch (e) { return; }
+  var root = document.documentElement, rnd = Math.random, cur = null, TAU = Math.PI * 2, TZ = C.tz || 'America/New_York';
+  var onScreen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(foot);
+
+  var isDark = function () {
+    var m = (getComputedStyle(document.body).color || '').match(/\d+/g);
+    return m ? (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 140 : false;   // light text = dark page
+  };
+
+  /* the mouse over the footer, in px; when nobody moves it, a point drifts on its own */
+  var M = { x: -999, y: -999, last: -1e9, vx: 0 };
+  window.addEventListener('pointermove', function (e) {
+    var r = foot.getBoundingClientRect();
+    var x = e.clientX - r.left, y = e.clientY - r.top;
+    if (y < -40 || y > r.height + 40) return;
+    M.vx = x - M.x; M.x = x; M.y = y; M.last = performance.now();
+  }, { passive: true });
+  var mouse = function (t, W, H) {
+    if (performance.now() - M.last < 1500) return { x: M.x, y: M.y, real: true };
+    return { x: W * (0.5 + 0.42 * Math.sin(t * 0.23)), y: H * (0.5 + 0.3 * Math.sin(t * 0.71)), real: false };
+  };
+
+  var Ctx = function () {
+    var X = { alive: true, nodes: [], offs: [], cls: [] };
+    X.layer = function (cls, html) {
+      var d = document.createElement('div'); d.className = 'ffx ' + (cls || ''); d.setAttribute('aria-hidden', 'true');
+      if (html) d.innerHTML = html;
+      foot.insertBefore(d, foot.firstChild); X.nodes.push(d); return d;
+    };
+    X.add = function (c) { foot.classList.add(c); X.cls.push(c); };
+    X.canvas = function (draw, init) {   // draw(g, W, H, t, dt, S) every frame
+      var d = X.layer('ffx-c'), c = document.createElement('canvas'), g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      d.appendChild(c);
+      var W = 0, H = 0, S = {}, t0 = performance.now(), last = t0, n = 0;
+      var f = function (now) {
+        if (!X.alive) return;
+        var dt = Math.min(0.05, (now - last) / 1000); last = now;
+        var w = foot.clientWidth, h = foot.clientHeight;
+        if (w !== W || h !== H) {
+          W = w; H = h; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px';
+          g.setTransform(dpr, 0, 0, dpr, 0, 0); S.dark = isDark(); if (init) init(S, W, H);
+        }
+        if (++n % 45 === 0) S.dark = isDark();
+        if (!document.hidden && onScreen && !root.classList.contains('lite')) draw(g, W, H, (now - t0) / 1000, dt, S);
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    };
+    X.stop = function () {
+      X.alive = false;
+      X.offs.forEach(function (f) { f(); });
+      X.nodes.forEach(function (n) { n.remove(); });
+      X.cls.forEach(function (c) { foot.classList.remove(c); });
+    };
+    return X;
+  };
+  var ink = function (S, a) { return S.dark ? 'rgba(255,255,255,' + a + ')' : 'rgba(45,62,150,' + a + ')'; };
+  var stars = function (S, W, H, per) { S.s = []; for (var i = 0; i < Math.round(W / per); i++) S.s.push({ x: rnd() * W, y: rnd() * H, r: 0.5 + rnd() * 1.3, f: 0.8 + rnd() * 2.5, p: rnd() * 6 }); };
+  var drawStars = function (g, S, t, k) {
+    S.s.forEach(function (s) { var a = (0.15 + 0.45 * (0.5 + 0.5 * Math.sin(t * s.f + s.p))) * (k || 1); g.fillStyle = ink(S, a.toFixed(3)); g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill(); });
+  };
+
+  var FX = {};
+
+  var FX = {};
+
+  FX.aurora = function (X) {   // soft curtains of green, violet and orange light
+    var cols = [[46, 230, 176], [138, 92, 255], [250, 106, 51], [90, 190, 255]];
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      drawStars(g, S, t, 0.6);
+      g.save(); g.filter = 'blur(9px)'; g.globalCompositeOperation = S.dark ? 'lighter' : 'source-over';
+      cols.forEach(function (c, k) {
+        var top = [], bot = [];
+        for (var x = -40; x <= W + 40; x += 24) {
+          var y0 = H * (0.12 + 0.18 * Math.sin(x * 0.0035 + t * 0.32 + k * 1.7)) + H * 0.08 * Math.sin(x * 0.011 - t * 0.55 + k);
+          top.push([x, y0]); bot.push([x, y0 + H * (0.45 + 0.25 * Math.sin(x * 0.006 + t * 0.4 + k * 2.1))]);
+        }
+        var gr = g.createLinearGradient(0, 0, 0, H), a = S.dark ? 0.2 : 0.2;
+        gr.addColorStop(0, 'rgba(' + c + ',0)'); gr.addColorStop(0.25, 'rgba(' + c + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(top[0][0], top[0][1]);
+        top.forEach(function (p) { g.lineTo(p[0], p[1]); });
+        bot.reverse().forEach(function (p) { g.lineTo(p[0], p[1]); });
+        g.closePath(); g.fill();
+      });
+      g.restore();
+    }, function (S, W, H) { stars(S, W, H, 22); });
+  };
+
+
+  FX.waves = function (X) {   // layered waves along the bottom; the mouse raises a swell
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      var m = mouse(t, W, H);
+      S.sw += ((m.real ? 1 : 0) - S.sw) * 0.05;
+      [[0.42, 9, 0.011, 0.7, 0.10], [0.58, 7, 0.016, -1.0, 0.14], [0.74, 5, 0.022, 1.4, 0.2]].forEach(function (L, k) {
+        g.beginPath(); g.moveTo(0, H);
+        var crest = [];
+        for (var x = 0; x <= W + 8; x += 8) {
+          var bump = S.sw * 14 * Math.exp(-Math.pow((x - m.x) / 90, 2));
+          var y = H * L[0] - L[1] * Math.sin(x * L[2] + t * L[3] + k) - 3 * Math.sin(x * 0.05 + t * 1.7) - bump;
+          g.lineTo(x, y); crest.push([x, y]);
+        }
+        g.lineTo(W, H); g.closePath();
+        g.fillStyle = S.dark ? 'rgba(120,150,255,' + (L[4] + 0.04) + ')' : 'rgba(0,60,190,' + L[4] + ')'; g.fill();
+        g.strokeStyle = S.dark ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.8)'; g.lineWidth = 1.2; g.beginPath();
+        crest.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke();
+      });
+    }, function (S) { S.sw = 0; });
+  };
+  FX.gator = function (X) {   // a little gator swims along the water line, with a wake behind it
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      var wl = H * 0.66, m = mouse(t, W, H), scared = m.real && Math.abs(m.x - S.x) < 110 && m.y > wl - 50;
+      S.v += ((scared ? 150 : 42) - S.v) * 0.05;
+      S.x += S.v * dt;
+      if (S.x > W + 160) S.x = -60;
+      // water
+      for (var k = 0; k < 2; k++) {
+        g.beginPath();
+        for (var x = 0; x <= W; x += 6) { var y = wl + k * 9 + 2 * Math.sin(x * 0.03 + t * (1.4 + k * 0.5) + k); if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.strokeStyle = S.dark ? 'rgba(140,170,255,' + (0.35 - k * 0.12) + ')' : 'rgba(0,60,190,' + (0.28 - k * 0.1) + ')'; g.lineWidth = 1.4; g.stroke();
+      }
+      var gx = S.x, bob = Math.sin(t * 2.2) * 1.2, gy = wl + bob;
+      // wake
+      for (var s = 0; s < 2; s++) {
+        var gr = g.createLinearGradient(gx - 150, 0, gx - 10, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, S.dark ? 'rgba(200,215,255,0.6)' : 'rgba(0,60,190,0.35)');
+        g.strokeStyle = gr; g.lineWidth = 1.3; g.beginPath(); g.moveTo(gx - 6, gy + 1); g.quadraticCurveTo(gx - 80, gy + 2 + (s ? 6 : -1), gx - 160, gy + (s ? 14 : -5)); g.stroke();
+      }
+      var body = S.dark ? '#6fae5a' : '#3f6f35', dark = S.dark ? '#4c8a3e' : '#2e5527';
+      g.fillStyle = body;
+      // back ridges and tail
+      for (var r = 0; r < 7; r++) { var bx = gx - 52 - r * 13, bh = 5.5 - r * 0.45 + Math.sin(t * 3 + r) * 0.4; g.beginPath(); g.ellipse(bx, gy, 6.5, bh, 0, Math.PI, TAU); g.fill(); }
+      g.beginPath(); g.moveTo(gx - 140, gy); g.lineTo(gx - 150, gy - 5 - Math.sin(t * 4) * 1.5); g.lineTo(gx - 157, gy); g.fill();
+      // head and snout
+      g.beginPath(); g.moveTo(gx - 40, gy); g.quadraticCurveTo(gx - 34, gy - 9, gx - 18, gy - 7); g.quadraticCurveTo(gx - 2, gy - 6, gx + 6, gy - 3); g.quadraticCurveTo(gx + 9, gy, gx + 6, gy); g.closePath(); g.fill();
+      g.fillStyle = dark; g.beginPath(); g.arc(gx + 3, gy - 5, 1.6, 0, TAU); g.fill();   // nostril
+      // eye
+      g.fillStyle = body; g.beginPath(); g.arc(gx - 27, gy - 9, 4.5, Math.PI, TAU); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(gx - 26.5, gy - 9.5, 2.3, 0, TAU); g.fill();
+      g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(gx - 25.8, gy - 9.6, 1.2, 0, TAU); g.fill();
+    }, function (S, W) { S.x = W * 0.18; S.v = 42; });
+  };
+
+  /* ---------- the campus ---------- */
+  var SIL = function (S) { return S.dark ? 'rgba(3,6,16,0.72)' : 'rgba(52,46,43,0.14)'; };
+  var CUT = function (S) { return S.dark ? 'rgba(14,19,32,0.96)' : 'rgba(246,245,248,0.96)'; };
+  var LIT = function (S, a) { return S.dark ? 'rgba(255,205,130,' + a + ')' : 'rgba(250,70,22,' + (a * 0.75).toFixed(3) + ')'; };
+  var hourNow = function () {
+    try { var h = 0, m = 0, s = 0; new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', timeZone: TZ }).formatToParts(new Date()).forEach(function (q) { if (q.type === 'hour') h = +q.value; if (q.type === 'minute') m = +q.value; if (q.type === 'second') s = +q.value; }); return h + m / 60 + s / 3600; }
+    catch (e) { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+  };
+  var ground = function (P, W, base, a) { P.moveTo(0, base + 10); for (var x = 0; x <= W; x += 10) P.lineTo(x, base - (a || 6) - 3 * Math.sin(x * 0.006) - 2 * Math.sin(x * 0.019)); P.lineTo(W, base + 10); P.closePath(); };
+  var oak = function (P, x, base, w, h) {
+    P.rect(x - 3, base - h * 0.5, 6, h * 0.5);
+    for (var k = 0; k < 7; k++) { var cx = x + (k - 3) * w * 0.13, cy = base - h * (0.62 + 0.1 * Math.sin(k * 2.3 + x)), rx = w * 0.17, ry = h * (0.2 + 0.05 * Math.cos(k * 1.7 + x)); P.moveTo(cx + rx, cy); P.ellipse(cx, cy, rx, ry, 0, 0, TAU); }
+  };
+  var moss = function (g, S, x, base, w, h, t, n) {
+    g.strokeStyle = SIL(S); g.lineWidth = 1;
+    for (var q = 0; q < (n || 8); q++) { var mx = x + (q - (n || 8) / 2) * w * 0.1, my = base - h * 0.5, sw = Math.sin(t * 1.1 + q + x) * 1.6; g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo(mx + sw, my + 6, mx + sw * 1.6, my + 10 + (q % 3) * 3); g.stroke(); }
+  };
+  var palm = function (g, S, x, base, h, t) {
+    g.strokeStyle = SIL(S); g.lineCap = 'round';
+    g.lineWidth = 3; g.beginPath(); g.moveTo(x, base); g.quadraticCurveTo(x + 6, base - h * 0.5, x + 3, base - h); g.stroke();
+    g.lineWidth = 2; for (var f = 0; f < 6; f++) { var an = -Math.PI / 2 + (f - 2.5) * 0.55 + Math.sin(t + f) * 0.05; g.beginPath(); g.moveTo(x + 3, base - h); g.quadraticCurveTo(x + 3 + Math.cos(an) * 12, base - h + Math.sin(an) * 12 - 4, x + 3 + Math.cos(an) * 20, base - h + Math.sin(an) * 20 + 6); g.stroke(); }
+  };
+  // Century Tower: a plinth, a square shaft, the belfry with tall arches, a parapet with four corner pinnacles, a pointed roof
+  var tower = function (P, x, base, h) {
+    var w = h * 0.17;
+    P.rect(x - w * 0.65, base - h * 0.05, w * 1.3, h * 0.05);
+    P.rect(x - w / 2, base - h * 0.7, w, h * 0.66);
+    P.rect(x - w * 0.46, base - h * 0.85, w * 0.92, h * 0.16);
+    P.rect(x - w * 0.56, base - h * 0.87, w * 1.12, h * 0.03);
+    [-1, 1].forEach(function (s) { P.moveTo(x + s * w * 0.56, base - h * 0.86); P.lineTo(x + s * w * 0.5, base - h * 0.95); P.lineTo(x + s * w * 0.42, base - h * 0.86); P.closePath(); });
+    P.moveTo(x - w * 0.36, base - h * 0.86); P.lineTo(x, base - h); P.lineTo(x + w * 0.36, base - h * 0.86); P.closePath();
+    return { x: x, w: w, h: h, cy: base - h * 0.6, r: w * 0.28, by: base - h * 0.77 };
+  };
+  var towerDetail = function (g, S, T, hands) {
+    g.fillStyle = CUT(S);   // the two tall arches of the belfry
+    [-1, 1].forEach(function (s) { var ax = T.x + s * T.w * 0.18, aw = T.w * 0.18, top = T.by - T.h * 0.05, bot = T.by + T.h * 0.06; g.beginPath(); g.moveTo(ax - aw / 2, bot); g.lineTo(ax - aw / 2, top + aw / 2); g.quadraticCurveTo(ax - aw / 2, top, ax, top - aw * 0.3); g.quadraticCurveTo(ax + aw / 2, top, ax + aw / 2, top + aw / 2); g.lineTo(ax + aw / 2, bot); g.closePath(); g.fill(); });
+    g.fillStyle = S.dark ? 'rgba(255,225,170,0.9)' : 'rgba(255,240,225,0.95)'; g.beginPath(); g.arc(T.x, T.cy, T.r, 0, TAU); g.fill();   // a lit clock face with a ring
+    g.strokeStyle = LIT(S, 0.9); g.lineWidth = 1; g.stroke();
+    if (hands) {
+      var h = hourNow(), ha = ((h % 12) / 12) * TAU - Math.PI / 2, ma = ((h % 1)) * TAU - Math.PI / 2;
+      g.strokeStyle = S.dark ? 'rgba(14,19,32,0.95)' : 'rgba(52,46,43,0.85)'; g.lineCap = 'round';
+      g.lineWidth = 1.3; g.beginPath(); g.moveTo(T.x, T.cy); g.lineTo(T.x + Math.cos(ha) * T.r * 0.55, T.cy + Math.sin(ha) * T.r * 0.55); g.stroke();
+      g.lineWidth = 0.9; g.beginPath(); g.moveTo(T.x, T.cy); g.lineTo(T.x + Math.cos(ma) * T.r * 0.85, T.cy + Math.sin(ma) * T.r * 0.85); g.stroke();
+    }
+  };
+  var bird = function (g, x, y, s, t, p) { var w = Math.sin(t * 8 + p) * s * 0.7; g.beginPath(); g.moveTo(x - s, y - w); g.quadraticCurveTo(x - s * 0.4, y - w * 0.3, x, y); g.quadraticCurveTo(x + s * 0.4, y - w * 0.3, x + s, y - w); g.stroke(); };
+
+  /* The campus, spread across the footer: Lake Alice on the left, then live oaks with students walking under them,
+     Century Tower in the middle, the auditorium and a palm, and The Swamp on the right. On narrow screens: the lake,
+     the tower and the stadium. */
+  FX.campus = function (X) {
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      drawStars(g, S, t, 0.5);
+      var wide = W >= 900, base = H - 2, P = new Path2D(), sil = SIL(S);
+      var lx0 = W * (wide ? 0.03 : 0.02), lx1 = W * (wide ? 0.21 : 0.3), water = base - Math.min(16, H * 0.18);
+      var hx = [lx0 + (lx1 - lx0) * 0.42, lx0 + (lx1 - lx0) * 0.58];
+      var tX = W * (wide ? 0.5 : 0.47);
+      var x0 = W * (wide ? 0.75 : 0.63), x1 = W * (wide ? 0.9 : 0.92), top = base - Math.min(50, H * (wide ? 0.56 : 0.4)), poles = [x0 - 14, (x0 + x1) / 2, x1 + 14];
+      var poleH = H * (wide ? 0.8 : 0.5);   // on phones the footer text sits lower, so the light towers stay short
+      var hall = wide ? { x0: W * 0.565, x1: W * 0.665 } : null;
+      var oaks = wide ? [[0.265, 150, 48], [0.38, 170, 54], [0.965, 150, 46]] : [];
+      // the stadium lights sweep the sky (behind everything)
+      g.save(); g.globalCompositeOperation = S.dark ? 'lighter' : 'source-over';
+      poles.forEach(function (px, k) {
+        var a = -Math.PI / 2 + Math.sin(t * 0.4 + k * 1.7) * 0.5, c = k % 2 ? '120,150,255' : '255,140,70', ly = base - poleH;
+        g.fillStyle = (function () { var gr = g.createLinearGradient(px, ly, px + Math.cos(a) * 150, ly + Math.sin(a) * 150); gr.addColorStop(0, 'rgba(' + c + ',' + (S.dark ? 0.26 : 0.16) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)'); return gr; })();
+        g.beginPath(); g.moveTo(px, ly); g.lineTo(px + Math.cos(a - 0.12) * 160, ly + Math.sin(a - 0.12) * 160); g.lineTo(px + Math.cos(a + 0.12) * 160, ly + Math.sin(a + 0.12) * 160); g.closePath(); g.fill();
+      });
+      g.restore();
+      // one silhouette: the ground, the lake's cypress trees and bat houses, oaks, the tower, the auditorium, the stadium
+      ground(P, W, base, 4);
+      [lx0 + 6, lx0 + 20, (lx0 + lx1) / 2 + (lx1 - lx0) * 0.22, lx1 - 8].forEach(function (x, k) { var h = 30 + (k % 2) * 9; P.moveTo(x, water - h); P.lineTo(x + 7, water); P.lineTo(x - 7, water); P.closePath(); });
+      hx.forEach(function (x, k) { var tp = water - 40 - k * 5; P.rect(x - 2, tp + 14, 2, water - tp - 14); P.rect(x + 11, tp + 14, 2, water - tp - 14); P.rect(x - 3.5, tp + 2, 18, 13); P.moveTo(x - 5, tp + 3); P.lineTo(x + 5.5, tp - 5); P.lineTo(x + 16, tp + 3); P.closePath(); });
+      oaks.forEach(function (o) { oak(P, W * o[0], base, o[1], o[2]); });
+      var T = tower(P, tX, base, wide ? Math.min(H - 4, 84) : Math.min(H * 0.62, 60));
+      if (hall) {   // the auditorium: a Gothic front with buttresses and little spires, a central gable, a square side tower
+        var ht = base - Math.min(30, H * 0.34), hc = (hall.x0 + hall.x1) / 2;
+        P.rect(hall.x0, ht, hall.x1 - hall.x0, base - ht);
+        P.moveTo(hc - 24, ht + 2); P.lineTo(hc, ht - 22); P.lineTo(hc + 24, ht + 2); P.closePath();
+        for (var b = 0; b <= 6; b++) { var bx = hall.x0 + b * (hall.x1 - hall.x0) / 6; P.rect(bx - 2.5, ht - 5, 5, base - ht + 5); P.moveTo(bx - 2.5, ht - 5); P.lineTo(bx, ht - 12); P.lineTo(bx + 2.5, ht - 5); P.closePath(); }
+        [hc - 24, hc + 24].forEach(function (px) { P.rect(px - 3, ht - 19, 6, 22); P.moveTo(px - 3, ht - 19); P.lineTo(px, ht - 28); P.lineTo(px + 3, ht - 19); P.closePath(); });
+        var stw = hall.x1 + 5; P.rect(stw, ht - 12, 17, base - ht + 12); for (var c4 = 0; c4 < 3; c4++) P.rect(stw + c4 * 6, ht - 16, 4, 4);
+      }
+      P.moveTo(x0 - 26, base); P.lineTo(x0 - 15, top + 13); P.lineTo(x0, top + 5); P.lineTo(x1, top + 5); P.lineTo(x1 + 15, top + 13); P.lineTo(x1 + 26, base); P.closePath();
+      P.rect(x0 + (x1 - x0) * 0.2, top - 9, (x1 - x0) * 0.32, 15);
+      poles.forEach(function (px) { P.rect(px - 1.3, base - poleH, 2.6, poleH); P.rect(px - 6, base - poleH - 6, 12, 7); });
+      g.fillStyle = sil; g.fill(P);
+      if (S.dark) { g.strokeStyle = 'rgba(142,162,255,0.16)'; g.lineWidth = 1; g.stroke(P); }   // a faint rim of moonlight so the shapes read on a dark page
+      oaks.forEach(function (o) { moss(g, S, W * o[0], base, o[1], o[2], t, 8); });
+      if (wide) palm(g, S, W * 0.715, base, 46, t);
+      else palm(g, S, W * 0.37, base, 40, t);
+      // the lake: water, the bat houses reflected, ripples, a gator's eyes
+      g.fillStyle = S.dark ? 'rgba(60,90,150,0.25)' : 'rgba(0,60,190,0.08)'; g.fillRect(lx0 - 10, water, lx1 - lx0 + 20, base - water + 2);
+      g.save(); g.globalAlpha = 0.3; g.translate(0, water * 2); g.scale(1, -1); g.fillStyle = sil;
+      hx.forEach(function (x, k) { var tp = water - 40 - k * 5; g.fillRect(x - 3.5, tp + 2, 18, 13); });
+      g.restore();
+      g.strokeStyle = S.dark ? 'rgba(170,190,255,0.2)' : 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
+      for (var l = 0; l < 5; l++) { var ly = water + 3 + (l % 4) * 3, ox = lx0 + ((t * 10 + l * 53) % (lx1 - lx0)); g.beginPath(); g.moveTo(ox, ly); g.lineTo(Math.min(lx1, ox + 18 + l * 4), ly); g.stroke(); }
+      var gx = lx0 + 10 + ((t * 6) % Math.max(20, lx1 - lx0 - 30)), gy = water + 4;
+      g.fillStyle = S.dark ? 'rgba(111,174,90,0.85)' : 'rgba(63,111,53,0.7)';
+      g.beginPath(); g.ellipse(gx, gy, 10, 2, 0, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 5, gy - 1.8, 2, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 1, gy - 1.8, 2, Math.PI, TAU); g.fill();
+      // the tower: a lit clock with the time in Gainesville, the bells ringing out every few seconds
+      towerDetail(g, S, T, true);
+      var u = (t % 8) / 8;
+      if (u < 0.55) for (var k = 0; k < 3; k++) { var v = u / 0.55 - k * 0.18; if (v <= 0 || v >= 1) continue; g.strokeStyle = LIT(S, (0.5 * (1 - v)).toFixed(3)); g.lineWidth = 1.3; g.beginPath(); g.arc(T.x, T.by, 10 + v * 60, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); }
+      // the auditorium's great window glows like stained glass; the side windows are lit
+      if (hall) {
+        var glass = ['250,70,22', '59,85,217', '255,190,80', '167,139,250', '60,170,140'], ww = 16, wt = ht - 10, wb = base - 5;
+        g.save(); g.beginPath(); g.moveTo(hc - ww / 2, wb); g.lineTo(hc - ww / 2, wt + 8); g.quadraticCurveTo(hc - ww / 2, wt, hc, wt - 4); g.quadraticCurveTo(hc + ww / 2, wt, hc + ww / 2, wt + 8); g.lineTo(hc + ww / 2, wb); g.closePath(); g.clip();
+        for (var py = wt - 4; py < wb; py += 4) for (var px2 = hc - ww / 2; px2 < hc + ww / 2; px2 += 4) {
+          var gk = Math.abs(Math.floor(px2 * 7 + py * 3)) % glass.length, ga = S.dark ? 0.55 + 0.35 * Math.sin(t * 1.3 + px2 + py) : 0.35 + 0.2 * Math.sin(t * 1.3 + px2 + py);
+          g.fillStyle = 'rgba(' + glass[gk] + ',' + ga.toFixed(3) + ')'; g.fillRect(px2 + 0.5, py + 0.5, 3.2, 3.2);
+        }
+        g.restore();
+        g.fillStyle = LIT(S, 0.55);
+        for (var w = 0; w < 6; w++) { var wx = hall.x0 + (w + 0.5) * (hall.x1 - hall.x0) / 6; if (Math.abs(wx - hc) < 14) continue; g.beginPath(); g.moveTo(wx - 2, base - 5); g.lineTo(wx - 2, ht + 8); g.arc(wx, ht + 8, 2, Math.PI, 0); g.lineTo(wx + 2, base - 5); g.fill(); }
+      }
+      // the stadium: arches, its name, lit lamps, the crowd wave
+      g.fillStyle = CUT(S);
+      var na = Math.max(5, Math.round((x1 - x0) / 18));
+      for (var a = 0; a < na; a++) { var ax = x0 + 8 + a * ((x1 - x0 - 16) / (na - 1)); g.beginPath(); g.moveTo(ax - 3.5, base); g.lineTo(ax - 3.5, base - 8); g.arc(ax, base - 8, 3.5, Math.PI, 0); g.lineTo(ax + 3.5, base); g.fill(); }
+      if (x1 - x0 > 120) { g.font = '700 8.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('THE  SWAMP', (x0 + x1) / 2, top + 25); }
+      poles.forEach(function (px) { g.fillStyle = LIT(S, 0.85 + 0.15 * Math.sin(t * 3 + px)); g.fillRect(px - 5, base - poleH - 5, 10, 4.5); });
+      var wave = (t * 0.35) % 1.4 - 0.2, nc = Math.max(24, Math.round((x1 - x0) / 4)); g.fillStyle = sil;
+      for (var c = 0; c < nc; c++) { var cx = x0 + 2 + c * ((x1 - x0 - 4) / (nc - 1)), up = Math.max(0, 1 - Math.abs(c / (nc - 1) - wave) * 9); g.beginPath(); g.arc(cx, top + 3.5 - up * 4, 1.2, 0, TAU); g.fill(); }
+      // students walking under the oaks, and a bike riding past the tower
+      if (wide) {
+        var ink2 = S.dark ? 'rgba(220,225,240,0.55)' : 'rgba(52,46,43,0.4)';
+        g.strokeStyle = ink2; g.fillStyle = ink2; g.lineCap = 'round';
+        S.p.forEach(function (p) {
+          var a0 = W * p.a, a1 = W * p.b;
+          p.u += p.v * dt / (a1 - a0); if (p.u > 1) p.u -= 1; if (p.u < 0) p.u += 1;
+          var x = a0 + p.u * (a1 - a0), y = base - 4, sw = Math.sin(t * 7 * Math.abs(p.v) / 30 + p.ph) * 3.2;
+          if (p.bike) {
+            g.lineWidth = 1.2; g.beginPath(); g.arc(x - 7, y - 4, 4, 0, TAU); g.moveTo(x + 11, y - 4); g.arc(x + 7, y - 4, 4, 0, TAU); g.stroke();
+            g.beginPath(); g.moveTo(x - 7, y - 4); g.lineTo(x, y - 9); g.lineTo(x + 7, y - 4); g.moveTo(x, y - 9); g.lineTo(x - 1, y - 17); g.stroke();
+            g.beginPath(); g.arc(x - 1, y - 20, 2.4, 0, TAU); g.fill();
+          } else {
+            g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + sw, y); g.moveTo(x, y - 6); g.lineTo(x - sw, y); g.moveTo(x, y - 6); g.lineTo(x, y - 15); g.stroke();
+            g.beginPath(); g.arc(x, y - 18, 2.5, 0, TAU); g.fill();
+            if (p.bag) g.fillRect(x - (p.v > 0 ? 4.5 : -1.5), y - 14, 3, 5);
+          }
+        });
+      }
+      // bats pour out of the houses and spread across the sky
+      if (S.b.length < 70 && rnd() < dt * 16) { var k2 = rnd() < 0.5 ? 0 : 1; S.b.push({ x: hx[k2] + 5, y: water - 42 - k2 * 5, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 22, p: rnd() * 6, s: 2.2 + rnd() * 1.5, life: 0, dir: rnd() < 0.35 ? -1 : 1 }); }
+      g.strokeStyle = S.dark ? 'rgba(225,228,240,0.7)' : 'rgba(52,46,43,0.55)'; g.lineWidth = 1;
+      S.b = S.b.filter(function (bt) {
+        bt.life += dt; bt.vx += Math.sin(t * 2 + bt.p) * 40 * dt + (bt.life > 1.2 ? bt.dir * 26 * dt : 0); bt.vy += (bt.y < 8 ? 30 : -4) * dt;
+        bt.x += bt.vx * dt; bt.y += bt.vy * dt + Math.sin(t * 6 + bt.p) * 0.4;
+        bird(g, bt.x, bt.y, bt.s, t * 2.2, bt.p);
+        return bt.x > -20 && bt.x < W + 20 && bt.life < 16;
+      });
+    }, function (S, W, H) {
+      stars(S, W, H * 0.45, 16); S.b = [];
+      S.p = [];
+      for (var i = 0; i < 4; i++) S.p.push({ a: 0.225, b: 0.455, u: rnd(), v: (rnd() < 0.5 ? -1 : 1) * (12 + rnd() * 12), ph: rnd() * 6, bag: rnd() < 0.6 });
+      S.p.push({ a: 0.225, b: 0.73, u: rnd(), v: 44, ph: 0, bike: true });
+    });
+  };
+
+  /* ---------- which scene, by the hour in Gainesville ---------- */
+  var starts = (C.starts && C.starts.length === 4) ? C.starts.map(Number) : [5, 11, 14, 18];
+  var slot = function (h) { return h >= starts[0] && h < starts[1] ? 'morning' : h >= starts[1] && h < starts[2] ? 'noon' : h >= starts[2] && h < starts[3] ? 'afternoon' : 'evening'; };
+  var running = null;
+  var start = function (name) {
+    if (running === name) return;
+    if (cur) { cur.stop(); cur = null; }
+    running = name;
+    foot.classList.toggle('ffx-on', !!FX[name]);
+    foot.setAttribute('data-scene', name);
+    if (FX[name]) { cur = Ctx(); FX[name](cur); }
+  };
+  var pick = function () { var s = slot(hourNow()); foot.setAttribute('data-slot', s); start(C[s] || 'stars'); };
+  pick();
+  setInterval(pick, 60000);
+  // for trying it out: footerScene('campus') shows one scene, footerScene() goes back to the clock
+  window.footerScene = function (name) { if (name) start(name); else { running = null; pick(); } };
+})();

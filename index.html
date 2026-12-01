@@ -39,7 +39,8 @@ scripts:
         {%- comment %} home → roles_style: type (the typewriter), static (just the first role, no typing) or none {% endcomment %}
         {%- assign roles_style = h.roles_style | default: "type" %}
         {%- if h.roles and h.roles.size > 0 and roles_style != "none" %}
-        <p class="roles{% if roles_style == 'static' %} is-static{% endif %}" data-land style="--d: 0.7s">
+        {%- comment %} home → roles_fx: typewriter (an old typewriter) or plain; home → roles_color (empty = UF blue) {% endcomment %}
+        <p class="roles{% if roles_style == 'static' %} is-static{% endif %}{% if h.roles_fx == 'typewriter' %} roles-tw{% endif %}" data-land style="--d: 0.7s{% if h.roles_color and h.roles_color != '' %}; --roles-color: {{ h.roles_color | escape }}{% endif %}">
           <span class="visually-hidden">{{ h.roles | join: ", " }}</span>
           <span class="roles-text" aria-hidden="true" data-roles="{{ h.roles | jsonify | escape }}">{{ h.roles.first | escape }}</span><span class="caret" aria-hidden="true"></span>
         </p>
@@ -61,10 +62,12 @@ scripts:
       </div>
       <div class="hero-side{% unless tunnel_on %} reveal-delay-1{% endunless %}"{% unless tunnel_on %} data-reveal{% endunless %} data-land="photo" style="--d: 0.15s">
         <div class="portrait hero-photo">
+          {%- comment %} home → photo_halo: a glow breathing behind the photo (home → photo_halo_opacity) {% endcomment %}
+          {%- if h.photo_halo %}<span class="photo-halo" aria-hidden="true" style="--halo-max: {{ h.photo_halo_opacity | default: 0.36 }}"></span>{% endif %}
           {%- comment %} effects → photo_parallax: a 3D photo with depth of field — the card tilts toward the mouse,
                the pier behind you is blurred (home → photo_blur) and moves (home → photo_parallax_px), you stay sharp and still,
                and a few soft light spots float in front (effects → photo_bokeh). Tilt: home → photo_tilt (degrees). {% endcomment %}
-          <div class="photo{% if site.effects.photo_parallax %} photo-px{% unless site.effects.photo_bokeh %} no-bokeh{% endunless %}{% endif %}"{% if site.effects.photo_parallax %} data-px="{{ h.photo_parallax_px | default: 12 }}" data-tilt-deg="{{ h.photo_tilt | default: 8 }}"{% else %} data-tilt{% endif %}>
+          <div class="photo{% if site.effects.photo_parallax %} photo-px{% unless site.effects.photo_bokeh %} no-bokeh{% endunless %}{% endif %}{% if h.photo_glare %} has-glow{% endif %}"{% if site.effects.photo_parallax %} data-px="{{ h.photo_parallax_px | default: 12 }}" data-tilt-deg="{{ h.photo_tilt | default: 8 }}"{% else %} data-tilt{% endif %}>
             <span class="photo-initials" aria-hidden="true">YH</span>
             {%- if site.effects.photo_parallax and site.effects.photo_layers %}
             {%- comment %} effects → photo_layers: you and the pier behind you move separately.
@@ -79,6 +82,8 @@ scripts:
             <img src="/images/profile.jpg" alt="Portrait of {{ a.name }}" width="340" height="425" onerror="this.remove()">
             {%- endif %}
             <span class="glare" aria-hidden="true"></span>
+            {%- comment %} home → photo_glare: a small white light that follows the mouse on the photo {% endcomment %}
+            {%- if h.photo_glare %}<span class="photo-glow" aria-hidden="true"></span>{% endif %}
           </div>
         </div>
         {%- if icons_at == "photo" %}
@@ -88,7 +93,7 @@ scripts:
       {%- if tunnel_on %}
       {%- comment %} effects → opening_tunnel; the words are home → tunnel_words (a leading * makes one orange);
            the background behind them is home → tunnel_background: none, stars or tokens {% endcomment %}
-      <div class="hero-tunnel" aria-hidden="true" data-bg="{{ h.tunnel_background | default: 'none' }}" data-words="{{ h.tunnel_words | jsonify | escape }}"></div>
+      <div class="hero-tunnel" aria-hidden="true" data-bg="{{ h.tunnel_background | default: 'none' }}"{% if h.opening_once %} data-once{% endif %} data-words="{{ h.tunnel_words | jsonify | escape }}"></div>
       {%- endif %}
     </div>
 

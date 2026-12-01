@@ -4,11 +4,11 @@
   <div class="container header-inner">
     {%- comment %} header.show_name puts "Yu Hu" in the top-left corner; header.logo_in_footer moves the gator to the footer {% endcomment %}
     {%- if site.header.logo_in_footer %}
-    <a class="brand-home" href="/" aria-label="{{ site.author.name }}, home">
+    <a class="brand-home" href="/" aria-label="{{ site.author.name }}, home" data-name-fx="{{ site.header.name_fx | default: 'decode' | escape }}">
       {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
     </a>
     {%- else %}
-    <a class="brand" href="/" aria-label="{{ site.author.name }}, home">
+    <a class="brand" href="/" aria-label="{{ site.author.name }}, home" data-name-fx="{{ site.header.name_fx | default: 'decode' | escape }}">
       <img src="/images/header-icon.png" alt="" width="98" height="96">
       {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
     </a>

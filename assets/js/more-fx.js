@@ -144,11 +144,32 @@
   if (tocNav) {
     var tocLinks = Array.prototype.slice.call(tocNav.querySelectorAll('a[href^="#"]'));
     var tocSecs = tocLinks.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    // the line you click stays the current one while the page glides there, so the sections it passes on
+    // the way do not light up one by one; scrolling yourself (wheel, touch, keys, the scrollbar) lets go
+    var tocLock = -1;
     var tocMark = function () {
       var line = window.innerHeight * 0.35, cur = 0;
-      tocSecs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < line) cur = i; });
-      tocLinks.forEach(function (a, i) { a.classList.toggle('is-active', i === cur); });
+      if (tocLock >= 0) cur = tocLock;
+      else tocSecs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < line) cur = i; });
+      tocLinks.forEach(function (a, i) { if (a.classList.contains('is-active') !== (i === cur)) a.classList.toggle('is-active', i === cur); });
     };
+    var tocRelease = function () { tocLock = -1; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) { window.addEventListener(ev, tocRelease, { passive: true }); });
+    // cv → toc_click: a short effect on the line you click
+    var tocFx = tocNav.getAttribute('data-tclick') || '';
+    tocLinks.forEach(function (a, i) {
+      a.addEventListener('click', function () {
+        tocLock = i;
+        tocMark();
+        if (tocFx === 'bar' && !reduceMotion) {
+          var bar = document.createElement('span');
+          bar.className = 'toc-bar';
+          bar.setAttribute('aria-hidden', 'true');
+          a.appendChild(bar);
+          setTimeout(function () { bar.remove(); }, 1000);
+        }
+      });
+    });
     var tocTick = false;
     window.addEventListener('scroll', function () { if (!tocTick) { tocTick = true; requestAnimationFrame(function () { tocTick = false; tocMark(); }); } }, { passive: true });
     tocMark();

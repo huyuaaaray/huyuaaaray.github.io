@@ -185,7 +185,7 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 68px;
+  height: var(--hdr-h, 68px);   /* header → height */
 }
 
 .header-right {
@@ -4682,7 +4682,7 @@ html[data-fx~="shrink"] .site-header {
 }
 
 html.scrolled[data-fx~="shrink"] .header-inner {
-  height: 52px;
+  height: var(--hdr-h-scrolled, 52px);   /* header → height_scrolled */
 }
 
 html.scrolled[data-fx~="shrink"] .brand {
@@ -6543,7 +6543,7 @@ html.caffeinated body { animation: jitter 0.12s steps(2) 12; }
   }
 
   .header-inner {
-    height: 60px;
+    height: var(--hdr-h-phone, 60px);   /* header → height_phone */
   }
 
   .header-right {
@@ -7491,6 +7491,7 @@ html[data-fx~="iconglow"] .photo-links .icon-btn.is-glow:not(:hover):not(:focus-
   color: inherit;
   background: none;
   padding: 0;
+  white-space: nowrap;                           /* a highlighted phrase never breaks across two lines */
 }
 
 .slogan-quote .sl-hl::before {
@@ -8156,3 +8157,105 @@ html.scrolled[data-fx~="shrink"] .brand-home {
 .slogan.is-reset *::before {
   transition: none !important;
 }
+
+/* =========================================================
+   The name in the header: letters lean toward the mouse (header → name_fx: magnet)
+   ========================================================= */
+.brand-name .mg { display: inline-block; white-space: pre; transition: transform 200ms ease-out; will-change: transform; }
+
+/* =========================================================
+   The roles line as an old typewriter (home → roles_fx: typewriter; color: home → roles_color, default UF blue)
+   ========================================================= */
+.roles-tw .caret { display: none; }
+.roles-tw .roles-text {
+  display: inline-block;
+  font-family: "Special Elite", "Courier New", Courier, monospace;
+  font-size: 0.92em;
+  letter-spacing: 0.02em;
+  color: var(--roles-color, var(--accent));
+  white-space: pre;
+}
+.roles-tw .tw-ch {
+  display: inline-block;
+  white-space: pre;
+  opacity: var(--ink, 0.9);
+  transform: translateY(var(--jy, 0px)) rotate(var(--jr, 0deg));
+  animation: tw-strike 90ms ease-out;
+}
+@keyframes tw-strike { from { opacity: 0; transform: translateY(calc(var(--jy, 0px) - 0.18em)) scale(1.25); } }
+.roles-tw .tw-ding { display: inline-block; margin-left: 0.5em; font: italic 500 0.5em/1 var(--sans); color: var(--mark); vertical-align: 0.6em; opacity: 0; }
+.roles-tw.is-ding .tw-ding { animation: tw-ding 1.2s ease forwards; }
+@keyframes tw-ding { 0% { opacity: 0; transform: translateY(0.3em); } 20% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.roles-tw.is-feed .roles-text { opacity: 0; transform: translateY(-0.6em); transition: opacity 420ms ease, transform 420ms ease; }
+
+/* =========================================================
+   Photo: a glow breathing behind it (home → photo_halo, photo_halo_opacity)
+   and a small white light under the mouse (home → photo_glare)
+   ========================================================= */
+.hero-photo:has(.photo-halo) { position: relative; isolation: isolate; }
+.photo-halo {
+  position: absolute;
+  inset: -22px;
+  z-index: -1;
+  border-radius: 40px;
+  pointer-events: none;
+  filter: blur(26px);
+  background:
+    radial-gradient(60% 55% at 25% 20%, rgba(250, 70, 22, 0.75), transparent 70%),
+    radial-gradient(60% 55% at 78% 82%, rgba(59, 85, 217, 0.75), transparent 70%),
+    radial-gradient(45% 40% at 85% 20%, rgba(167, 139, 250, 0.55), transparent 70%);
+  opacity: calc(var(--halo-max, 0.36) * 0.53);
+  animation: photo-halo 4.2s ease-in-out infinite, photo-halo-spin 24s linear infinite;
+}
+@keyframes photo-halo {
+  0%, 100% { opacity: calc(var(--halo-max, 0.36) * 0.53); transform: scale(0.97); }
+  50% { opacity: var(--halo-max, 0.36); transform: scale(1.03); }
+}
+@keyframes photo-halo-spin { to { rotate: 360deg; } }
+html:has(.photo-halo) main { overflow-x: clip; }   /* the turning glow never makes the page wider than a phone */
+.photo.has-glow .glare {
+  background: radial-gradient(circle at var(--pgx, 50%) var(--pgy, 50%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12) 30%, transparent 60%);
+}
+.photo-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+  background: radial-gradient(circle at var(--pgx, 50%) var(--pgy, 50%), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07) 22%, transparent 42%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo.has-glow:hover .glare, .photo.has-glow:hover .photo-glow { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .photo-halo { animation: none; } }
+html.lite .photo-halo { animation: none; }
+
+/* =========================================================
+   CV contents: the section you are reading is bigger (cv → toc_active_scale);
+   a bar of light on the line you click (cv → toc_click: bar)
+   ========================================================= */
+.toc[data-toc="roman"] a { position: relative; transition: color 200ms ease, font-size 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.toc[data-toc="roman"] a.is-active { font-size: calc(16px * var(--toc-active, 1)); }
+.toc-bar {
+  position: absolute;
+  left: -12px;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--mark);
+  box-shadow: 0 0 12px var(--mark), 0 0 3px var(--mark);
+  pointer-events: none;
+  animation: toc-bar 900ms ease-out forwards;
+}
+@keyframes toc-bar { 0% { transform: scaleY(0); opacity: 1; } 35% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* =========================================================
+   The footer by time of day (footer_scene, drawn by assets/js/footer-scene.js)
+   ========================================================= */
+.site-footer.ffx-on .sfx-footer { display: none; }
+.ffx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ffx canvas { position: absolute; left: 0; top: 0; }

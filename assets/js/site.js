@@ -195,7 +195,45 @@
   if (rolesEl && !reduceMotion) {
     var roles = [];
     try { roles = JSON.parse(rolesEl.getAttribute('data-roles')) || []; } catch (e) { roles = []; }
-    if (roles.length > 1) {
+    var twBox = rolesEl.closest('.roles-tw');
+    if (roles.length > 1 && twBox && !twBox.classList.contains('is-static')) {
+      /* home → roles_fx: typewriter — each letter is struck a little unevenly, "ding!" at the end of the line,
+         then the paper rolls up and the next role is typed */
+      var ding = document.createElement('span');
+      ding.className = 'tw-ding';
+      ding.setAttribute('aria-hidden', 'true');
+      ding.textContent = 'ding!';
+      rolesEl.parentNode.insertBefore(ding, rolesEl.nextSibling);
+      var twIndex = 0;
+      var twType = function () {
+        var text = roles[twIndex], k = 0;
+        twBox.classList.remove('is-feed', 'is-ding');
+        rolesEl.textContent = '\u200b';
+        var strike = function () {
+          if (k >= text.length) {
+            void twBox.offsetWidth;
+            twBox.classList.add('is-ding');
+            setTimeout(twFeed, 2100);
+            return;
+          }
+          var ch = document.createElement('span');
+          ch.className = 'tw-ch';
+          ch.textContent = text.charAt(k);
+          ch.style.setProperty('--jy', ((Math.random() - 0.5) * 2.2).toFixed(2) + 'px');
+          ch.style.setProperty('--jr', ((Math.random() - 0.5) * 4).toFixed(1) + 'deg');
+          ch.style.setProperty('--ink', (0.72 + Math.random() * 0.28).toFixed(2));
+          rolesEl.appendChild(ch);
+          k++;
+          setTimeout(strike, 70 + Math.random() * 110);
+        };
+        setTimeout(strike, 250);
+      };
+      var twFeed = function () {   // the paper rolls up and the line goes with it
+        twBox.classList.add('is-feed');
+        setTimeout(function () { twIndex = (twIndex + 1) % roles.length; twType(); }, 450);
+      };
+      setTimeout(twFeed, 2600);
+    } else if (roles.length > 1) {
       var r = 0, chars = roles[0].length, deleting = true;
       var typeStep = function () {
         var delay;
@@ -249,7 +287,9 @@
   var nameEl = document.querySelector('.display-name') || document.querySelector('.brand-home .brand-name');
   var repelOn = !!(nameEl && nameEl.classList.contains('display-name') && has('repel') && finePointer && !reduceMotion);
   var decodeName = function () {};
-  if (nameEl && has('decode') && !reduceMotion) {
+  // header → name_fx: only "decode" scrambles the name in the header ("magnet" and "none" leave it alone)
+  var headerNameFx = nameEl && nameEl.closest('[data-name-fx]') ? nameEl.closest('[data-name-fx]').getAttribute('data-name-fx') : 'decode';
+  if (nameEl && has('decode') && !reduceMotion && headerNameFx === 'decode') {
     var nameText = nameEl.textContent.trim();
     var GLYPHS = 'ABCDEFGHIJKLNOPQRSTUVXYZabcdefghijklnopqrstuvxyz0123456789#$+=<>/';
     var decoding = false;
@@ -307,6 +347,46 @@
     if (!repelOn) nameEl.addEventListener('mouseenter', function () {
       if (performance.now() - lastHover > 2500) { lastHover = performance.now(); decodeName(); }
     });
+  }
+
+  /* ---------- The name in the header: the letters lean toward the mouse (header → name_fx: magnet) ---------- */
+  var magName = document.querySelector('[data-name-fx="magnet"] .brand-name');
+  if (magName && finePointer && !reduceMotion) {
+    var magText = magName.textContent.trim();
+    magName.textContent = '';
+    var magLetters = magText.split('').map(function (ch) {
+      var sp = document.createElement('span');
+      sp.className = 'mg';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = ch;
+      magName.appendChild(sp);
+      return { el: sp, x: 0, y: 0 };
+    });
+    var magMouse = null, magBusy = false;
+    var magStep = function () {
+      magBusy = false;
+      magLetters.forEach(function (L) {
+        var r = L.el.getBoundingClientRect();
+        if (!r.width) return;
+        // measure from where the letter rests, not where it has been pulled to
+        var cx = r.left + r.width / 2 - L.x, cy = r.top + r.height / 2 - L.y, tx = 0, ty = 0;
+        if (magMouse) {
+          var dx = magMouse.x - cx, dy = magMouse.y - cy, d = Math.sqrt(dx * dx + dy * dy);
+          var k = d < 140 ? (1 - d / 140) * 0.28 : 0;
+          tx = dx * k; ty = dy * k;
+        }
+        if (Math.abs(tx - L.x) > 0.05 || Math.abs(ty - L.y) > 0.05) {
+          L.x = tx; L.y = ty;
+          L.el.style.transform = (tx || ty) ? 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px)' : '';
+        }
+      });
+    };
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      magMouse = { x: e.clientX, y: e.clientY };
+      if (!magBusy) { magBusy = true; requestAnimationFrame(magStep); }
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', function () { magMouse = null; requestAnimationFrame(magStep); });
   }
 
   /* ---------- About: words light up one by one as you scroll ---------- */

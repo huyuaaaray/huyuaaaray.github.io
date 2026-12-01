@@ -11,7 +11,8 @@ progress: true
          numbered is the list numbered like a magazine (01 Experience …) under cv → toc_title {% endcomment %}
     {%- assign toc_style = cv.toc_style | default: "" %}
     {%- if toc_style == "" and cv.toc_numbers %}{% assign toc_style = "numbered" %}{% endif %}
-    <nav class="toc{% if toc_style == 'numbered' %} is-numbered{% endif %}"{% if toc_style != "" and toc_style != "numbered" %} data-toc="{{ toc_style | escape }}"{% endif %} aria-label="On this page">
+    {%- comment %} cv → toc_active_scale: the section you are reading is this much bigger; cv → toc_click: bar or none {% endcomment %}
+    <nav class="toc{% if toc_style == 'numbered' %} is-numbered{% endif %}"{% if toc_style != "" and toc_style != "numbered" %} data-toc="{{ toc_style | escape }}"{% endif %}{% if cv.toc_click and cv.toc_click != "none" %} data-tclick="{{ cv.toc_click | escape }}"{% endif %} style="--toc-active: {{ cv.toc_active_scale | default: 1 }}" aria-label="On this page">
       {%- if toc_style == "numbered" and cv.toc_title %}
       <p class="toc-title" aria-hidden="true">{{ cv.toc_title | escape }}</p>
       {%- endif %}
