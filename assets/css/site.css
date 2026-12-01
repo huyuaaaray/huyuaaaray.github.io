@@ -8147,6 +8147,7 @@ html.scrolled[data-fx~="shrink"] .brand-home {
 .sfx canvas { position: absolute; left: 0; top: 0; }
 .site-header.has-season .hdr-flies { display: none; }
 .site-header .sfx { opacity: 0.7; }   /* the header effects are kept light */
+.site-footer .sfx { opacity: 0.8; }   /* the footer stars, a little softer */
 
 /* the slogan goes back to its starting state without animating, before it is drawn again (assets/js/fx-plus.js) */
 .slogan.is-reset,

@@ -160,10 +160,10 @@
   };
 
   /* ---------- Stars: twinkling stars and a shooting star now and then (header → fx: stars, effects → footer_stars) ----------
-     bold: bigger, brighter stars and longer shooting stars that come more often (the footer) */
+     bold: bigger, brighter stars that twinkle faster, and longer shooting stars that come more often (the footer) */
   var starSky = function (host, cls, bold) {
-    var B = bold ? { every: 11, r0: 0.8, r1: 1.6, a0: 0.4, a1: 0.6, odds: 0.011, len: 120, speed: 300, width: 2.2 }
-                 : { every: 16, r0: 0.5, r1: 1.2, a0: 0.25, a1: 0.55, odds: 0.006, len: 70, speed: 260, width: 1.6 };
+    var B = bold ? { every: 11, r0: 0.8, r1: 1.6, a0: 0.4, a1: 0.6, odds: 0.011, len: 120, speed: 300, width: 2.2, f0: 1.8, f1: 3.4 }
+                 : { every: 16, r0: 0.5, r1: 1.2, a0: 0.25, a1: 0.55, odds: 0.006, len: 70, speed: 260, width: 1.6, f0: 0.6, f1: 2 };
     canvasLayer(host, cls, function (g, W, H, t, dt, S) {
       g.clearRect(0, 0, W, H);
       var ink = S.dark ? '255, 255, 255' : (bold ? '45, 65, 150' : '60, 80, 150');
@@ -194,7 +194,7 @@
       }
     }, function (S, W, H) {
       S.s = [];
-      for (var i = 0; i < Math.round(W / B.every); i++) S.s.push({ x: rnd() * W, y: rnd() * H, r: B.r0 + rnd() * B.r1 + (bold && rnd() < 0.08 ? 0.6 : 0), f: 0.6 + rnd() * 2, p: rnd() * 6 });
+      for (var i = 0; i < Math.round(W / B.every); i++) S.s.push({ x: rnd() * W, y: rnd() * H, r: B.r0 + rnd() * B.r1 + (bold && rnd() < 0.08 ? 0.6 : 0), f: B.f0 + rnd() * B.f1, p: rnd() * 6 });   // f: how fast it twinkles
     });
   };
   SEASONS.stars = function (host) { starSky(host, 'sfx-stars', false); };
