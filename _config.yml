@@ -55,6 +55,26 @@ footer_scene:
                         # the auditorium, and The Swamp with its lights sweeping the sky
   evening: aurora       # soft curtains of green, violet and orange light over the stars
   starts: [5, 11, 14, 18]   # the hours morning, noon, afternoon and evening begin
+  campus:                   # what the afternoon campus shows (true / false), where, and how big
+    lake: true              # Lake Alice: the water and cypress trees
+    bats: true              # the bat houses, with bats pouring out
+    lake_gator: true        # a gator's eyes in the lake
+    tower: true             # Century Tower, its clock showing the time
+    bells: true             # rings going out from the bells every few seconds
+    swamp: true             # The Swamp stadium
+    beams: true             # its lights sweeping the sky
+    crowd: true             # a wave running through the crowd
+    swamp_name: true        # "THE SWAMP" written on it
+    oaks: false             # live oaks with Spanish moss
+    people: false           # students walking and a bike
+    hall: true              # the auditorium, its window glowing like stained glass
+    palm: true              # a palm tree
+    stars: false            # stars in the sky
+    lake_x: 16              # where the lake, the tower and the stadium sit: % of the footer's width, from the left
+    tower_x: 40
+    swamp_x: 84
+    size: 0.8               # 1 = full size
+    strength: 0.14          # how dark the silhouettes are in light mode (0.06 faint – 0.3 strong)
 
 nav:
   - label: Travel
@@ -94,7 +114,7 @@ home:
     label: Research Interests
     label_style: repl
     repl: "yu.research_interests"
-    text: "My research asks three questions about clinical AI in real-world use: Is it reliable? Does it change clinical decisions? Does it improve patient outcomes?"
+    text: "Evaluating clinical AI in real-world use: its reliability, its effect on clinical decisions, and its impact on patient outcomes."
 
   about_title: About
   about_title_show: true   # false hides the "About" heading; the About text stays
@@ -116,7 +136,7 @@ home:
   icon_glow_seconds: 2.5
 
   layout: headline
-  photo_width: 370
+  photo_width: 360
   photo_ratio: "3 / 4"
   slogan_size: 51
   quote_offset: -11     # the big quote mark: negative moves it up, positive down (px)
@@ -126,13 +146,13 @@ home:
                          # then the paper rolls up) or plain (letter by letter with a blinking cursor, then deleted)
   roles_color: ""        # the typed words' color; empty = UF blue (a lighter blue in dark mode)
   roles_size: 23
-  greeting_size: 22
+  greeting_size: 21
   about_title_size: 24
   about_size: 17.5
-  icon_size: 54
+  icon_size: 48
   icons_position: photo
-  hero_gap: 56
-  about_gap: 52
+  hero_gap: 64
+  about_gap: 56
   icons_gap: 32
   photo_parallax_px: 0
   photo_blur: 0
@@ -140,7 +160,9 @@ home:
   photo_halo: true        # a soft orange, blue and lavender glow breathing behind the photo
   photo_halo_opacity: 0.36   # how strong the glow gets at its brightest (0–1); it breathes down to about half of this
   photo_glare: true       # a small white light on the photo that follows the mouse
-  tunnel_background: stars   # opening behind the flying words: galaxy (a turning spiral of stars), tokens (orange and blue code rain), stars or none
+  tunnel_background: warp   # the opening (when effects → opening_tunnel is on): warp (the stars stretch into streaks as we jump to light speed),
+                             # stars (flying through a star field), galaxy (a turning spiral of stars), tokens (orange and blue code rain) or none
+  tunnel_words_show: false   # true: the tunnel_words fly out of the middle during the opening
   opening_once: true          # play the opening only the first time the home page is opened in a browser tab
                               # (going to the CV and back, or reloading, skips it; add ?opening to the address to see it again)
   tunnel_words:
@@ -813,7 +835,7 @@ effects:
   smart_header: true
   header_sky: false
   header_fireflies: false   # fireflies in the header (header → fx is used instead)
-  opening_tunnel: true
+  opening_tunnel: false   # the opening on the home page (home → tunnel_background); off: the page just appears
   photo_parallax: true
   photo_bokeh: false
   photo_layers: false   # true: you and the pier behind you move separately (with photo_parallax)
@@ -1066,6 +1088,8 @@ eggs:
 holidays:
   enabled: true
   decorations: true
+  snow_amount: 0.3      # how much holiday snow falls over the page (1 = the full amount, 0 = none)
+  snow_depth: 0.45      # how far down the screen the snow falls before it melts away (1 = all the way)
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }
   mlk_day:          { show: true, text: "Honoring Dr. Martin Luther King Jr. today.", effect: none }
   valentines:       { show: true, text: "Happy Valentine's Day!", effect: hearts }

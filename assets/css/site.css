@@ -7900,6 +7900,10 @@ html.scrolled[data-fx~="shrink"] .brand-home {
   background: radial-gradient(circle at 50% 50%, #1a1238, #05040f 65%);
 }
 
+.js .hero-tunnel:not(.is-out)[data-bg="warp"] {
+  background: #02030a;
+}
+
 
 .js .hero-tunnel {
   animation: tunnel-failsafe 0s linear 9s forwards;   /* if the script never runs, get out of the way */

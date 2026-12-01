@@ -356,10 +356,13 @@
   window.addEventListener('resize', resize);
 
   var flakes = [];
+  // holidays → snow_amount (1 = the full amount) and snow_depth (how far down the screen it falls before it melts away)
+  var snowAmount = H.snow_amount == null ? 1 : Math.max(0, Math.min(1, +H.snow_amount || 0));
+  var snowDepth = H.snow_depth == null ? 1 : Math.max(0.1, Math.min(1, +H.snow_depth || 1));
   if (effects.snow) {
-    var nf = Math.min(130, Math.round((W * Hh) / 12000));
+    var nf = Math.round(Math.min(130, Math.round((W * Hh) / 12000)) * snowAmount);
     for (var i = 0; i < nf; i++) {
-      flakes.push({ x: Math.random() * W, y: Math.random() * Hh, r: Math.random() * 2.2 + 0.8,
+      flakes.push({ x: Math.random() * W, y: Math.random() * Hh * snowDepth, r: Math.random() * 2.2 + 0.8,
                     vy: Math.random() * 0.6 + 0.35, sway: Math.random() * Math.PI * 2, sp: Math.random() * 0.015 + 0.005 });
     }
   }
@@ -401,10 +404,14 @@
     raf = null;
     ctx.clearRect(0, 0, W, Hh);
     if (flakes.length) {
-      ctx.fillStyle = dark() ? 'rgba(255,255,255,0.85)' : 'rgba(150,170,215,0.75)';
+      var flakeRGB = dark() ? '255,255,255' : '150,170,215', flakeA = dark() ? 0.85 : 0.75, floor = Hh * snowDepth;
       flakes.forEach(function (f) {
         f.sway += f.sp; f.y += f.vy; f.x += Math.sin(f.sway) * 0.4;
-        if (f.y > Hh + 5) { f.y = -5; f.x = Math.random() * W; }
+        if (f.y > floor + 5) { f.y = -5; f.x = Math.random() * W; }
+        // the flakes fade out over the last third of the way down, so they melt before reaching the page below
+        var fade = snowDepth >= 1 ? 1 : Math.max(0, Math.min(1, (floor - f.y) / (floor * 0.35)));
+        if (fade <= 0) return;
+        ctx.fillStyle = 'rgba(' + flakeRGB + ',' + (flakeA * fade).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       });
     }

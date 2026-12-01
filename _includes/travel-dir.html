@@ -1,0 +1,19 @@
+{%- comment -%}
+  Sets dir = the folder a place's photos are read from (needs p = the place and all_files = site.static_files).
+  It is images/travel/<name-in-lowercase-with-dashes>/ ; when that folder has no pictures, travel/<same name>/
+  (next to the Travel page) is used instead, so photos dropped into either folder show up. photo_folder overrides both.
+{%- endcomment -%}
+{%- assign tslug = p.name | slugify -%}
+{%- assign dir = "/images/travel/" | append: tslug | append: "/" -%}
+{%- if p.photo_folder and p.photo_folder != "" -%}
+  {%- assign dir = p.photo_folder -%}
+{%- else -%}
+  {%- assign has_img = false -%}
+  {%- for f in all_files -%}
+    {%- if f.path contains dir -%}
+      {%- assign fext = f.extname | downcase -%}
+      {%- if fext == ".jpg" or fext == ".jpeg" or fext == ".png" or fext == ".webp" or fext == ".gif" -%}{%- assign has_img = true -%}{%- break -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- unless has_img -%}{%- assign dir = "/travel/" | append: tslug | append: "/" -%}{%- endunless -%}
+{%- endif -%}

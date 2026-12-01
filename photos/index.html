@@ -19,8 +19,7 @@ scripts:
   <div class="pw-grid" data-empty="{{ ph.empty | escape }}">
     {%- for p in site.travel.places -%}
       {%- assign slug = p.name | slugify -%}
-      {%- assign dir = "/images/travel/" | append: slug | append: "/" -%}
-      {%- if p.photo_folder and p.photo_folder != "" %}{% assign dir = p.photo_folder %}{% endif -%}
+      {%- include travel-dir.html -%}
       {%- assign listed = "" -%}
       {%- for x in p.photos -%}
         {%- assign src = x.src | default: x -%}

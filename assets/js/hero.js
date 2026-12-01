@@ -81,7 +81,7 @@
 
   /* ---------- Opening: words fly out of a tunnel, then the slogan lands ----------
      The background behind the words is _config.yml → home → tunnel_background
-     (none, stars, tokens or galaxy; more can be added through window.heroTunnelBgs).
+     (none, warp, stars, tokens or galaxy; more can be added through window.heroTunnelBgs).
      It plays on a new visit; arriving from another page of the site skips it. */
   var tunnel = hero.querySelector('.hero-tunnel');
   var slogan = hero.querySelector('.slogan');
@@ -91,7 +91,8 @@
   //   { dark, bg, noWords, duration, make(tunnel, x, y, info) → stop(), out(tunnel) }
   //   noWords: it draws its own text instead of the flying words; duration: ms before the slogan lands
   var EXTRA = window.heroTunnelBgs || (window.heroTunnelBgs = {});
-  var DARK = { stars: 1, tokens: 1, galaxy: 1 };
+  var DARK = { stars: 1, tokens: 1, galaxy: 1, warp: 1 };
+  var LENGTH = { warp: 3000 };   // how long a built-in opening runs before the slogan lands (ms)
 
   var land = function () {
     hero.classList.remove('intro-on');
@@ -136,6 +137,46 @@
         g.beginPath(); g.arc(x1, y1, Math.max(0.5, Math.min(2.6, s1 * 1.6)), 0, 6.283); g.fill();
         if (s1 > 0.5) { g.strokeStyle = 'rgba(255, 255, 255, ' + (al * 0.25).toFixed(3) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
       });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return function () { run = false; c.remove(); };
+  };
+
+  /* warp: the stars stretch into streaks as we jump to light speed, then a white flash */
+  var warpBg = function (ox, oy) {
+    var c = document.createElement('canvas');
+    c.className = 'tb';
+    tunnel.appendChild(c);
+    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight, D = Math.hypot(W, H) * 0.62, P = [];
+    c.width = W * dpr; c.height = H * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var i = 0; i < 460; i++) P.push({ a: Math.random() * 6.283, d: 4 + Math.random() * D, s: 0.5 + Math.random(), c: Math.random() < 0.14 ? '255,160,100' : Math.random() < 0.55 ? '170,200,255' : '255,255,255' });
+    var run = true, t0 = performance.now(), last = t0;
+    var clamp01 = function (u) { return Math.max(0, Math.min(1, u)); };
+    var frame = function (now) {
+      if (!run) return;
+      var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000, ramp = Math.pow(clamp01(t / 2.4), 3);
+      last = now;
+      g.fillStyle = 'rgba(2, 3, 10, ' + (0.55 - 0.35 * clamp01(t / 2.2)).toFixed(3) + ')';   // what is left of the last frame becomes the streaks
+      g.fillRect(0, 0, W, H);
+      var sp = 20 + 2400 * ramp;
+      g.lineCap = 'round';
+      P.forEach(function (p) {
+        var d0 = p.d;
+        p.d += sp * dt * (0.25 + p.d / 260) * p.s;
+        if (p.d > D * 1.25) { p.d = 3 + Math.random() * 30; p.a = Math.random() * 6.283; return; }
+        var ca = Math.cos(p.a), sa = Math.sin(p.a);
+        g.strokeStyle = 'rgba(' + p.c + ', ' + Math.min(1, 0.25 + p.d / 380).toFixed(3) + ')';
+        g.lineWidth = 0.5 + Math.min(2.6, p.d / 420 * p.s * 2);
+        g.beginPath(); g.moveTo(ox + ca * d0, oy + sa * d0); g.lineTo(ox + ca * p.d, oy + sa * p.d); g.stroke();
+      });
+      var gr = 60 + 160 * ramp, glow = g.createRadialGradient(ox, oy, 0, ox, oy, gr);
+      glow.addColorStop(0, 'rgba(190, 210, 255, ' + (0.15 + 0.5 * ramp).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(190, 210, 255, 0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(ox, oy, gr, 0, 6.283); g.fill();
+      var f = clamp01((t - 2.3) / 0.45);
+      if (f > 0) { g.fillStyle = 'rgba(240, 244, 255, ' + f.toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -219,6 +260,7 @@
       return ext.make ? ext.make(tunnel, ox, oy, info) || null : null;
     }
     if (bg === 'stars') return starsBg(ox, oy);
+    if (bg === 'warp') { tunnel.style.background = '#02030a'; return warpBg(ox, oy); }
     if (bg === 'tokens') { tunnel.style.background = '#050a14'; return tokensBg(ox, oy); }
     if (bg === 'galaxy') { tunnel.style.background = 'radial-gradient(circle at 50% 50%, #1a1238, #05040f 65%)'; return galaxyBg(ox, oy); }
     return null;
@@ -250,7 +292,8 @@
     var sEl = slogan && (slogan.querySelector('.slogan-text') || slogan);
     var sloganText = sEl ? (sEl.innerText || sEl.textContent).replace(/\s+/g, ' ').trim() : '';   // innerText keeps the line break as a space
     stopBg = makeBg(bg, ox, oy, { words: words, slogan: sloganText });
-    if (ext.noWords) { later(land, ext.duration || 2900); return; }
+    // home → tunnel_words_show: false leaves the words out
+    if (ext.noWords || tunnel.hasAttribute('data-no-words')) { later(land, ext.duration || LENGTH[bg] || 2900); return; }
     var layer = document.createElement('div');
     layer.className = 'tw';
     tunnel.appendChild(layer);
@@ -275,7 +318,7 @@
         an.onfinish = function () { el.remove(); };
       }, k * STEP);
     });
-    later(land, ext.duration || words.length * STEP + 800);
+    later(land, ext.duration || LENGTH[bg] || words.length * STEP + 800);
   };
 
   // coming here from another page of this site (e.g. by clicking the name) skips the opening;

@@ -131,7 +131,7 @@
 <script src="/assets/js/cafe.js?v={{ site.time | date: '%s' }}"></script>
 {%- if site.footer_scene.enabled %}
 {%- assign fsc = site.footer_scene %}
-<script id="footer-scene-data" type="application/json">{"tz": {{ site.footer_clock.timezone | default: "America/New_York" | jsonify }}, "morning": {{ fsc.morning | default: "stars" | jsonify }}, "noon": {{ fsc.noon | default: "stars" | jsonify }}, "afternoon": {{ fsc.afternoon | default: "stars" | jsonify }}, "evening": {{ fsc.evening | default: "stars" | jsonify }}, "starts": {{ fsc.starts | jsonify }}}</script>
+<script id="footer-scene-data" type="application/json">{"tz": {{ site.footer_clock.timezone | default: "America/New_York" | jsonify }}, "morning": {{ fsc.morning | default: "stars" | jsonify }}, "noon": {{ fsc.noon | default: "stars" | jsonify }}, "afternoon": {{ fsc.afternoon | default: "stars" | jsonify }}, "evening": {{ fsc.evening | default: "stars" | jsonify }}, "starts": {{ fsc.starts | jsonify }}, "campus": {{ fsc.campus | jsonify }}}</script>
 <script src="/assets/js/footer-scene.js?v={{ site.time | date: '%s' }}"></script>
 {%- endif %}
 {%- assign want_seasons = false %}

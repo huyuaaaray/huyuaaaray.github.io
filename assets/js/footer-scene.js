@@ -206,68 +206,96 @@
   };
   var bird = function (g, x, y, s, t, p) { var w = Math.sin(t * 8 + p) * s * 0.7; g.beginPath(); g.moveTo(x - s, y - w); g.quadraticCurveTo(x - s * 0.4, y - w * 0.3, x, y); g.quadraticCurveTo(x + s * 0.4, y - w * 0.3, x + s, y - w); g.stroke(); };
 
-  /* The campus, spread across the footer: Lake Alice on the left, then live oaks with students walking under them,
-     Century Tower in the middle, the auditorium and a palm, and The Swamp on the right. On narrow screens: the lake,
-     the tower and the stadium. */
+  /* The campus. Which parts are drawn, and where, comes from footer_scene → campus (see CAMPUS below):
+     Lake Alice (water, cypress trees, the bat houses with bats pouring out, a gator's eyes), live oaks with
+     students walking under them, Century Tower (its clock shows the time, the bells ring out), the auditorium
+     with its glowing window, a palm, and The Swamp (light towers sweeping the sky, a wave in the crowd).
+     On narrow screens only the lake, the tower, the stadium and the palm are drawn. */
+  var CAMPUS = { lake: true, bats: true, lake_gator: true, oaks: true, people: true, tower: true, bells: true, hall: true, palm: true,
+    swamp: true, beams: true, crowd: true, swamp_name: true, stars: true, lake_x: 12, tower_x: 50, swamp_x: 82, size: 1, strength: 0.14 };
+  var CO = Object.assign({}, CAMPUS, C.campus || {});
+  // for trying it out: footerCampus({ hall: false, tower_x: 45 }) changes the campus as it is drawn
+  window.footerCampus = function (o) { Object.assign(CO, o || {}); };
   FX.campus = function (X) {
     X.canvas(function (g, W, H, t, dt, S) {
       g.clearRect(0, 0, W, H);
-      drawStars(g, S, t, 0.5);
-      var wide = W >= 900, base = H - 2, P = new Path2D(), sil = SIL(S);
-      var lx0 = W * (wide ? 0.03 : 0.02), lx1 = W * (wide ? 0.21 : 0.3), water = base - Math.min(16, H * 0.18);
-      var hx = [lx0 + (lx1 - lx0) * 0.42, lx0 + (lx1 - lx0) * 0.58];
-      var tX = W * (wide ? 0.5 : 0.47);
-      var x0 = W * (wide ? 0.75 : 0.63), x1 = W * (wide ? 0.9 : 0.92), top = base - Math.min(50, H * (wide ? 0.56 : 0.4)), poles = [x0 - 14, (x0 + x1) / 2, x1 + 14];
-      var poleH = H * (wide ? 0.8 : 0.5);   // on phones the footer text sits lower, so the light towers stay short
-      var hall = wide ? { x0: W * 0.565, x1: W * 0.665 } : null;
-      var oaks = wide ? [[0.265, 150, 48], [0.38, 170, 54], [0.965, 150, 46]] : [];
+      var o = CO, wide = W >= 900, k = Math.max(0.5, Math.min(1.3, +o.size || 1)), base = H - 2, P = new Path2D();
+      var sil = S.dark ? 'rgba(3,6,16,0.72)' : 'rgba(52,46,43,' + Math.max(0.04, Math.min(0.4, +o.strength || 0.14)).toFixed(3) + ')';
+      if (o.stars) drawStars(g, S, t, 0.5);
+      var pct = function (v, d) { v = +v; return W * (isNaN(v) ? d : v) / 100; };
+      // the three landmarks and their widths
+      var lw = W * (wide ? 0.18 : 0.26), lc = pct(o.lake_x, 12), lx0 = Math.max(4, lc - lw / 2), lx1 = Math.min(W - 4, lc + lw / 2);
+      var tX = pct(o.tower_x, 50);
+      var sw = W * (wide ? 0.15 : 0.28), sc = pct(o.swamp_x, 82), x0 = sc - sw / 2, x1 = sc + sw / 2;
+      var water = base - Math.min(16, H * 0.18) * k, hx = [lx0 + (lx1 - lx0) * 0.42, lx0 + (lx1 - lx0) * 0.58];
+      var top = base - Math.min(50, H * (wide ? 0.56 : 0.4)) * k, poleH = H * (wide ? 0.8 : 0.5) * k, poles = [x0 - 14, (x0 + x1) / 2, x1 + 14];
+      var lakeR = o.lake ? lx1 : (o.bats ? hx[1] + 20 : W * 0.02), towR = o.tower ? tX : (o.swamp ? x0 - 30 : W * 0.98);
+      // the fillers go in the gaps: oaks and people between the lake and the tower, the auditorium and a palm between the tower and the stadium
+      var gapL = [lakeR + 20, (o.tower ? tX - 30 : towR)], gapR = [(o.tower ? tX + 30 : lakeR + 20), (o.swamp ? x0 - 34 : W - 10)];
+      var oaks = [];
+      if (wide && o.oaks && gapL[1] - gapL[0] > 160) { var gl = gapL[1] - gapL[0]; oaks.push([gapL[0] + gl * 0.3, 150 * k, 48 * k]); if (gl > 330) oaks.push([gapL[0] + gl * 0.72, 170 * k, 54 * k]); }
+      if (wide && o.oaks && o.swamp && W - (x1 + 26) > 90) oaks.push([Math.min(W - 30, x1 + 26 + (W - x1 - 26) / 2), 120 * k, 44 * k]);
+      var hall = null, gr = gapR[1] - gapR[0];
+      if (wide && o.hall && gr > 150) { var hw = Math.min(W * 0.1, gr * 0.55); hall = { x0: gapR[0] + (gr - hw) / 2 - (o.palm ? 18 : 0), x1: gapR[0] + (gr + hw) / 2 - (o.palm ? 18 : 0) }; }
+      var palmX = null;
+      if (o.palm) palmX = wide ? (hall ? hall.x1 + 40 : gapR[0] + gr * 0.5) : (o.lake ? Math.min(lx1 + 26, tX - 30) : W * 0.3);
       // the stadium lights sweep the sky (behind everything)
-      g.save(); g.globalCompositeOperation = S.dark ? 'lighter' : 'source-over';
-      poles.forEach(function (px, k) {
-        var a = -Math.PI / 2 + Math.sin(t * 0.4 + k * 1.7) * 0.5, c = k % 2 ? '120,150,255' : '255,140,70', ly = base - poleH;
-        g.fillStyle = (function () { var gr = g.createLinearGradient(px, ly, px + Math.cos(a) * 150, ly + Math.sin(a) * 150); gr.addColorStop(0, 'rgba(' + c + ',' + (S.dark ? 0.26 : 0.16) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)'); return gr; })();
-        g.beginPath(); g.moveTo(px, ly); g.lineTo(px + Math.cos(a - 0.12) * 160, ly + Math.sin(a - 0.12) * 160); g.lineTo(px + Math.cos(a + 0.12) * 160, ly + Math.sin(a + 0.12) * 160); g.closePath(); g.fill();
-      });
-      g.restore();
-      // one silhouette: the ground, the lake's cypress trees and bat houses, oaks, the tower, the auditorium, the stadium
-      ground(P, W, base, 4);
-      [lx0 + 6, lx0 + 20, (lx0 + lx1) / 2 + (lx1 - lx0) * 0.22, lx1 - 8].forEach(function (x, k) { var h = 30 + (k % 2) * 9; P.moveTo(x, water - h); P.lineTo(x + 7, water); P.lineTo(x - 7, water); P.closePath(); });
-      hx.forEach(function (x, k) { var tp = water - 40 - k * 5; P.rect(x - 2, tp + 14, 2, water - tp - 14); P.rect(x + 11, tp + 14, 2, water - tp - 14); P.rect(x - 3.5, tp + 2, 18, 13); P.moveTo(x - 5, tp + 3); P.lineTo(x + 5.5, tp - 5); P.lineTo(x + 16, tp + 3); P.closePath(); });
-      oaks.forEach(function (o) { oak(P, W * o[0], base, o[1], o[2]); });
-      var T = tower(P, tX, base, wide ? Math.min(H - 4, 84) : Math.min(H * 0.62, 60));
-      if (hall) {   // the auditorium: a Gothic front with buttresses and little spires, a central gable, a square side tower
-        var ht = base - Math.min(30, H * 0.34), hc = (hall.x0 + hall.x1) / 2;
-        P.rect(hall.x0, ht, hall.x1 - hall.x0, base - ht);
-        P.moveTo(hc - 24, ht + 2); P.lineTo(hc, ht - 22); P.lineTo(hc + 24, ht + 2); P.closePath();
-        for (var b = 0; b <= 6; b++) { var bx = hall.x0 + b * (hall.x1 - hall.x0) / 6; P.rect(bx - 2.5, ht - 5, 5, base - ht + 5); P.moveTo(bx - 2.5, ht - 5); P.lineTo(bx, ht - 12); P.lineTo(bx + 2.5, ht - 5); P.closePath(); }
-        [hc - 24, hc + 24].forEach(function (px) { P.rect(px - 3, ht - 19, 6, 22); P.moveTo(px - 3, ht - 19); P.lineTo(px, ht - 28); P.lineTo(px + 3, ht - 19); P.closePath(); });
-        var stw = hall.x1 + 5; P.rect(stw, ht - 12, 17, base - ht + 12); for (var c4 = 0; c4 < 3; c4++) P.rect(stw + c4 * 6, ht - 16, 4, 4);
+      if (o.swamp && o.beams) {
+        g.save(); g.globalCompositeOperation = S.dark ? 'lighter' : 'source-over';
+        poles.forEach(function (px, n) {
+          var a = -Math.PI / 2 + Math.sin(t * 0.4 + n * 1.7) * 0.5, c = n % 2 ? '120,150,255' : '255,140,70', ly = base - poleH;
+          var bg = g.createLinearGradient(px, ly, px + Math.cos(a) * 150, ly + Math.sin(a) * 150);
+          bg.addColorStop(0, 'rgba(' + c + ',' + (S.dark ? 0.26 : 0.16) + ')'); bg.addColorStop(1, 'rgba(' + c + ',0)');
+          g.fillStyle = bg; g.beginPath(); g.moveTo(px, ly); g.lineTo(px + Math.cos(a - 0.12) * 160, ly + Math.sin(a - 0.12) * 160); g.lineTo(px + Math.cos(a + 0.12) * 160, ly + Math.sin(a + 0.12) * 160); g.closePath(); g.fill();
+        });
+        g.restore();
       }
-      P.moveTo(x0 - 26, base); P.lineTo(x0 - 15, top + 13); P.lineTo(x0, top + 5); P.lineTo(x1, top + 5); P.lineTo(x1 + 15, top + 13); P.lineTo(x1 + 26, base); P.closePath();
-      P.rect(x0 + (x1 - x0) * 0.2, top - 9, (x1 - x0) * 0.32, 15);
-      poles.forEach(function (px) { P.rect(px - 1.3, base - poleH, 2.6, poleH); P.rect(px - 6, base - poleH - 6, 12, 7); });
+      // one silhouette
+      ground(P, W, base, 4);
+      if (o.lake) [lx0 + 6, lx0 + 20, (lx0 + lx1) / 2 + (lx1 - lx0) * 0.22, lx1 - 8].forEach(function (x, n) { var h = (30 + (n % 2) * 9) * k; P.moveTo(x, water - h); P.lineTo(x + 7 * k, water); P.lineTo(x - 7 * k, water); P.closePath(); });
+      var foot = o.lake ? water : base - 3;
+      if (o.bats) hx.forEach(function (x, n) { var tp = foot - (40 + n * 5) * k; P.rect(x - 2, tp + 14 * k, 2, foot - tp - 14 * k); P.rect(x + 11 * k, tp + 14 * k, 2, foot - tp - 14 * k); P.rect(x - 3.5, tp + 2, 18 * k, 13 * k); P.moveTo(x - 5, tp + 3); P.lineTo(x + 5.5 * k, tp - 5 * k); P.lineTo(x + 16 * k, tp + 3); P.closePath(); });
+      oaks.forEach(function (q) { oak(P, q[0], base, q[1], q[2]); });
+      var T = o.tower ? tower(P, tX, base, (wide ? Math.min(H - 4, 84) : Math.min(H * 0.62, 60)) * k) : null;
+      var ht = 0, hc = 0;
+      if (hall) {
+        ht = base - Math.min(30, H * 0.34) * k; hc = (hall.x0 + hall.x1) / 2;
+        P.rect(hall.x0, ht, hall.x1 - hall.x0, base - ht);
+        P.moveTo(hc - 24 * k, ht + 2); P.lineTo(hc, ht - 22 * k); P.lineTo(hc + 24 * k, ht + 2); P.closePath();
+        for (var b = 0; b <= 6; b++) { var bx = hall.x0 + b * (hall.x1 - hall.x0) / 6; P.rect(bx - 2.5, ht - 5 * k, 5, base - ht + 5 * k); P.moveTo(bx - 2.5, ht - 5 * k); P.lineTo(bx, ht - 12 * k); P.lineTo(bx + 2.5, ht - 5 * k); P.closePath(); }
+        [hc - 24 * k, hc + 24 * k].forEach(function (px) { P.rect(px - 3, ht - 19 * k, 6, 22 * k); P.moveTo(px - 3, ht - 19 * k); P.lineTo(px, ht - 28 * k); P.lineTo(px + 3, ht - 19 * k); P.closePath(); });
+        var stw = hall.x1 + 5; P.rect(stw, ht - 12 * k, 17, base - ht + 12 * k); for (var c4 = 0; c4 < 3; c4++) P.rect(stw + c4 * 6, ht - 16 * k, 4, 4);
+      }
+      if (o.swamp) {
+        P.moveTo(x0 - 26, base); P.lineTo(x0 - 15, top + 13); P.lineTo(x0, top + 5); P.lineTo(x1, top + 5); P.lineTo(x1 + 15, top + 13); P.lineTo(x1 + 26, base); P.closePath();
+        P.rect(x0 + (x1 - x0) * 0.2, top - 9 * k, (x1 - x0) * 0.32, 15 * k);
+        poles.forEach(function (px) { P.rect(px - 1.3, base - poleH, 2.6, poleH); P.rect(px - 6, base - poleH - 6, 12, 7); });
+      }
       g.fillStyle = sil; g.fill(P);
       if (S.dark) { g.strokeStyle = 'rgba(142,162,255,0.16)'; g.lineWidth = 1; g.stroke(P); }   // a faint rim of moonlight so the shapes read on a dark page
-      oaks.forEach(function (o) { moss(g, S, W * o[0], base, o[1], o[2], t, 8); });
-      if (wide) palm(g, S, W * 0.715, base, 46, t);
-      else palm(g, S, W * 0.37, base, 40, t);
+      oaks.forEach(function (q) { moss(g, S, q[0], base, q[1], q[2], t, 8); });
+      if (palmX != null) palm(g, S, palmX, base, (wide ? 46 : 40) * k, t);
       // the lake: water, the bat houses reflected, ripples, a gator's eyes
-      g.fillStyle = S.dark ? 'rgba(60,90,150,0.25)' : 'rgba(0,60,190,0.08)'; g.fillRect(lx0 - 10, water, lx1 - lx0 + 20, base - water + 2);
-      g.save(); g.globalAlpha = 0.3; g.translate(0, water * 2); g.scale(1, -1); g.fillStyle = sil;
-      hx.forEach(function (x, k) { var tp = water - 40 - k * 5; g.fillRect(x - 3.5, tp + 2, 18, 13); });
-      g.restore();
-      g.strokeStyle = S.dark ? 'rgba(170,190,255,0.2)' : 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
-      for (var l = 0; l < 5; l++) { var ly = water + 3 + (l % 4) * 3, ox = lx0 + ((t * 10 + l * 53) % (lx1 - lx0)); g.beginPath(); g.moveTo(ox, ly); g.lineTo(Math.min(lx1, ox + 18 + l * 4), ly); g.stroke(); }
-      var gx = lx0 + 10 + ((t * 6) % Math.max(20, lx1 - lx0 - 30)), gy = water + 4;
-      g.fillStyle = S.dark ? 'rgba(111,174,90,0.85)' : 'rgba(63,111,53,0.7)';
-      g.beginPath(); g.ellipse(gx, gy, 10, 2, 0, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 5, gy - 1.8, 2, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 1, gy - 1.8, 2, Math.PI, TAU); g.fill();
+      if (o.lake) {
+        g.fillStyle = S.dark ? 'rgba(60,90,150,0.25)' : 'rgba(0,60,190,0.08)'; g.fillRect(lx0 - 10, water, lx1 - lx0 + 20, base - water + 2);
+        if (o.bats) { g.save(); g.globalAlpha = 0.3; g.translate(0, water * 2); g.scale(1, -1); g.fillStyle = sil; hx.forEach(function (x, n) { var tp = water - (40 + n * 5) * k; g.fillRect(x - 3.5, tp + 2, 18 * k, 13 * k); }); g.restore(); }
+        g.strokeStyle = S.dark ? 'rgba(170,190,255,0.2)' : 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
+        for (var l = 0; l < 5; l++) { var ly = water + 3 + (l % 4) * 3, ox = lx0 + ((t * 10 + l * 53) % (lx1 - lx0)); g.beginPath(); g.moveTo(ox, ly); g.lineTo(Math.min(lx1, ox + 18 + l * 4), ly); g.stroke(); }
+        if (o.lake_gator) {
+          var gx = lx0 + 10 + ((t * 6) % Math.max(20, lx1 - lx0 - 30)), gy = water + 4;
+          g.fillStyle = S.dark ? 'rgba(111,174,90,0.85)' : 'rgba(63,111,53,0.7)';
+          g.beginPath(); g.ellipse(gx, gy, 10, 2, 0, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 5, gy - 1.8, 2, Math.PI, TAU); g.fill(); g.beginPath(); g.arc(gx - 1, gy - 1.8, 2, Math.PI, TAU); g.fill();
+        }
+      }
       // the tower: a lit clock with the time in Gainesville, the bells ringing out every few seconds
-      towerDetail(g, S, T, true);
-      var u = (t % 8) / 8;
-      if (u < 0.55) for (var k = 0; k < 3; k++) { var v = u / 0.55 - k * 0.18; if (v <= 0 || v >= 1) continue; g.strokeStyle = LIT(S, (0.5 * (1 - v)).toFixed(3)); g.lineWidth = 1.3; g.beginPath(); g.arc(T.x, T.by, 10 + v * 60, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); }
+      if (T) {
+        towerDetail(g, S, T, true);
+        var u = (t % 8) / 8;
+        if (o.bells && u < 0.55) for (var q2 = 0; q2 < 3; q2++) { var v = u / 0.55 - q2 * 0.18; if (v <= 0 || v >= 1) continue; g.strokeStyle = LIT(S, (0.5 * (1 - v)).toFixed(3)); g.lineWidth = 1.3; g.beginPath(); g.arc(T.x, T.by, 10 + v * 60, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); }
+      }
       // the auditorium's great window glows like stained glass; the side windows are lit
       if (hall) {
-        var glass = ['250,70,22', '59,85,217', '255,190,80', '167,139,250', '60,170,140'], ww = 16, wt = ht - 10, wb = base - 5;
+        var glass = ['250,70,22', '59,85,217', '255,190,80', '167,139,250', '60,170,140'], ww = 16 * k, wt = ht - 10 * k, wb = base - 5;
         g.save(); g.beginPath(); g.moveTo(hc - ww / 2, wb); g.lineTo(hc - ww / 2, wt + 8); g.quadraticCurveTo(hc - ww / 2, wt, hc, wt - 4); g.quadraticCurveTo(hc + ww / 2, wt, hc + ww / 2, wt + 8); g.lineTo(hc + ww / 2, wb); g.closePath(); g.clip();
         for (var py = wt - 4; py < wb; py += 4) for (var px2 = hc - ww / 2; px2 < hc + ww / 2; px2 += 4) {
           var gk = Math.abs(Math.floor(px2 * 7 + py * 3)) % glass.length, ga = S.dark ? 0.55 + 0.35 * Math.sin(t * 1.3 + px2 + py) : 0.35 + 0.2 * Math.sin(t * 1.3 + px2 + py);
@@ -278,46 +306,49 @@
         for (var w = 0; w < 6; w++) { var wx = hall.x0 + (w + 0.5) * (hall.x1 - hall.x0) / 6; if (Math.abs(wx - hc) < 14) continue; g.beginPath(); g.moveTo(wx - 2, base - 5); g.lineTo(wx - 2, ht + 8); g.arc(wx, ht + 8, 2, Math.PI, 0); g.lineTo(wx + 2, base - 5); g.fill(); }
       }
       // the stadium: arches, its name, lit lamps, the crowd wave
-      g.fillStyle = CUT(S);
-      var na = Math.max(5, Math.round((x1 - x0) / 18));
-      for (var a = 0; a < na; a++) { var ax = x0 + 8 + a * ((x1 - x0 - 16) / (na - 1)); g.beginPath(); g.moveTo(ax - 3.5, base); g.lineTo(ax - 3.5, base - 8); g.arc(ax, base - 8, 3.5, Math.PI, 0); g.lineTo(ax + 3.5, base); g.fill(); }
-      if (x1 - x0 > 120) { g.font = '700 8.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('THE  SWAMP', (x0 + x1) / 2, top + 25); }
-      poles.forEach(function (px) { g.fillStyle = LIT(S, 0.85 + 0.15 * Math.sin(t * 3 + px)); g.fillRect(px - 5, base - poleH - 5, 10, 4.5); });
-      var wave = (t * 0.35) % 1.4 - 0.2, nc = Math.max(24, Math.round((x1 - x0) / 4)); g.fillStyle = sil;
-      for (var c = 0; c < nc; c++) { var cx = x0 + 2 + c * ((x1 - x0 - 4) / (nc - 1)), up = Math.max(0, 1 - Math.abs(c / (nc - 1) - wave) * 9); g.beginPath(); g.arc(cx, top + 3.5 - up * 4, 1.2, 0, TAU); g.fill(); }
-      // students walking under the oaks, and a bike riding past the tower
-      if (wide) {
-        var ink2 = S.dark ? 'rgba(220,225,240,0.55)' : 'rgba(52,46,43,0.4)';
+      if (o.swamp) {
+        g.fillStyle = CUT(S);
+        var na = Math.max(5, Math.round((x1 - x0) / 18));
+        for (var a = 0; a < na; a++) { var ax = x0 + 8 + a * ((x1 - x0 - 16) / (na - 1)); g.beginPath(); g.moveTo(ax - 3.5, base); g.lineTo(ax - 3.5, base - 8); g.arc(ax, base - 8, 3.5, Math.PI, 0); g.lineTo(ax + 3.5, base); g.fill(); }
+        if (o.swamp_name && x1 - x0 > 120) { g.font = '700 8.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('THE  SWAMP', (x0 + x1) / 2, top + 25); }
+        poles.forEach(function (px) { g.fillStyle = LIT(S, 0.85 + 0.15 * Math.sin(t * 3 + px)); g.fillRect(px - 5, base - poleH - 5, 10, 4.5); });
+        if (o.crowd) { var wave = (t * 0.35) % 1.4 - 0.2, nc = Math.max(24, Math.round((x1 - x0) / 4)); g.fillStyle = sil; for (var c = 0; c < nc; c++) { var cx = x0 + 2 + c * ((x1 - x0 - 4) / (nc - 1)), up = Math.max(0, 1 - Math.abs(c / (nc - 1) - wave) * 9); g.beginPath(); g.arc(cx, top + 3.5 - up * 4, 1.2, 0, TAU); g.fill(); } }
+      }
+      // students walking under the oaks, and a bike
+      if (wide && o.people && gapL[1] - gapL[0] > 120) {
+        var ink2 = S.dark ? 'rgba(220,225,240,0.55)' : 'rgba(52,46,43,' + Math.min(0.6, (+o.strength || 0.14) * 2.9).toFixed(3) + ')';
         g.strokeStyle = ink2; g.fillStyle = ink2; g.lineCap = 'round';
         S.p.forEach(function (p) {
-          var a0 = W * p.a, a1 = W * p.b;
-          p.u += p.v * dt / (a1 - a0); if (p.u > 1) p.u -= 1; if (p.u < 0) p.u += 1;
-          var x = a0 + p.u * (a1 - a0), y = base - 4, sw = Math.sin(t * 7 * Math.abs(p.v) / 30 + p.ph) * 3.2;
+          var a0 = gapL[0], a1 = p.bike ? Math.min(W - 20, (o.tower ? tX + 140 : gapL[1])) : gapL[1];
+          p.u += p.v * dt / Math.max(40, a1 - a0); if (p.u > 1) p.u -= 1; if (p.u < 0) p.u += 1;
+          var x = a0 + p.u * (a1 - a0), y = base - 4, swg = Math.sin(t * 7 * Math.abs(p.v) / 30 + p.ph) * 3.2;
           if (p.bike) {
             g.lineWidth = 1.2; g.beginPath(); g.arc(x - 7, y - 4, 4, 0, TAU); g.moveTo(x + 11, y - 4); g.arc(x + 7, y - 4, 4, 0, TAU); g.stroke();
             g.beginPath(); g.moveTo(x - 7, y - 4); g.lineTo(x, y - 9); g.lineTo(x + 7, y - 4); g.moveTo(x, y - 9); g.lineTo(x - 1, y - 17); g.stroke();
             g.beginPath(); g.arc(x - 1, y - 20, 2.4, 0, TAU); g.fill();
           } else {
-            g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + sw, y); g.moveTo(x, y - 6); g.lineTo(x - sw, y); g.moveTo(x, y - 6); g.lineTo(x, y - 15); g.stroke();
+            g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + swg, y); g.moveTo(x, y - 6); g.lineTo(x - swg, y); g.moveTo(x, y - 6); g.lineTo(x, y - 15); g.stroke();
             g.beginPath(); g.arc(x, y - 18, 2.5, 0, TAU); g.fill();
             if (p.bag) g.fillRect(x - (p.v > 0 ? 4.5 : -1.5), y - 14, 3, 5);
           }
         });
       }
       // bats pour out of the houses and spread across the sky
-      if (S.b.length < 70 && rnd() < dt * 16) { var k2 = rnd() < 0.5 ? 0 : 1; S.b.push({ x: hx[k2] + 5, y: water - 42 - k2 * 5, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 22, p: rnd() * 6, s: 2.2 + rnd() * 1.5, life: 0, dir: rnd() < 0.35 ? -1 : 1 }); }
-      g.strokeStyle = S.dark ? 'rgba(225,228,240,0.7)' : 'rgba(52,46,43,0.55)'; g.lineWidth = 1;
-      S.b = S.b.filter(function (bt) {
-        bt.life += dt; bt.vx += Math.sin(t * 2 + bt.p) * 40 * dt + (bt.life > 1.2 ? bt.dir * 26 * dt : 0); bt.vy += (bt.y < 8 ? 30 : -4) * dt;
-        bt.x += bt.vx * dt; bt.y += bt.vy * dt + Math.sin(t * 6 + bt.p) * 0.4;
-        bird(g, bt.x, bt.y, bt.s, t * 2.2, bt.p);
-        return bt.x > -20 && bt.x < W + 20 && bt.life < 16;
-      });
+      if (o.bats) {
+        if (S.b.length < 70 && rnd() < dt * 16) { var k2 = rnd() < 0.5 ? 0 : 1; S.b.push({ x: hx[k2] + 5, y: foot - 42 * k - k2 * 5, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 22, p: rnd() * 6, s: 2.2 + rnd() * 1.5, life: 0, dir: rnd() < 0.35 ? -1 : 1 }); }
+        g.strokeStyle = S.dark ? 'rgba(225,228,240,0.7)' : 'rgba(52,46,43,' + Math.min(0.7, (+o.strength || 0.14) * 4).toFixed(3) + ')'; g.lineWidth = 1;
+        S.b = S.b.filter(function (bt) {
+          bt.life += dt; bt.vx += Math.sin(t * 2 + bt.p) * 40 * dt + (bt.life > 1.2 ? bt.dir * 26 * dt : 0); bt.vy += (bt.y < 8 ? 30 : -4) * dt;
+          bt.x += bt.vx * dt; bt.y += bt.vy * dt + Math.sin(t * 6 + bt.p) * 0.4;
+          bird(g, bt.x, bt.y, bt.s, t * 2.2, bt.p);
+          return bt.x > -20 && bt.x < W + 20 && bt.life < 16;
+        });
+      } else S.b = [];
     }, function (S, W, H) {
       stars(S, W, H * 0.45, 16); S.b = [];
       S.p = [];
-      for (var i = 0; i < 4; i++) S.p.push({ a: 0.225, b: 0.455, u: rnd(), v: (rnd() < 0.5 ? -1 : 1) * (12 + rnd() * 12), ph: rnd() * 6, bag: rnd() < 0.6 });
-      S.p.push({ a: 0.225, b: 0.73, u: rnd(), v: 44, ph: 0, bike: true });
+      for (var i = 0; i < 4; i++) S.p.push({ u: rnd(), v: (rnd() < 0.5 ? -1 : 1) * (12 + rnd() * 12), ph: rnd() * 6, bag: rnd() < 0.6 });
+      S.p.push({ u: rnd(), v: 44, ph: 0, bike: true });
     });
   };
 

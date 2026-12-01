@@ -92,8 +92,8 @@ scripts:
       </div>
       {%- if tunnel_on %}
       {%- comment %} effects → opening_tunnel; the words are home → tunnel_words (a leading * makes one orange);
-           the background behind them is home → tunnel_background: none, stars or tokens {% endcomment %}
-      <div class="hero-tunnel" aria-hidden="true" data-bg="{{ h.tunnel_background | default: 'none' }}"{% if h.opening_once %} data-once{% endif %} data-words="{{ h.tunnel_words | jsonify | escape }}"></div>
+           the background behind them is home → tunnel_background: none, warp, stars, galaxy or tokens; home → tunnel_words_show: false leaves the words out {% endcomment %}
+      <div class="hero-tunnel" aria-hidden="true" data-bg="{{ h.tunnel_background | default: 'none' }}"{% if h.opening_once %} data-once{% endif %}{% if h.tunnel_words_show == false %} data-no-words{% endif %} data-words="{{ h.tunnel_words | jsonify | escape }}"></div>
       {%- endif %}
     </div>
 
