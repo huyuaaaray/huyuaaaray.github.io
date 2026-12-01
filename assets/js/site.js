@@ -524,7 +524,7 @@
     });
   }
 
-  /* ---------- Easter egg: click the big "Yu Hu" on the home page, or type the secret word ----------
+  /* ---------- Easter egg: click the gator in the footer (or the big "Yu Hu" in the classic layout), or type the secret word ----------
      The word, the message and the on/off switch are in _config.yml (easter_egg). */
   var eggOn = root.hasAttribute('data-egg');
   var secret = document.documentElement.getAttribute('data-egg') || '';
@@ -566,16 +566,37 @@
   }
   window.siteIsYuClick = onFirstWord;
 
-  if (nameEl && eggOn) {
+  var nameInHeader = !!(nameEl && nameEl.closest('.brand-home'));
+  if (nameEl && eggOn && !nameInHeader) {
     nameEl.addEventListener('click', function (e) {
       if (onFirstWord(e)) goGators();
       decodeName();
     });
   }
 
-  // On the home page the header gator just glides back to the top.
+  // The name in the header (header.show_name): on the home page it just glides back to the top,
+  // without loading the page (and its opening) again; elsewhere it goes to the home page.
+  if (nameInHeader) {
+    var homeLink = nameEl.closest('.brand-home');
+    var onHome = !!document.querySelector('main .intro');          // the home page, whatever its address (/, /index.html)
+    homeLink.addEventListener('click', function (e) {
+      if (!onHome) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();                                   // no page transition either
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
   var brandLink = document.querySelector('.brand');
-  if (brandLink && location.pathname === '/') {
+  if (brandLink && brandLink.classList.contains('footer-gator')) {
+    // The gator in the footer (header.logo_in_footer): click it for the Go Gators easter egg.
+    // Shift + click (coffee) and a long press (eats the cursor) still do their own thing.
+    brandLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (eggOn) goGators();
+    });
+  } else if (brandLink && location.pathname === '/') {
+    // On the home page the header gator just glides back to the top.
     brandLink.addEventListener('click', function (e) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });

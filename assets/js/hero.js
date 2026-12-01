@@ -72,7 +72,8 @@
 
   /* ---------- Opening: words fly out of a tunnel, then the slogan lands ----------
      The background behind the words is _config.yml → home → tunnel_background
-     (none or stars; more can be added through window.heroTunnelBgs). */
+     (none, stars, tokens or galaxy; more can be added through window.heroTunnelBgs).
+     It plays on a new visit; arriving from another page of the site skips it. */
   var tunnel = hero.querySelector('.hero-tunnel');
   var slogan = hero.querySelector('.slogan');
   var timers = [], stopBg = null;
@@ -81,7 +82,7 @@
   //   { dark, bg, noWords, duration, make(tunnel, x, y, info) → stop(), out(tunnel) }
   //   noWords: it draws its own text instead of the flying words; duration: ms before the slogan lands
   var EXTRA = window.heroTunnelBgs || (window.heroTunnelBgs = {});
-  var DARK = { stars: 1, tokens: 1 };
+  var DARK = { stars: 1, tokens: 1, galaxy: 1 };
 
   var land = function () {
     hero.classList.remove('intro-on');
@@ -95,13 +96,8 @@
     }
     // the camera "focuses" on you: the pier behind goes soft as the slogan lands
     if (photo) photo.classList.remove('is-sharp');
+    // the quote mark and the highlighter strokes are drawn once this is heard (assets/js/fx-plus.js)
     window.dispatchEvent(new Event('herolanded'));
-    // draw the quote mark and the highlighter strokes again, now that the slogan can be seen
-    if (slogan) {
-      slogan.classList.remove('is-lit');
-      void slogan.offsetWidth;
-      slogan.classList.add('is-lit');
-    }
   };
 
   /* stars: a night sky flying out of the middle */
@@ -172,6 +168,40 @@
     return function () { run = false; c.remove(); };
   };
 
+  /* galaxy: a spiral of stars turning around a warm middle, the middle turns faster */
+  var galaxyBg = function (ox, oy) {
+    var c = document.createElement('canvas');
+    c.className = 'tb';
+    tunnel.appendChild(c);
+    var g = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight, Rm = Math.min(W, H) * 0.62, P = [], run = true, t0 = performance.now();
+    c.width = W * dpr; c.height = H * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var i = 0; i < 1100; i++) {
+      var r = Math.pow(Math.random(), 0.55) * Rm;
+      P.push({ r: r, a: (i % 3) * 2.094 + r * 0.011 + (Math.random() - 0.5) * 0.5, s: Math.random() < 0.08 ? 2 : 1,
+        c: r < Rm * 0.25 ? '255, 220, 190' : (Math.random() < 0.25 ? '251, 140, 90' : '170, 190, 255') });
+    }
+    var frame = function (now) {
+      if (!run) return;
+      var t = (now - t0) / 1000;
+      g.clearRect(0, 0, W, H);
+      var gr = g.createRadialGradient(ox, oy, 0, ox, oy, Rm * 0.35);
+      gr.addColorStop(0, 'rgba(255, 230, 200, 0.5)');
+      gr.addColorStop(1, 'rgba(255, 230, 200, 0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      P.forEach(function (p) {
+        var a = p.a + t * (0.5 - p.r / Rm * 0.35);
+        g.fillStyle = 'rgba(' + p.c + ', ' + (0.35 + 0.6 * (1 - p.r / Rm)).toFixed(2) + ')';
+        g.fillRect(ox + Math.cos(a) * p.r, oy + Math.sin(a) * p.r * 0.55, p.s, p.s);
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return function () { run = false; c.remove(); };
+  };
+
   /* the background layer behind the words */
   var makeBg = function (bg, ox, oy, info) {
     var ext = EXTRA[bg];
@@ -181,6 +211,7 @@
     }
     if (bg === 'stars') return starsBg(ox, oy);
     if (bg === 'tokens') { tunnel.style.background = '#050a14'; return tokensBg(ox, oy); }
+    if (bg === 'galaxy') { tunnel.style.background = 'radial-gradient(circle at 50% 50%, #1a1238, #05040f 65%)'; return galaxyBg(ox, oy); }
     return null;
   };
 
@@ -238,7 +269,20 @@
     later(land, ext.duration || words.length * STEP + 800);
   };
 
-  if (tunnel && has('tunnel') && !reduceMotion && 'animate' in tunnel) {
+  // coming here from another page of this site (e.g. by clicking the name) skips the opening;
+  // a new visit, a link from elsewhere, or reloading the page plays it
+  var fromSite = false;
+  try {
+    var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var navType = navEntry ? navEntry.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : 'navigate');
+    fromSite = navType !== 'reload' && !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch (e) { fromSite = false; }
+
+  if (tunnel && has('tunnel') && !reduceMotion && 'animate' in tunnel && fromSite) {
+    tunnel.remove();
+    setTimeout(land, 60);
+    window.heroOpening = { replay: function (bg) { if (bg) tunnel.setAttribute('data-bg', bg); window.scrollTo(0, 0); play(); } };
+  } else if (tunnel && has('tunnel') && !reduceMotion && 'animate' in tunnel) {
     hero.classList.add('intro-on');
     var start = function () {
       // only play it when the top of the page is on screen; otherwise just show everything

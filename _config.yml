@@ -60,7 +60,8 @@ header:
   show_name: true
   logo_in_footer: true
   logo_tip: "🐊 Go Gators!"
-  fx: auto              # the header changes with the season: auto (by the date in Gainesville), spring, summer, autumn, winter, or none
+  fx: stars             # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
+                        # by the date in Gainesville), spring, summer, autumn, winter, or none
 
 home:
   description: "Yu Hu is a healthcare AI researcher at the University of Florida College of Medicine, focusing on trustworthy machine learning, clinical LLM evaluation, and the reliability and generalizability of AI in real-world healthcare."
@@ -88,7 +89,7 @@ home:
   slogan_glow: false
   slogan_marker: true
   slogan_break: true
-  slogan_marker_color: "#fa4616"
+  slogan_marker_color: "#fb7349"
   slogan_quote_color: ""   # the quote mark's color; empty = the same as the highlighter
   slogan_marker_strength: 60
   slogan_quote_strength: 62
@@ -99,11 +100,11 @@ home:
   icon_glow_seconds: 2.5
 
   layout: headline
-  photo_width: 450
+  photo_width: 420
   photo_ratio: "3 / 4"
   slogan_size: 56
-  quote_offset: -14      # the big quote mark: negative moves it up, positive down (px)
-  quote_size: 2.8      # the big quote mark, times the slogan size
+  quote_offset: 0      # the big quote mark: negative moves it up, positive down (px)
+  quote_size: 1.7      # the big quote mark, times the slogan size
   roles_style: type      # the line under the slogan: type (typewriter), static (first role, no typing) or none
   roles_size: 24
   greeting_size: 22
@@ -112,12 +113,12 @@ home:
   icon_size: 48
   icons_position: photo
   hero_gap: 56
-  about_gap: 72
-  icons_gap: 36
+  about_gap: 60
+  icons_gap: 40
   photo_parallax_px: 0
   photo_blur: 0
   photo_tilt: 16
-  tunnel_background: tokens   # opening behind the flying words: tokens (orange and blue code rain), stars or none
+  tunnel_background: galaxy   # opening behind the flying words: galaxy (a turning spiral of stars), tokens (orange and blue code rain), stars or none
   tunnel_words:
     - clinical LLM evaluation
     - evidence grounding
@@ -567,7 +568,7 @@ cv:
   honors_title: Honors & Service
   toc_numbers: true
   toc_title: Contents
-  toc_style: roman      # the section list on the left: roman (I. II. III. in small capitals, the section you are reading in orange) or numbered (01 02 03)
+  toc_style: numbered      # the section list on the left: roman (I. II. III. in small capitals, the section you are reading in orange) or numbered (01 02 03)
   publications_note: "\\* Equal contribution. Full list on [Google Scholar](https://scholar.google.com/citations?user=SL4Guq4AAAAJ)."
   experience:
     - title: Data Scientist III
@@ -794,7 +795,7 @@ effects:
   name_drink: true
   smart_header: true
   header_sky: false
-  header_fireflies: false   # fireflies in the header (header → fx shows the seasons instead)
+  header_fireflies: false   # fireflies in the header (header → fx is used instead)
   opening_tunnel: true
   photo_parallax: true
   photo_bokeh: false
@@ -807,7 +808,7 @@ effects:
   footer_skyline: false
   footer_stars: true    # twinkling stars in the footer, and a shooting star now and then
   footer_swimmer: false
-  footer_seasons: true
+  footer_seasons: false   # petals, leaves or snowflakes in the footer by season (off: the footer has stars)
   latte_cursor: false
   matcha_click: false
   coffee_progress: true

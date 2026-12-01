@@ -661,17 +661,32 @@
       var i = first ? Number(first.style.getPropertyValue('--i')) || 0 : 0;
       m.style.setProperty('--hl-delay', (430 + i * 315 + 650) + 'ms');
     });
+    var nWords = slogan.querySelectorAll('.sw').length, settleTimer = null;
+    var lightUp = function (wait) {
+      setTimeout(function () {
+        slogan.classList.add('is-lit');
+        // when the last word has finished lighting up, everything eases back to the text color
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () { slogan.classList.add('is-settled'); }, 430 + (nWords - 1) * 315 + 1570 + 500);
+      }, wait);
+    };
     if (reduceMotion || !('IntersectionObserver' in window)) slogan.classList.add('is-lit', 'is-instant');
-    else {
-      var nWords = slogan.querySelectorAll('.sw').length;
+    else if (slogan.closest('.hero.has-tunnel') && has('tunnel')) {
+      // home, headline layout with the opening: the quote mark pops in and the highlighter strokes
+      // are drawn once the slogan has landed (assets/js/hero.js says so), not behind the opening
+      window.addEventListener('herolanded', function () {
+        clearTimeout(settleTimer);
+        slogan.classList.add('is-reset');                 // back to the start, without animating
+        slogan.classList.remove('is-lit', 'is-settled');
+        void slogan.offsetWidth;
+        slogan.classList.remove('is-reset');
+        lightUp(650);
+      });
+    } else {
       var sio = new IntersectionObserver(function (en) {
         if (!en[0].isIntersecting) return;
         sio.disconnect();
-        setTimeout(function () {
-          slogan.classList.add('is-lit');
-          // when the last word has finished lighting up, everything eases back to the text color
-          setTimeout(function () { slogan.classList.add('is-settled'); }, 430 + (nWords - 1) * 315 + 1570 + 500);
-        }, 300);
+        lightUp(300);
       }, { threshold: 0.6 });
       sio.observe(slogan);
     }

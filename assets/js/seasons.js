@@ -1,10 +1,11 @@
 /* The header changes with the seasons, and the footer has a night sky. Each has its own switch in _config.yml:
-     header → fx          auto (by the date in Gainesville: Mar–May spring, Jun–Aug summer, Sep–Nov autumn,
-                          Dec–Feb winter), spring, summer, autumn, winter, or none
+     header → fx          stars (twinkling stars and a shooting star now and then), auto (by the date in
+                          Gainesville: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter),
+                          spring, summer, autumn, winter, or none
                           spring: cherry blossom petals · summer: a warm sun and a wave along the bottom
                           autumn: falling leaves · winter: snow that settles along the bottom edge
                           (to preview one, add ?season=winter to the address; fall works for autumn)
-     effects → footer_stars   twinkling stars in the footer, and a shooting star now and then
+     effects → footer_stars   twinkling stars in the footer, and a shooting star now and then (brighter than the header's)
    Nothing moves for visitors who ask for less motion, or in the "less motion" mode of the header button. */
 (function () {
   'use strict';
@@ -158,40 +159,59 @@
     return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
   };
 
+  /* ---------- Stars: twinkling stars and a shooting star now and then (header → fx: stars, effects → footer_stars) ----------
+     bold: bigger, brighter stars and longer shooting stars that come more often (the footer) */
+  var starSky = function (host, cls, bold) {
+    var B = bold ? { every: 11, r0: 0.8, r1: 1.6, a0: 0.4, a1: 0.6, odds: 0.011, len: 120, speed: 300, width: 2.2 }
+                 : { every: 16, r0: 0.5, r1: 1.2, a0: 0.25, a1: 0.55, odds: 0.006, len: 70, speed: 260, width: 1.6 };
+    canvasLayer(host, cls, function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      var ink = S.dark ? '255, 255, 255' : (bold ? '45, 65, 150' : '60, 80, 150');
+      S.s.forEach(function (s) {
+        var a = B.a0 + B.a1 * (0.5 + 0.5 * Math.sin(t * s.f + s.p));
+        g.fillStyle = 'rgba(' + ink + ', ' + a.toFixed(3) + ')';
+        g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
+        if (bold && s.r > 1.9) {   // the biggest ones get a small four-point sparkle
+          g.strokeStyle = 'rgba(' + ink + ', ' + (a * 0.55).toFixed(3) + ')'; g.lineWidth = 0.8;
+          var k = s.r * 2.6 * (0.7 + 0.3 * Math.sin(t * s.f * 1.3 + s.p));
+          g.beginPath(); g.moveTo(s.x - k, s.y); g.lineTo(s.x + k, s.y); g.moveTo(s.x, s.y - k); g.lineTo(s.x, s.y + k); g.stroke();
+        }
+      });
+      if (!S.sh || S.sh.t > 1) {
+        if (rnd() < B.odds) S.sh = { x: rnd() * W * 0.7, y: rnd() * H * 0.45, t: 0 };
+      } else {
+        S.sh.t += dt * 1.4;
+        var fade = 1 - S.sh.t, dx = B.len, dy = B.len * 0.17;
+        var x = S.sh.x + S.sh.t * B.speed, y = S.sh.y + S.sh.t * B.speed * 0.17, gr = g.createLinearGradient(x - dx, y - dy, x, y);
+        gr.addColorStop(0, 'rgba(250, 140, 90, 0)'); gr.addColorStop(1, 'rgba(250, 140, 90, ' + (0.95 * fade).toFixed(3) + ')');
+        g.strokeStyle = gr; g.lineWidth = B.width; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x, y); g.stroke();
+        if (bold) {   // a bright head
+          var hg = g.createRadialGradient(x, y, 0, x, y, 7);
+          hg.addColorStop(0, 'rgba(255, 220, 190, ' + (0.9 * fade).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255, 180, 120, 0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(x, y, 7, 0, 6.283); g.fill();
+        }
+      }
+    }, function (S, W, H) {
+      S.s = [];
+      for (var i = 0; i < Math.round(W / B.every); i++) S.s.push({ x: rnd() * W, y: rnd() * H, r: B.r0 + rnd() * B.r1 + (bold && rnd() < 0.08 ? 0.6 : 0), f: 0.6 + rnd() * 2, p: rnd() * 6 });
+    });
+  };
+  SEASONS.stars = function (host) { starSky(host, 'sfx-stars', false); };
+
+  var footer = document.querySelector('.site-footer');
+  if (footer && has('footstars')) starSky(footer, 'sfx-stars sfx-footer', true);
+
   var header = document.querySelector('.site-header[data-season]');
   if (header) {
     var want = header.getAttribute('data-season');
     var forced = (location.search.match(/[?&]season=(spring|summer|autumn|fall|winter)\b/) || [])[1];
     if (forced === 'fall') forced = 'autumn';   // the same switch the footer seasons use
-    var season = forced || (want === 'auto' ? seasonNow() : want);
+    var season = want === 'stars' ? 'stars' : forced || (want === 'auto' ? seasonNow() : want);
     if (SEASONS[season]) {
       header.classList.add('has-season');
       header.setAttribute('data-season-now', season);
       SEASONS[season](header);
     }
-  }
-
-  /* ---------- Footer: twinkling stars, and a shooting star now and then ---------- */
-  var footer = document.querySelector('.site-footer');
-  if (footer && has('footstars')) {
-    canvasLayer(footer, 'sfx-stars', function (g, W, H, t, dt, S) {
-      g.clearRect(0, 0, W, H);
-      S.s.forEach(function (s) {
-        var a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.f + s.p));
-        g.fillStyle = (S.dark ? 'rgba(255, 255, 255, ' : 'rgba(60, 80, 150, ') + a.toFixed(3) + ')';
-        g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
-      });
-      if (!S.sh || S.sh.t > 1) {
-        if (rnd() < 0.006) S.sh = { x: rnd() * W * 0.7, y: rnd() * H * 0.4, t: 0 };
-      } else {
-        S.sh.t += dt * 1.4;
-        var x = S.sh.x + S.sh.t * 260, y = S.sh.y + S.sh.t * 46, gr = g.createLinearGradient(x - 70, y - 12, x, y);
-        gr.addColorStop(0, 'rgba(250, 140, 90, 0)'); gr.addColorStop(1, 'rgba(250, 140, 90, ' + (0.9 * (1 - S.sh.t)).toFixed(3) + ')');
-        g.strokeStyle = gr; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 70, y - 12); g.lineTo(x, y); g.stroke();
-      }
-    }, function (S, W, H) {
-      S.s = [];
-      for (var i = 0; i < Math.round(W / 16); i++) S.s.push({ x: rnd() * W, y: rnd() * H, r: 0.5 + rnd() * 1.2, f: 0.6 + rnd() * 2, p: rnd() * 6 });
-    });
   }
 })();
