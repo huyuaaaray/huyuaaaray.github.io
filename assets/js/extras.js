@@ -87,13 +87,19 @@
             void t.tile.offsetWidth;                          // restart the flip animation
             t.tile.classList.add('is-flip');
             if (pos !== at || steps > 0) setTimeout(tick, 45 + Math.random() * 25);
-            else if (--left === 0) flipping = false;
+            else if (--left === 0) landed();
           };
           setTimeout(tick, 80 + i * 20);
         });
+        if (left === 0) landed();
       };
-      // flip in when the page opens, and again when the mouse comes back to the title
-      setTimeout(run, root.classList.contains('intro') ? 3000 : 250);
+      var landed = function () {
+        flipping = false;
+        if (window.siteOpening) window.siteOpening.done('flap');   // the header can come in now (travel → header_after_opening)
+      };
+      // flip in when the page opens (after the star warp, when arriving with one), and again when the mouse comes back to the title
+      if (window.siteOpening && window.siteOpening.wait.warp) window.addEventListener('pt:arrived', function () { setTimeout(run, 120); }, { once: true });
+      else setTimeout(run, root.classList.contains('intro') ? 3000 : 250);
       h.addEventListener('mouseenter', run);
     });
   }

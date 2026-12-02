@@ -210,6 +210,8 @@
       ding.textContent = 'ding!';
       rolesEl.parentNode.insertBefore(ding, rolesEl.nextSibling);
       var twIndex = 0;
+      // home → roles_speed: 1 = the old pace, 1.1 = 10% faster
+      var twSpeed = Math.max(0.3, parseFloat(twBox.getAttribute('data-tw-speed')) || 1);
       var twType = function () {
         var text = roles[twIndex], k = 0;
         twBox.classList.remove('is-feed', 'is-ding');
@@ -229,7 +231,7 @@
           ch.style.setProperty('--ink', (0.72 + Math.random() * 0.28).toFixed(2));
           rolesEl.appendChild(ch);
           k++;
-          setTimeout(strike, 70 + Math.random() * 110);
+          setTimeout(strike, (70 + Math.random() * 110) / twSpeed);
         };
         setTimeout(strike, 250);
       };
@@ -392,6 +394,33 @@
       if (!magBusy) { magBusy = true; requestAnimationFrame(magStep); }
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', function () { magMouse = null; requestAnimationFrame(magStep); });
+  }
+
+  /* ---------- The name in the header: each letter lands like a drop of ink (header → name_fx: ink) ---------- */
+  var inkName = document.querySelector('[data-name-fx="ink"] .brand-name');
+  if (inkName && !reduceMotion) {
+    var inkText = inkName.textContent.trim();
+    inkName.textContent = '';
+    inkName.classList.add('ink-name');
+    inkText.split('').forEach(function (ch, i) {
+      var sp = document.createElement('span');
+      sp.className = 'ink-l';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.style.setProperty('--i', i);
+      sp.textContent = ch;
+      inkName.appendChild(sp);
+    });
+    var inkSr = document.createElement('span');
+    inkSr.className = 'visually-hidden';
+    inkSr.textContent = inkText;
+    inkName.appendChild(inkSr);
+    var inkReplay = function (cls) { inkName.classList.remove(cls); void inkName.offsetWidth; inkName.classList.add(cls); };
+    // on Travel the header can wait for the opening (travel → header_after_opening): drop the ink when it shows
+    var inkStart = function () { setTimeout(function () { inkReplay('is-in'); }, 120); };
+    if (root.classList.contains('hdr-wait')) window.addEventListener('site:header-in', inkStart, { once: true });
+    else inkStart();
+    var inkLink = inkName.closest('a') || inkName;
+    inkLink.addEventListener('pointerenter', function () { inkReplay('is-bloom'); });
   }
 
   /* ---------- About: words light up one by one as you scroll ---------- */

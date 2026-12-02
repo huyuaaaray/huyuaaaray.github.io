@@ -386,7 +386,11 @@
       cover.classList.add('is-closed');
       root.classList.remove('pt-in');
       root.removeAttribute('data-pt');
-      var finish = function () { cover.classList.add('is-gone'); setTimeout(function () { cover.remove(); }, 450); };
+      var finish = function () {
+        cover.classList.add('is-gone');
+        try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ }
+        setTimeout(function () { cover.remove(); if (window.siteOpening) window.siteOpening.done('warp'); }, 450);
+      };
       if (type === 'warp') {
         warp(cover, false, 750, finish);
       } else {

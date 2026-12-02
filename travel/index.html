@@ -18,8 +18,39 @@ scripts:
 {%- endcomment -%}
 {%- assign all_files = site.static_files | sort: "path" -%}
 <div class="container">
+  {%- comment %} travel → music, style: icon — a Spotify icon right of the title; it opens the first link's player {% endcomment %}
+  {%- assign tm = t.music -%}
+  {%- assign tm_first = "" -%}
+  {%- if tm.show and tm.style != "section" -%}
+  {%- for it in tm.items -%}
+  {%- assign u = it.url | default: "" | strip | split: "?" | first -%}
+  {%- if tm_first == "" and u contains "spotify.com" %}{% assign tm_first = u %}{% endif -%}
+  {%- endfor -%}
+  {%- endif %}
   <div class="page-head" data-reveal>
+    {%- if tm_first != "" %}
+    {%- assign segs = tm_first | split: "/" -%}
+    {%- assign sid = segs | last -%}
+    {%- assign ti = segs.size | minus: 2 -%}
+    {%- assign stype = segs[ti] -%}
+    {%- assign sh = 352 -%}{%- if stype == "track" or stype == "episode" %}{% assign sh = 152 %}{% endif %}
+    <div class="title-row">
     <h1{% if site.effects.flap_titles %} data-flap{% endif %}>{{ t.title | escape }}</h1>
+    <span class="sp-wrap">
+      <button type="button" class="sp-icon" aria-expanded="false" aria-controls="sp-pop" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}: listen on Spotify" title="{{ tm.title | default: 'Soundtrack' | escape }} on Spotify">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="currentColor"/><path d="M6.2 9.3c3.9-1.2 8.4-.8 11.7 1.1M6.8 12.6c3.2-.9 6.8-.6 9.6 1M7.4 15.7c2.5-.7 5.2-.4 7.4.8" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <span class="sp-pop" id="sp-pop" role="dialog" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}" data-src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" data-h="{{ sh }}">
+        <button type="button" class="sp-pop-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <span class="sp-pop-h"><b>{{ tm.title | default: "Soundtrack" | escape }}</b>{% if tm.intro and tm.intro != "" %}<span>{{ tm.intro | escape }}</span>{% endif %}</span>
+        <span class="sp-pop-frame"></span>
+        <a class="sp-pop-link" href="{{ tm_first }}" target="_blank" rel="noopener">Open in Spotify ↗</a>
+      </span>
+    </span>
+    </div>
+    {%- else %}
+    <h1{% if site.effects.flap_titles %} data-flap{% endif %}>{{ t.title | escape }}</h1>
+    {%- endif %}
     <p>{% include inline-md.html text=t.intro %}</p>
     <p class="travel-stats">{% include icon.html name="pin" %}<span><span class="count" data-count="{{ places.size }}">{{ places.size }}</span> {% if places.size == 1 %}{{ t.stats.place }}{% else %}{{ t.stats.places }}{% endif %} {{ t.stats.in }} <span class="count" data-count="{{ countries.size }}">{{ countries.size }}</span> {% if countries.size == 1 %}{{ t.stats.country }}{% else %}{{ t.stats.countries }}{% endif %}</span></p>
   </div>
@@ -100,11 +131,11 @@ scripts:
     {%- endfor %}
   </div>
 
-  {%- comment %} travel → music: Spotify players. Each share link (open.spotify.com/…/playlist/<id>, album, track, artist, show, episode)
+  {%- comment %} travel → music, style: section: Spotify players at the bottom. Each share link (open.spotify.com/…/playlist/<id>, album, track, artist, show, episode)
        becomes the player Spotify itself offers for embedding; a track or an episode gets the short player {% endcomment %}
   {%- assign tm = t.music -%}
   {%- assign tm_urls = tm.items | map: "url" | compact | join: "" | strip -%}
-  {%- if tm.show and tm_urls != "" %}
+  {%- if tm.show and tm.style == "section" and tm_urls != "" %}
   <section class="travel-music" data-reveal aria-labelledby="music-title">
     <h2 class="section-title" id="music-title">{{ tm.title | default: "Soundtrack" | escape }}</h2>
     {%- if tm.intro and tm.intro != "" %}<p class="tm-intro">{{ tm.intro | escape }}</p>{% endif %}

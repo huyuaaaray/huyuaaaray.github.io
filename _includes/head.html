@@ -31,6 +31,31 @@
       var pt = sessionStorage.getItem('ptType');
       if ((' ' + (d.getAttribute('data-fx') || '') + ' ').indexOf(' pagefx ') !== -1 && pt) { d.classList.add('pt-in'); d.setAttribute('data-pt', pt); }
     } catch (e) { /* storage blocked */ }
+{%- if page.section == "travel" and site.travel.header_after_opening %}
+
+    // travel → header_after_opening: the header stays hidden until the star warp and the departure-board title
+    // have finished (fx-plus.js and extras.js call siteOpening.done), then slides down
+    (function () {
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm) return;
+      var f = ' ' + (d.getAttribute('data-fx') || '') + ' ', wait = {};
+      if (d.classList.contains('pt-in') && d.getAttribute('data-pt') === 'warp') wait.warp = 1;
+      if (f.indexOf(' flap ') !== -1) wait.flap = 1;
+      if (!wait.warp && !wait.flap) return;
+      d.classList.add('hdr-wait');
+      var shown = false;
+      var show = function () {
+        if (shown) return;
+        shown = true;
+        d.classList.remove('hdr-wait');
+        d.classList.add('hdr-enter');
+        try { window.dispatchEvent(new Event('site:header-in')); } catch (e) { /* old browser */ }
+        setTimeout(function () { d.classList.remove('hdr-enter'); }, 800);
+      };
+      window.siteOpening = { wait: wait, done: function (k) { delete wait[k]; for (var x in wait) { if (wait[x]) return; } show(); } };
+      setTimeout(show, 7000);   // never keep the header away for long
+    })();
+{%- endif %}
 
     // First-visit intro: only once per browser (add ?intro to the address to see it again).
     var fx = ' ' + (d.getAttribute('data-fx') || '') + ' ';

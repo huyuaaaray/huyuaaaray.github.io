@@ -96,7 +96,8 @@ header:
   height: 56            # the header's height in px
   height_scrolled: 50   # its height after you scroll down (with effects → header_shrink)
   height_phone: 58      # its height on phones
-  name_fx: magnet       # the name in the top-left corner: magnet (the letters lean toward the mouse),
+  name_fx: ink          # the name in the top-left corner: ink (each letter lands like a drop of ink and soaks in;
+                        # hover spreads a soft ink cloud behind it), magnet (the letters lean toward the mouse),
                         # decode (it scrambles and resolves, again on hover; needs effects → name_decode) or none
 
 home:
@@ -140,12 +141,13 @@ home:
   photo_width: 360
   photo_ratio: "3 / 4"
   slogan_size: 51
-  quote_offset: -11     # the big quote mark: negative moves it up, positive down (px)
+  quote_offset: -15     # the big quote mark: negative moves it up, positive down (px)
   quote_size: 2.6      # the big quote mark, times the slogan size
   roles_style: type      # the line under the slogan: type (typewriter), static (first role, no typing) or none
   roles_fx: typewriter   # how it types: typewriter (an old typewriter — letters struck a little unevenly, "ding!",
                          # then the paper rolls up) or plain (letter by letter with a blinking cursor, then deleted)
   roles_color: ""        # the typed words' color; empty = UF blue (a lighter blue in dark mode)
+  roles_speed: 1.1       # typewriter speed: 1 = the old speed, 1.1 = 10% faster, 0.9 = 10% slower
   roles_size: 23
   greeting_size: 21
   about_title_size: 24
@@ -191,7 +193,7 @@ home:
   bio: |
     I'm a healthcare AI researcher at the University of Florida College of Medicine, studying how to make AI reliable and trustworthy in real clinical workflows. My work spans clinical LLM evaluation, clinician-in-the-loop validation, EHR data quality and representation, and fairness and causal inference with real-world health data, aiming to show, with the same standard of evidence as any clinical intervention, whether clinical AI truly improves care.
 
-  stats_count_seconds: 2.3   # the numbers under the Research card count up from 0 to the target in this many seconds,
+  stats_count_seconds: 1.5   # the numbers under the Research card count up from 0 to the target in this many seconds,
                            # starting once they have faded in
   stats:
     - number: 7
@@ -206,6 +208,7 @@ home:
     text: I build clinical AI at the University of Florida in Gainesville. Always happy to talk about LLM evaluation, clinical NLP, or a collaboration.
     cta: Say hello
   photo_flip_label: Click to flip
+  marquee_hover: orange  # the keyword under the mouse gets a faint glow: orange or blue
   marquee:
     - LLM evaluation
     - LLM-as-a-Judge
@@ -292,13 +295,17 @@ travel:
   preview_cta: Click for photos and videos
   random_label: Take me somewhere
   photo_wall_label: Photo wall
-  music:                 # a Spotify section at the bottom of the page; it shows once at least one url is filled in
+  header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
+                               # departure-board title) has finished, then slides down
+  music:                 # Spotify; it shows once at least one url is filled in
     show: true
+    style: icon          # icon: a Spotify icon right of the "Travel" title that opens the player;
+                         # section: a Soundtrack section at the bottom of the page (one player per link)
     title: Soundtrack
     intro: "What I listen to on the road."
     items:               # paste a Spotify share link (Share → Copy link): a playlist, album, track, artist or podcast
-      - url: ""
-        caption: ""      # an optional line under the player
+      - url: "https://open.spotify.com/playlist/78x71kezVRWaqI4gPsKqqx"
+        caption: ""      # an optional line under the player (section style)
   stats_panel:
     title: By the numbers
     miles: miles traveled

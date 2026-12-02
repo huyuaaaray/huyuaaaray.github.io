@@ -1306,3 +1306,39 @@
     });
   }
 })();
+
+/* Travel → music (style: icon): the Spotify icon right of the title opens a small player.
+   The player is only loaded the first time it is opened, so Spotify isn't contacted until then. */
+(function () {
+  'use strict';
+  var btn = document.querySelector('.sp-icon');
+  var pop = document.getElementById('sp-pop');
+  if (!btn || !pop) return;
+  var frameBox = pop.querySelector('.sp-pop-frame');
+  var loaded = false;
+  var place = function () {
+    pop.style.left = '0px';
+    var r = pop.getBoundingClientRect(), over = r.right - (window.innerWidth - 16);
+    if (over > 0) pop.style.left = (-over) + 'px';
+  };
+  var open = function (yes) {
+    if (yes && !loaded) {
+      loaded = true;
+      var f = document.createElement('iframe');
+      f.src = pop.getAttribute('data-src');
+      f.height = pop.getAttribute('data-h') || '352';
+      f.loading = 'lazy';
+      f.title = 'Spotify player';
+      f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+      frameBox.appendChild(f);
+    }
+    if (yes) place();
+    pop.classList.toggle('is-open', yes);
+    btn.setAttribute('aria-expanded', String(yes));
+  };
+  btn.addEventListener('click', function (e) { e.stopPropagation(); open(!pop.classList.contains('is-open')); });
+  pop.querySelector('.sp-pop-x').addEventListener('click', function () { open(false); btn.focus(); });
+  document.addEventListener('click', function (e) { if (pop.classList.contains('is-open') && !pop.contains(e.target)) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('is-open')) { open(false); btn.focus(); } });
+  window.addEventListener('resize', function () { if (pop.classList.contains('is-open')) place(); });
+})();
