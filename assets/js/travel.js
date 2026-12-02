@@ -1440,7 +1440,8 @@
   }
 
   // autoplay through Spotify's embed API
-  if (mode && mode !== 'false' && !alreadyPlayed && store('spPaused') !== '1') {
+  // (with autoplay: true it starts every time, even if it was paused on an earlier visit to the page)
+  if (mode && mode !== 'false' && !alreadyPlayed && (mode === 'true' || store('spPaused') !== '1')) {
     var started = false;
     var whenOpeningDone = function (fn) {
       if (root.classList.contains('hdr-wait')) window.addEventListener('site:header-in', function () { setTimeout(fn, 300); }, { once: true });

@@ -267,7 +267,8 @@
   }
 
   /* ---------- Sleeping tab icon while the visitor is away ---------- */
-  if (on('sleepy_icon')) {
+  // (only when the site has its own tab icon: tab_icon: yh)
+  if (on('sleepy_icon') && document.querySelector('link[rel~="icon"][href^="/favicon"]')) {
     var links = Array.prototype.slice.call(document.querySelectorAll('link[rel~="icon"]'));
     var originals = links.map(function (l) { return l.href; });
     var sleepy = null;

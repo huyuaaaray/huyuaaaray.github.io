@@ -4,6 +4,8 @@ baseurl: ""
 
 google_analytics: "G-8Y3X786CMF"
 
+tab_icon: none   # the little picture in the browser tab: none = no icon of the site's own; yh = the YH monogram
+
 markdown: kramdown
 exclude:
   - README.md
@@ -57,9 +59,10 @@ footer_scene:
   afternoon: clouds     # 3 pm – 6 pm
   evening: fireflies    # 6 pm – 6 am
   starts: [6, 10, 15, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
-  opacity:                  # how strong a scene is (1 = full); scenes not listed are 1
-    clouds: 0.55
-  clouds_rainbow: true      # a soft rainbow behind the clouds
+  background_opacity:       # the sky (clouds) or the water (manatee) behind the scene: 1 = full colour, 0 = none;
+    clouds: 0.55            # the clouds and the manatee themselves always stay at full strength
+    manatee: 0.55
+  clouds_rainbow: false     # a soft rainbow behind the clouds
   fireflies_grass: false    # the grass along the bottom of the fireflies scene
   campus:                   # what the afternoon campus shows (true / false), where, and how big
     lake: true              # Lake Alice: the water and cypress trees
@@ -314,7 +317,7 @@ travel:
     style: icon          # icon: an icon right of the "Travel" title that opens the player;
                          # section: a Soundtrack section at the bottom of the page (one player per link)
     icon: note           # the icon: note (a music note that bobs, with little notes floating off it) or spotify
-    autoplay: once       # start playing when the Travel page opens, after its opening animation:
+    autoplay: true       # start playing when the Travel page opens, after its opening animation:
                          # once = only the first time Travel is opened in a visit (coming back to it doesn't restart it),
                          # first = only the very first time this browser ever opens Travel, true = every time, false = never.
                          # Browsers may block sound until the visitor clicks; then "Play the soundtrack" shows by the icon.
@@ -1020,7 +1023,7 @@ eggs:
     show: false
     speed: 3
   sleepy_icon:
-    show: true
+    show: true    # only works with a tab icon (tab_icon: yh); with tab_icon: none nothing happens
   april_fools:
     show: true
     text: "April Fools! 🐊"

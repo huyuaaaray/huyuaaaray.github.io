@@ -6,8 +6,9 @@
                 the auditorium with its glowing window, and The Swamp with its lights sweeping the sky
      evening    fireflies blinking over the grass (or: aurora — soft curtains of light over the stars)
    Also: manatee (a manatee swimming slowly across, with sea grass and bubbles) and clouds (flat clouds drifting
-   past, with a soft rainbow behind them — footer_scene → clouds_rainbow).
-   footer_scene → opacity sets how strong a scene is (clouds: 0.55); footer_scene → fireflies_grass: false drops the grass.
+   across a blue sky; footer_scene → clouds_rainbow: true adds a soft rainbow).
+   footer_scene → background_opacity sets how strong the sky / water behind clouds and manatee is (0.55), while the
+   clouds and the manatee stay at full strength; footer_scene → fireflies_grass: false drops the grass.
    Each slot can also be "stars": the site's own twinkling footer stars (effects → footer_stars).
    The hours follow the visitor's own clock (effects → visitor_clock), otherwise footer_clock → timezone. Nothing is drawn while the footer is off screen. */
 (function () {
@@ -18,6 +19,11 @@
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var C = {};
   try { C = JSON.parse(cfg.textContent) || {}; } catch (e) { return; }
+  // footer_scene → background_opacity: how strong the sky / water behind a scene is (1 = full colour)
+  var bgAlpha = function (name) {
+    var v = C.background_opacity && C.background_opacity[name] != null ? Number(C.background_opacity[name]) : 1;
+    return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+  };
   var root = document.documentElement, rnd = Math.random, cur = null, TAU = Math.PI * 2, TZ = C.tz || 'America/New_York';
   var onScreen = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(foot);
@@ -195,7 +201,10 @@
     X.canvas(function (g, W, H, t, dt, S) {
       var teal = S.dark ? '94,214,214' : '20,150,160', green = S.dark ? '110,231,168' : '43,154,94';
       g.clearRect(0, 0, W, H);
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, 'rgba(' + teal + ',0.04)'); bg.addColorStop(1, 'rgba(' + teal + ',0.16)'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // the water, at footer_scene → background_opacity → manatee
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, S.dark ? '#123e52' : '#bfe8ee'); bg.addColorStop(1, S.dark ? '#0c5a63' : '#6cc3cc');
+      g.globalAlpha = bgAlpha('manatee'); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
       g.strokeStyle = 'rgba(' + green + ',0.45)'; g.lineWidth = 2; g.lineCap = 'round';
       S.grass.forEach(function (q) { var sw = Math.sin(t * 1.5 + q.p) * 4; g.beginPath(); g.moveTo(q.x, H); g.quadraticCurveTo(q.x + sw * 0.5, H - q.h * 0.5, q.x + sw, H - q.h); g.stroke(); });
       S.x += dt * 25; if (S.x > W + 100) S.x = -100;
@@ -226,12 +235,16 @@
     var cloud = function (g, x, y, sc, col) { g.fillStyle = col; g.beginPath(); [[0, 0, 12], [12, -6, 14], [26, 0, 11], [36, 3, 8], [-10, 3, 8]].forEach(function (q) { g.moveTo(x + q[0] * sc + q[2] * sc, y + q[1] * sc); g.arc(x + q[0] * sc, y + q[1] * sc, q[2] * sc, 0, TAU); }); g.rect(x - 10 * sc, y + 3 * sc, 46 * sc, 8 * sc); g.fill(); };
     X.canvas(function (g, W, H, t, dt, S) {
       g.clearRect(0, 0, W, H);
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, S.dark ? 'rgba(40,50,90,0.25)' : 'rgba(130,180,240,0.18)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      // the sky, at footer_scene → background_opacity → clouds
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, S.dark ? '#1c2c5c' : '#7fbff2'); bg.addColorStop(1, S.dark ? '#2b3f78' : '#cfe8fb');
+      g.globalAlpha = bgAlpha('clouds'); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
       if (C.clouds_rainbow !== false) {
         var cx = W * 0.72, cy = H * 1.35, R = H * 1.25, bw = Math.max(2.5, H * 0.04), a = (S.dark ? 0.22 : 0.3) * (0.85 + 0.15 * Math.sin(t * 0.4));
         RB.forEach(function (c, k) { g.strokeStyle = 'rgba(' + c + ',' + a.toFixed(3) + ')'; g.lineWidth = bw; g.beginPath(); g.arc(cx, cy, R - k * bw, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); });
       }
-      S.c.forEach(function (k) { k.x += k.v * k.s * dt * 50; if (k.x > W + 60) k.x = -60; cloud(g, k.x, k.y, k.s, S.dark ? 'rgba(200,210,235,' + (0.12 + k.s * 0.12).toFixed(3) + ')' : 'rgba(255,255,255,' + (0.55 + k.s * 0.3).toFixed(3) + ')'); });
+      // the clouds themselves at full strength (the nearer, bigger ones a touch brighter)
+      S.c.forEach(function (k) { k.x += k.v * k.s * dt * 50; if (k.x > W + 60) k.x = -60; cloud(g, k.x, k.y, k.s, S.dark ? 'rgba(' + (56 + k.s * 16 | 0) + ',' + (68 + k.s * 16 | 0) + ',' + (110 + k.s * 18 | 0) + ',1)' : 'rgba(255,255,255,' + (0.88 + k.s * 0.08).toFixed(3) + ')'); });
     }, function (S, W, H) {
       if (S.c) return;
       S.c = []; for (var i = 0; i < Math.max(8, Math.round(W / 120)); i++) S.c.push({ x: rnd() * W, y: 18 + rnd() * Math.max(1, H - 30), s: 0.5 + rnd() * 0.9, v: 0.1 + rnd() * 0.25 });
@@ -444,9 +457,6 @@
     running = name;
     foot.classList.toggle('ffx-on', !!FX[name]);
     foot.setAttribute('data-scene', name);
-    // footer_scene → opacity: how strong each scene is, e.g. clouds: 0.55
-    var op = C.opacity && C.opacity[name] != null ? Number(C.opacity[name]) : 1;
-    foot.style.setProperty('--ffx-op', isFinite(op) ? String(op) : '1');
     if (FX[name]) { cur = Ctx(); FX[name](cur); }
   };
   var pick = function () { var s = slot(hourNow()); foot.setAttribute('data-slot', s); start(C[s] || 'stars'); };

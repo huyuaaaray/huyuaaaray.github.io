@@ -33,15 +33,16 @@
     } catch (e) { /* storage blocked */ }
 {%- if page.section == "travel" and site.travel.header_after_opening %}
 
-    // travel → header_after_opening: the header stays hidden until the star warp and the departure-board title
-    // have finished (fx-plus.js and extras.js call siteOpening.done), then slides down
+    // travel → header_after_opening: coming to Travel from another page of the site, the header stays hidden
+    // until the star warp and the departure-board title have finished (fx-plus.js and extras.js call
+    // siteOpening.done), then slides down. Reloading Travel, or opening it straight from an address, shows the
+    // header right away.
     (function () {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (calm) return;
-      var f = ' ' + (d.getAttribute('data-fx') || '') + ' ', wait = {};
-      if (d.classList.contains('pt-in') && d.getAttribute('data-pt') === 'warp') wait.warp = 1;
+      if (!(d.classList.contains('pt-in') && d.getAttribute('data-pt') === 'warp')) return;
+      var f = ' ' + (d.getAttribute('data-fx') || '') + ' ', wait = { warp: 1 };
       if (f.indexOf(' flap ') !== -1) wait.flap = 1;
-      if (!wait.warp && !wait.flap) return;
       d.classList.add('hdr-wait');
       // the browser's own page-to-page fade would draw the previous page's header on top of the star warp
       // for a moment; skip it, the warp already covers the change
@@ -98,9 +99,15 @@
 <meta name="theme-color" content="#f6f5f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1320" media="(prefers-color-scheme: dark)">
 {%- endif %}
+{%- comment %} tab_icon: none = no icon of the site's own in the browser tab (the empty link below also stops the
+     browser from looking for favicon.ico); yh = the YH monogram (favicon.ico, favicon-32.png, apple-touch-icon.png) {% endcomment %}
+{%- if site.tab_icon == "yh" %}
 <link rel="icon" href="/favicon.ico?v=yh" sizes="any">
 <link rel="icon" href="/favicon-32.png?v=yh" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=yh">
+{%- else %}
+<link rel="icon" href="data:,">
+{%- endif %}
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

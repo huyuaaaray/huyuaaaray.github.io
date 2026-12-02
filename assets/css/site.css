@@ -8262,7 +8262,7 @@ html.lite .photo-halo { animation: none; }
    The footer by time of day (footer_scene, drawn by assets/js/footer-scene.js)
    ========================================================= */
 .site-footer.ffx-on .sfx-footer { display: none; }
-.ffx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: var(--ffx-op, 1); }
+.ffx { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .ffx canvas { position: absolute; left: 0; top: 0; }
 
 /* =========================================================
@@ -8432,32 +8432,15 @@ html.hdr-enter .site-header { animation: hdr-drop 650ms cubic-bezier(0.2, 0.8, 0
 @media (prefers-reduced-motion: reduce) { .sp-icon.is-note svg { animation: none; } }
 
 /* =========================================================
-   Travel: arriving with the star warp — drawn by the page styles from the first paint, so it keeps moving
-   while the page is being set up (fx-plus.js fades it out when the page is ready)
+   Travel: arriving after the star warp — the burst of light plays only on the page being left; here the
+   screen stays the same deep blue the warp ended on, from the first paint, and fades away once the page
+   is ready (fx-plus.js), so there is no flash and no second burst
    ========================================================= */
-html.pt-in[data-pt="warp"]::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  background: radial-gradient(circle at 50% 50%, #151c44 0%, #0a0f2a 45%, #070b1f 100%);
-  transition: opacity 480ms ease;
-}
 html.pt-in[data-pt="warp"]::after {
-  inset: -60%;
-  z-index: 9001;
-  background: repeating-conic-gradient(from 0deg, transparent 0deg 3.1deg, rgba(214, 226, 255, 0.75) 3.2deg 3.42deg, transparent 3.52deg 7.3deg),
-              repeating-conic-gradient(from 1.9deg, transparent 0deg 4.4deg, rgba(170, 192, 255, 0.5) 4.5deg 4.68deg, transparent 4.78deg 9.7deg);
-  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 5%, #000 13% 20%, transparent 30%);
-  mask: radial-gradient(circle at 50% 50%, transparent 0 5%, #000 13% 20%, transparent 30%);
-  will-change: transform, opacity;
-  animation: pt-hyper 760ms linear infinite;
+  background: #070b1f;
+  transition: opacity 450ms ease;
 }
-@keyframes pt-hyper { 0% { transform: scale(0.45); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
-html.pt-in.pt-fade[data-pt="warp"]::before { opacity: 0; }
-html.pt-in.pt-fade[data-pt="warp"]::after { animation: pt-hyper-out 480ms ease-out forwards; }
-@keyframes pt-hyper-out { from { transform: scale(1.1); opacity: 0.8; } to { transform: scale(2.4); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { html.pt-in[data-pt="warp"]::after { animation: none; opacity: 0; } }
+html.pt-in.pt-fade[data-pt="warp"]::after { opacity: 0; }
 
 /* =========================================================
    Travel: photo cards drifting above the globe (travel → photo_strip)

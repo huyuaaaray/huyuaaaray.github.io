@@ -380,8 +380,8 @@
         setTimeout(function () { root.classList.remove('pt-arrive'); }, t2 === 'blur' ? 700 : 600);
       });
     } else if (root.classList.contains('pt-in') && root.getAttribute('data-pt') === 'warp') {
-      // Arriving on Travel: the star warp is drawn by the page styles from the very first paint (it keeps moving even
-      // while the globe and the rest of the page are being set up), and fades out once the page is ready.
+      // Arriving on Travel: the burst of light already played on the page being left. Here the screen stays the
+      // deep blue it ended on (page styles, from the very first paint) and fades out once the page is ready.
       sessionStorage.removeItem('ptType');
       var warpT0 = performance.now(), warpGone = false;
       var warpOut = function () {
@@ -394,8 +394,8 @@
             root.classList.remove('pt-in', 'pt-fade');
             root.removeAttribute('data-pt');
             if (window.siteOpening) window.siteOpening.done('warp');
-          }, 520);
-        }, Math.max(0, 420 - (performance.now() - warpT0)));
+          }, 470);
+        }, Math.max(0, 120 - (performance.now() - warpT0)));
       };
       if (document.getElementById('map')) {
         if (window.__travelReady) warpOut(); else window.addEventListener('travel:ready', warpOut, { once: true });
