@@ -204,11 +204,14 @@
     if (roles.length > 1 && twBox && !twBox.classList.contains('is-static')) {
       /* home → roles_fx: typewriter — each letter is struck a little unevenly, "ding!" at the end of the line,
          then the paper rolls up and the next role is typed */
-      var ding = document.createElement('span');
-      ding.className = 'tw-ding';
-      ding.setAttribute('aria-hidden', 'true');
-      ding.textContent = 'ding!';
-      rolesEl.parentNode.insertBefore(ding, rolesEl.nextSibling);
+      // home → roles_ding: false leaves out the "ding!" at the end of the line
+      if (twBox.getAttribute('data-tw-ding') !== 'false') {
+        var ding = document.createElement('span');
+        ding.className = 'tw-ding';
+        ding.setAttribute('aria-hidden', 'true');
+        ding.textContent = 'ding!';
+        rolesEl.parentNode.insertBefore(ding, rolesEl.nextSibling);
+      }
       var twIndex = 0;
       // home → roles_speed: 1 = the old pace, 1.1 = 10% faster
       var twSpeed = Math.max(0.3, parseFloat(twBox.getAttribute('data-tw-speed')) || 1);

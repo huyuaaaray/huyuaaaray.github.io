@@ -40,7 +40,7 @@ scripts:
         {%- assign roles_style = h.roles_style | default: "type" %}
         {%- if h.roles and h.roles.size > 0 and roles_style != "none" %}
         {%- comment %} home → roles_fx: typewriter (an old typewriter) or plain; home → roles_color (empty = UF blue) {% endcomment %}
-        <p class="roles{% if roles_style == 'static' %} is-static{% endif %}{% if h.roles_fx == 'typewriter' %} roles-tw{% endif %}"{% if h.roles_speed %} data-tw-speed="{{ h.roles_speed }}"{% endif %} data-land style="--d: 0.7s{% if h.roles_color and h.roles_color != '' %}; --roles-color: {{ h.roles_color | escape }}{% endif %}">
+        <p class="roles{% if roles_style == 'static' %} is-static{% endif %}{% if h.roles_fx == 'typewriter' %} roles-tw{% endif %}"{% if h.roles_speed %} data-tw-speed="{{ h.roles_speed }}"{% endif %}{% if h.roles_ding == false %} data-tw-ding="false"{% endif %} data-land style="--d: 0.7s{% if h.roles_color and h.roles_color != '' %}; --roles-color: {{ h.roles_color | escape }}{% endif %}">
           <span class="visually-hidden">{{ h.roles | join: ", " }}</span>
           <span class="roles-text" aria-hidden="true" data-roles="{{ h.roles | jsonify | escape }}">{{ h.roles.first | escape }}</span><span class="caret" aria-hidden="true"></span>
         </p>
@@ -141,7 +141,7 @@ scripts:
     {%- endif %}
 
     {%- if site.effects.marquee and h.marquee and h.marquee.size > 0 %}
-    <div class="marquee{% if h.marquee_hover == 'blue' %} mq-glow-blue{% endif %}" data-reveal>
+    <div class="marquee{% if h.marquee_hover == 'blue' %} mq-glow-blue{% elsif h.marquee_hover == 'breathe' %} mq-breathe{% endif %}" data-reveal>
       <div class="marquee-track">
         <ul class="marquee-list">
           {%- for k in h.marquee %}
@@ -249,7 +249,7 @@ scripts:
     {%- endif %}
 
     {%- if site.effects.marquee and h.marquee and h.marquee.size > 0 %}
-    <div class="marquee{% if h.marquee_hover == 'blue' %} mq-glow-blue{% endif %}" data-reveal>
+    <div class="marquee{% if h.marquee_hover == 'blue' %} mq-glow-blue{% elsif h.marquee_hover == 'breathe' %} mq-breathe{% endif %}" data-reveal>
       <div class="marquee-track">
         <ul class="marquee-list">
           {%- for k in h.marquee %}

@@ -34,13 +34,19 @@ scripts:
     {%- assign ti = segs.size | minus: 2 -%}
     {%- assign stype = segs[ti] -%}
     {%- assign sh = 352 -%}{%- if stype == "track" or stype == "episode" %}{% assign sh = 152 %}{% endif %}
+    {%- assign note_icon = true -%}{%- if tm.icon == "spotify" %}{% assign note_icon = false %}{% endif %}
     <div class="title-row">
     <h1{% if site.effects.flap_titles %} data-flap{% endif %}>{{ t.title | escape }}</h1>
     <span class="sp-wrap">
-      <button type="button" class="sp-icon" aria-expanded="false" aria-controls="sp-pop" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}: listen on Spotify" title="{{ tm.title | default: 'Soundtrack' | escape }} on Spotify">
+      <button type="button" class="sp-icon{% if note_icon %} is-note{% endif %}" aria-expanded="false" aria-controls="sp-pop" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}: listen on Spotify" title="{{ tm.title | default: 'Soundtrack' | escape }} on Spotify">
+        {%- if note_icon %}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.2" cy="18" r="2.9" fill="currentColor"/><circle cx="17.2" cy="16" r="2.9" fill="currentColor"/></svg>
+        {%- else %}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="currentColor"/><path d="M6.2 9.3c3.9-1.2 8.4-.8 11.7 1.1M6.8 12.6c3.2-.9 6.8-.6 9.6 1M7.4 15.7c2.5-.7 5.2-.4 7.4.8" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg>
+        {%- endif %}
       </button>
-      <span class="sp-pop" id="sp-pop" role="dialog" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}" data-src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" data-h="{{ sh }}">
+      <span class="sp-hint" aria-hidden="true"></span>
+      <span class="sp-pop" id="sp-pop" role="dialog" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}" data-src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" data-h="{{ sh }}" data-uri="spotify:{{ stype }}:{{ sid }}"{% if tm.autoplay %} data-autoplay{% endif %}>
         <button type="button" class="sp-pop-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         <span class="sp-pop-h"><b>{{ tm.title | default: "Soundtrack" | escape }}</b>{% if tm.intro and tm.intro != "" %}<span>{{ tm.intro | escape }}</span>{% endif %}</span>
         <span class="sp-pop-frame"></span>

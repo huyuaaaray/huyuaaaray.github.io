@@ -147,7 +147,8 @@ home:
   roles_fx: typewriter   # how it types: typewriter (an old typewriter — letters struck a little unevenly, "ding!",
                          # then the paper rolls up) or plain (letter by letter with a blinking cursor, then deleted)
   roles_color: ""        # the typed words' color; empty = UF blue (a lighter blue in dark mode)
-  roles_speed: 1.1       # typewriter speed: 1 = the old speed, 1.1 = 10% faster, 0.9 = 10% slower
+  roles_speed: 1.21      # typewriter speed: 1 = the original speed, 1.1 = 10% faster, 1.21 = 10% faster again
+  roles_ding: false      # the "ding!" at the end of each typed line
   roles_size: 23
   greeting_size: 21
   about_title_size: 24
@@ -193,7 +194,7 @@ home:
   bio: |
     I'm a healthcare AI researcher at the University of Florida College of Medicine, studying how to make AI reliable and trustworthy in real clinical workflows. My work spans clinical LLM evaluation, clinician-in-the-loop validation, EHR data quality and representation, and fairness and causal inference with real-world health data, aiming to show, with the same standard of evidence as any clinical intervention, whether clinical AI truly improves care.
 
-  stats_count_seconds: 1.5   # the numbers under the Research card count up from 0 to the target in this many seconds,
+  stats_count_seconds: 1   # the numbers under the Research card count up from 0 to the target in this many seconds,
                            # starting once they have faded in
   stats:
     - number: 7
@@ -208,7 +209,8 @@ home:
     text: I build clinical AI at the University of Florida in Gainesville. Always happy to talk about LLM evaluation, clinical NLP, or a collaboration.
     cta: Say hello
   photo_flip_label: Click to flip
-  marquee_hover: orange  # the keyword under the mouse gets a faint glow: orange or blue
+  marquee_hover: breathe # the keyword under the mouse glows: breathe (a soft orange glow that breathes in and out),
+                         # orange (a steady faint orange glow) or blue
   marquee:
     - LLM evaluation
     - LLM-as-a-Judge
@@ -299,8 +301,12 @@ travel:
                                # departure-board title) has finished, then slides down
   music:                 # Spotify; it shows once at least one url is filled in
     show: true
-    style: icon          # icon: a Spotify icon right of the "Travel" title that opens the player;
+    style: icon          # icon: an icon right of the "Travel" title that opens the player;
                          # section: a Soundtrack section at the bottom of the page (one player per link)
+    icon: note           # the icon: note (a music note that bobs, with little notes floating off it) or spotify
+    autoplay: true       # start playing when the Travel page opens (after its opening animation). Browsers may
+                         # block sound until the visitor clicks; then "Play the soundtrack" shows next to the icon.
+                         # A visitor who pauses it isn't played to again on that visit.
     title: Soundtrack
     intro: "What I listen to on the road."
     items:               # paste a Spotify share link (Share → Copy link): a playlist, album, track, artist or podcast

@@ -8341,7 +8341,17 @@ html.lite .photo-halo { animation: none; }
 /* =========================================================
    Keyword row: the chip under the mouse glows a faint orange (home → marquee_hover: orange or blue)
    ========================================================= */
-.marquee:not(.mq-glow-blue) .marquee-list li:hover {
+.marquee.mq-breathe .marquee-list li:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--mark) 45%, transparent);
+  background: color-mix(in srgb, var(--mark) 6%, var(--surface));
+  animation: mq-breathe 2.2s ease-in-out infinite;
+}
+@keyframes mq-breathe {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--mark) 12%, transparent); border-color: color-mix(in srgb, var(--mark) 30%, transparent); }
+  50% { box-shadow: 0 0 24px color-mix(in srgb, var(--mark) 42%, transparent), 0 0 7px color-mix(in srgb, var(--mark) 26%, transparent); border-color: color-mix(in srgb, var(--mark) 62%, transparent); }
+}
+.marquee:not(.mq-glow-blue):not(.mq-breathe) .marquee-list li:hover {
   color: var(--text);
   border-color: color-mix(in srgb, var(--mark) 45%, transparent);
   background: color-mix(in srgb, var(--mark) 6%, var(--surface));
@@ -8352,6 +8362,9 @@ html.lite .photo-halo { animation: none; }
    Travel: the header waits for the opening, then slides down (travel → header_after_opening)
    ========================================================= */
 html.hdr-wait .site-header { opacity: 0; visibility: hidden; pointer-events: none; }
+/* keep the header out of the browser's page-to-page fade while the star warp runs, on both pages */
+html.hdr-wait .site-header,
+html.pt-leaving-warp .site-header { view-transition-name: none; }
 html.hdr-enter .site-header { animation: hdr-drop 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes hdr-drop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
 
@@ -8404,3 +8417,16 @@ html.hdr-enter .site-header { animation: hdr-drop 650ms cubic-bezier(0.2, 0.8, 0
 .sp-pop iframe { display: block; width: 100%; border: 0; border-radius: 12px; background: #1c2130; }
 .sp-pop-link { display: inline-block; margin: 8px 2px 0; font-size: 12.5px; color: #1ed760; }
 .sp-wrap { position: relative; display: inline-flex; }
+
+/* Travel → music → icon: note — the note bobs and little notes float off it; faster while it plays */
+.sp-icon.is-note { color: #1ed760; }
+.sp-icon.is-note svg { width: 32px; height: 32px; animation: sp-bob 1.6s ease-in-out infinite; }
+.sp-wrap.is-playing .sp-icon.is-note svg { animation-duration: 0.9s; }
+@keyframes sp-bob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.sp-float { position: absolute; bottom: 70%; color: #1ed760; font-size: 16px; line-height: 1; pointer-events: none; animation: sp-up 2.2s ease-out forwards; }
+@keyframes sp-up { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 14px), -40px) rotate(18deg) scale(1.1); } }
+/* "Now playing" / "Play the soundtrack" next to the icon */
+.sp-hint { position: absolute; left: calc(100% + 6px); top: 50%; white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: rgba(30, 215, 96, 0.12); box-shadow: inset 0 0 0 1px rgba(30, 215, 96, 0.4); color: #c9f5d9; font: 600 12.5px/1.2 var(--sans); opacity: 0; transform: translate(-6px, -50%); pointer-events: none; transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+.sp-hint.is-on { opacity: 1; transform: translate(0, -50%); }
+.sp-hint:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .sp-icon.is-note svg { animation: none; } }

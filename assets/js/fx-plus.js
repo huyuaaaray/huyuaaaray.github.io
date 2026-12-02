@@ -399,6 +399,9 @@
       }
     }
 
+    // coming back with the Back button: the page may be restored as it was left
+    window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pt-leaving-warp'); });
+
     // leaving
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -418,7 +421,7 @@
         return;
       }
       var o = build(type);
-      if (type === 'warp') { warp(o, true, 700, go); }
+      if (type === 'warp') { root.classList.add('pt-leaving-warp'); warp(o, true, 700, go); }
       else {
         requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('is-closing'); }); });
         setTimeout(go, type === 'book' ? 650 : type === 'liquid' ? 700 : type === 'fade' ? 440 : 560);

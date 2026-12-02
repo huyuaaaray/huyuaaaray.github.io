@@ -1307,38 +1307,128 @@
   }
 })();
 
-/* Travel → music (style: icon): the Spotify icon right of the title opens a small player.
-   The player is only loaded the first time it is opened, so Spotify isn't contacted until then. */
+/* Travel → music (style: icon): the icon right of the title opens a small player.
+   travel → music → icon: note — a music note that bobs, with little notes floating off it (more of them while it plays).
+   travel → music → autoplay — Spotify's own embed API loads the player and starts it once the page's opening is over.
+   Browsers often block sound until the visitor has clicked something; then "Play the soundtrack" shows by the icon,
+   and a click on the icon starts it. A visitor who pauses it isn't played to again during that visit.
+   Without autoplay the player is only loaded the first time it is opened, so Spotify isn't contacted until then. */
 (function () {
   'use strict';
   var btn = document.querySelector('.sp-icon');
   var pop = document.getElementById('sp-pop');
   if (!btn || !pop) return;
+  var root = document.documentElement;
+  var wrap = btn.parentNode;
+  var hint = wrap.querySelector('.sp-hint');
   var frameBox = pop.querySelector('.sp-pop-frame');
-  var loaded = false;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var loaded = false, ctrl = null, playing = false, everPlayed = false;
+  var store = function (k, v) { try { if (v == null) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } return null; };
+
+  var setHint = function (text) {
+    if (!hint) return;
+    hint.textContent = text || '';
+    hint.classList.toggle('is-on', !!text);
+  };
+  var setPlaying = function (v) {
+    playing = v;
+    wrap.classList.toggle('is-playing', v);
+    if (v) {
+      if (!everPlayed) { everPlayed = true; setHint('Now playing'); setTimeout(function () { if (hint && hint.textContent === 'Now playing') setHint(''); }, 3200); }
+      else setHint('');
+    }
+  };
+
+  // the plain player (no autoplay, or the embed API could not load)
+  var plainFrame = function () {
+    if (loaded) return;
+    loaded = true;
+    var f = document.createElement('iframe');
+    f.src = pop.getAttribute('data-src');
+    f.height = pop.getAttribute('data-h') || '352';
+    f.title = 'Spotify player';
+    f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+    frameBox.appendChild(f);
+  };
   var place = function () {
     pop.style.left = '0px';
     var r = pop.getBoundingClientRect(), over = r.right - (window.innerWidth - 16);
     if (over > 0) pop.style.left = (-over) + 'px';
   };
   var open = function (yes) {
-    if (yes && !loaded) {
-      loaded = true;
-      var f = document.createElement('iframe');
-      f.src = pop.getAttribute('data-src');
-      f.height = pop.getAttribute('data-h') || '352';
-      f.loading = 'lazy';
-      f.title = 'Spotify player';
-      f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
-      frameBox.appendChild(f);
-    }
+    if (yes && !ctrl) plainFrame();
     if (yes) place();
     pop.classList.toggle('is-open', yes);
     btn.setAttribute('aria-expanded', String(yes));
   };
-  btn.addEventListener('click', function (e) { e.stopPropagation(); open(!pop.classList.contains('is-open')); });
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    // the browser blocked the autoplay: this click is allowed to start it
+    if (ctrl && !playing && !everPlayed) { try { ctrl.play(); } catch (err) { /* ignore */ } setHint(''); }
+    open(!pop.classList.contains('is-open'));
+  });
   pop.querySelector('.sp-pop-x').addEventListener('click', function () { open(false); btn.focus(); });
   document.addEventListener('click', function (e) { if (pop.classList.contains('is-open') && !pop.contains(e.target)) open(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('is-open')) { open(false); btn.focus(); } });
   window.addEventListener('resize', function () { if (pop.classList.contains('is-open')) place(); });
+
+  // little notes floating off the icon (icon: note); faster while the music plays
+  if (btn.classList.contains('is-note') && !reduceMotion) {
+    var NOTES = ['♪', '♫'];
+    var puff = function () {
+      if (!document.hidden) {
+        var n = document.createElement('span');
+        n.className = 'sp-float';
+        n.setAttribute('aria-hidden', 'true');
+        n.textContent = NOTES[(Math.random() * 2) | 0];
+        n.style.left = (8 + Math.random() * 20).toFixed(0) + 'px';
+        n.style.setProperty('--dx', (6 + Math.random() * 16).toFixed(0) + 'px');
+        wrap.appendChild(n);
+        setTimeout(function () { n.remove(); }, 2300);
+      }
+      setTimeout(puff, playing ? 520 + Math.random() * 420 : 1500 + Math.random() * 1300);
+    };
+    setTimeout(puff, 900);
+  }
+
+  // autoplay through Spotify's embed API
+  if (pop.hasAttribute('data-autoplay') && store('spPaused') !== '1') {
+    var started = false;
+    var whenOpeningDone = function (fn) {
+      if (root.classList.contains('hdr-wait')) window.addEventListener('site:header-in', function () { setTimeout(fn, 300); }, { once: true });
+      else setTimeout(fn, 600);
+    };
+    var tryPlay = function () {
+      if (!ctrl || started) return;
+      started = true;
+      try { ctrl.play(); } catch (err) { /* ignore */ }
+      // no sound after a few seconds: the browser is waiting for a click
+      setTimeout(function () { if (!playing && !everPlayed) setHint('Play the soundtrack'); }, 3500);
+    };
+    var prev = window.onSpotifyIframeApiReady;
+    window.onSpotifyIframeApiReady = function (API) {
+      if (typeof prev === 'function') prev(API);
+      var el = document.createElement('div');
+      frameBox.appendChild(el);
+      loaded = true;
+      API.createController(el, { uri: pop.getAttribute('data-uri'), width: '100%', height: Number(pop.getAttribute('data-h')) || 352 }, function (c) {
+        ctrl = c;
+        c.addListener('playback_update', function (e) {
+          var d = (e && e.data) || {};
+          if (d.isPaused === false && !d.isBuffering) setPlaying(true);
+          else if (d.isPaused === true) {
+            if (playing) store('spPaused', '1');   // they paused it: don't start it again on this visit
+            setPlaying(false);
+          }
+        });
+        whenOpeningDone(tryPlay);
+      });
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    sc.async = true;
+    sc.onerror = function () { loaded = false; };   // the API didn't load: the plain player is used on click
+    document.head.appendChild(sc);
+  }
 })();

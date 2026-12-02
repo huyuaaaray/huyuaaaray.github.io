@@ -43,6 +43,14 @@
       if (f.indexOf(' flap ') !== -1) wait.flap = 1;
       if (!wait.warp && !wait.flap) return;
       d.classList.add('hdr-wait');
+      // the browser's own page-to-page fade would draw the previous page's header on top of the star warp
+      // for a moment; skip it, the warp already covers the change
+      window.addEventListener('pagereveal', function (e) {
+        var vt = e.viewTransition;
+        if (!vt || !d.classList.contains('hdr-wait')) return;
+        if (vt.ready && vt.ready.catch) vt.ready.catch(function () { /* skipped on purpose */ });
+        vt.skipTransition();
+      });
       var shown = false;
       var show = function () {
         if (shown) return;
