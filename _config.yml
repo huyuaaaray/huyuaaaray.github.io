@@ -57,7 +57,7 @@ footer_scene:
   # campus (Lake Alice, Century Tower, The Swamp...; see campus below), fireflies, aurora, stars
   morning: gator        # 6 – 10
   noon: manatee         # 10 – 3 pm
-  afternoon: clouds     # 3 pm – 6 pm
+  afternoon: manatee    # 3 pm – 6 pm (clouds before)
   evening: fireflies    # 6 pm – 6 am
   starts: [6, 10, 15, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
   background_opacity:       # the sky (clouds) or the water (manatee) behind the scene: 1 = full colour, 0 = none;
@@ -310,6 +310,7 @@ travel:
   photo_strip:           # a row of photo cards above the globe, one per place (newest first), drifting slowly left;
     show: true           # it stops under the mouse, and a click opens the place
     seconds_per_card: 4     # speed: how long each card takes to pass; bigger = slower (4 = 80% of the earlier 3.2)
+    hover: breathe          # the photo under the mouse: breathe = a soft orange glow around it that breathes; lift = it only lifts a little
     label: Photos from my trips
   header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
                                # departure-board title) has finished, then slides down

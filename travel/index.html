@@ -63,7 +63,7 @@ scripts:
 
   {%- comment %} travel → photo_strip: a row of photo cards above the globe, drifting slowly (built by travel.js) {% endcomment %}
   {%- if t.photo_strip.show %}
-  <div class="photo-strip" aria-label="{{ t.photo_strip.label | default: 'Photos from my trips' | escape }}" data-seconds="{{ t.photo_strip.seconds_per_card | default: 3.2 }}"><div class="ps-track"></div></div>
+  <div class="photo-strip{% if t.photo_strip.hover == "breathe" %} ps-breathe{% endif %}" aria-label="{{ t.photo_strip.label | default: 'Photos from my trips' | escape }}" data-seconds="{{ t.photo_strip.seconds_per_card | default: 3.2 }}"><div class="ps-track"></div></div>
   {%- endif %}
   <div class="map-wrap{% if site.effects.globe %} is-globe{% endif %} reveal-delay-1" data-reveal>
     <section id="map" data-mode="{% if site.effects.globe %}globe{% else %}flat{% endif %}" aria-label="Map of places I've been"></section>

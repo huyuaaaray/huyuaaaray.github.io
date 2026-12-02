@@ -8465,6 +8465,15 @@ html.pt-in.pt-fade[data-pt="warp"]::after { opacity: 0; }
 .ps-card:hover, .ps-card:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
 .ps-card:hover img { transform: scale(1.06); }
 .ps-card:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+/* travel → photo_strip → hover: breathe — a soft orange glow breathes around the photo under the mouse */
+.photo-strip.ps-breathe .ps-set { padding-top: 16px; padding-bottom: 22px; }
+.photo-strip.ps-breathe { margin-top: -4px; margin-bottom: 18px; }
+.ps-breathe .ps-card:hover { animation: ps-breathe 2.2s ease-in-out infinite; }
+@keyframes ps-breathe {
+  0%, 100% { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 0 1.5px color-mix(in srgb, var(--mark) 35%, transparent), 0 0 8px color-mix(in srgb, var(--mark) 16%, transparent); }
+  50% { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px color-mix(in srgb, var(--mark) 88%, transparent), 0 0 30px 2px color-mix(in srgb, var(--mark) 62%, transparent), 0 0 8px color-mix(in srgb, var(--mark) 48%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .ps-breathe .ps-card:hover { animation: none; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 0 1.5px color-mix(in srgb, var(--mark) 70%, transparent), 0 0 16px color-mix(in srgb, var(--mark) 40%, transparent); } }
 @media (max-width: 640px) { .ps-card { width: 160px; height: 108px; } .ps-cap b { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .photo-strip { overflow-x: auto; } .ps-track { animation: none; } .ps-set[aria-hidden] { display: none; } }
 

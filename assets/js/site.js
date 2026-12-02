@@ -608,7 +608,10 @@
   }
 
   /* ---------- Scroll-linked: photo parallax, CV progress, back to top ---------- */
+  // the photo lags a little behind as you scroll; the value goes on the photo's column, so the icons under
+  // the photo (home → icons_position: photo) move together with it instead of the photo sliding onto them
   var portrait = document.querySelector('.portrait');
+  if (portrait && portrait.closest('.hero-side')) portrait = portrait.closest('.hero-side');
   var progressBar = document.querySelector('.read-progress');
   var toTop = document.querySelector('.to-top');
   var wideScreen = window.matchMedia && window.matchMedia('(min-width: 1001px)');
