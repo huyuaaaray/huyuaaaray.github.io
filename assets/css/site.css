@@ -8437,11 +8437,17 @@ html.hdr-enter .site-header { animation: hdr-drop 650ms cubic-bezier(0.2, 0.8, 0
    ========================================================= */
 html.pt-in[data-pt="warp"]::after {
   background: #070b1f;
+  pointer-events: none;
+  will-change: opacity;
   transition: opacity 450ms ease;
 }
 html.pt-in.pt-fade[data-pt="warp"]::after { opacity: 0; }
-/* the light settling over the page (drawn from _includes/head.html) */
-.pt-settle { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9001; pointer-events: none; }
+/* the streaks (drawn once in _includes/head.html) fly on outward, slowing down, and fade; the dark lifts with them.
+   Only size and opacity change, so the browser runs it smoothly even while the page is still busy loading. */
+html.pt-spread[data-pt="warp"]::after { animation: pt-dark-out var(--pt-ms, 800ms) cubic-bezier(0.4, 0, 0.3, 1) forwards; }
+@keyframes pt-dark-out { from { opacity: 1; } to { opacity: 0; } }
+.pt-rays { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9001; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; animation: pt-rays-out var(--pt-ms, 800ms) cubic-bezier(0.12, 0.62, 0.3, 1) forwards; }
+@keyframes pt-rays-out { 0% { transform: scale(1); opacity: 1; } 50% { opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
 /* the page shows before the globe and the photo row are ready; they fade in when they are */
 .map-wrap.is-globe #map canvas { animation: globe-in 900ms ease both; }
 @keyframes globe-in { from { opacity: 0; } to { opacity: 1; } }

@@ -340,7 +340,9 @@
       return o;
     };
 
-    // Hyperspace: stars stream out of the middle, faster and longer, then (on arrival) slow down
+    // Hyperspace: stars stream out of the middle, faster and longer. Leaving, they speed up and then already ease
+    // off a little before the page changes, so the short pause while the next page loads falls on slow, calm
+    // light; the Travel page then lets them spread out and fade (_includes/head.html).
     var warp = function (o, out, ms, done) {
       var cv = o.querySelector('canvas'), x = cv.getContext('2d');
       var W = cv.width = innerWidth, H = cv.height = innerHeight, cx = W / 2, cy = H / 2;
@@ -348,14 +350,15 @@
       for (var i = 0; i < 260; i++) stars.push({ a: Math.random() * Math.PI * 2, r: Math.random() * Math.max(W, H) * 0.5, s: 0.4 + Math.random() });
       var t0 = performance.now();
       var step = function (now) {
-        var t = Math.min(1, (now - t0) / ms), k = out ? t : 1 - t;                 // speed: up when leaving, down when arriving
+        var t = Math.min(1, (now - t0) / ms);
+        var k = out ? (t < 0.55 ? t / 0.55 : 1 - 0.55 * (t - 0.55) / 0.45) : 1 - t;   // speed: leaving, up to full and down to 0.45
         x.fillStyle = 'rgba(7,11,31,' + (out ? 0.25 + 0.75 * t * t : 1) + ')';
         x.fillRect(0, 0, W, H);
         x.lineCap = 'round';
         stars.forEach(function (st) {
           var v = (2 + 40 * k * k) * st.s;
           st.r += v;
-          if (st.r > Math.max(W, H)) st.r = Math.random() * 40;
+          if (st.r > Math.max(W, H)) st.r = Math.max(W, H) * (0.15 + Math.random() * 0.25);   // back in, but not bunched in the middle
           var x1 = cx + Math.cos(st.a) * st.r, y1 = cy + Math.sin(st.a) * st.r;
           var len = 2 + 120 * k * k * st.s;
           x.strokeStyle = 'rgba(' + (200 + (st.s * 55 | 0)) + ',215,255,' + (0.5 + 0.5 * st.s) + ')';
