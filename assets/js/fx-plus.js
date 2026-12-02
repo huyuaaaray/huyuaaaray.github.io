@@ -379,6 +379,28 @@
         root.removeAttribute('data-pt');
         setTimeout(function () { root.classList.remove('pt-arrive'); }, t2 === 'blur' ? 700 : 600);
       });
+    } else if (root.classList.contains('pt-in') && root.getAttribute('data-pt') === 'warp') {
+      // Arriving on Travel: the star warp is drawn by the page styles from the very first paint (it keeps moving even
+      // while the globe and the rest of the page are being set up), and fades out once the page is ready.
+      sessionStorage.removeItem('ptType');
+      var warpT0 = performance.now(), warpGone = false;
+      var warpOut = function () {
+        if (warpGone) return;
+        warpGone = true;
+        setTimeout(function () {
+          root.classList.add('pt-fade');
+          try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ }
+          setTimeout(function () {
+            root.classList.remove('pt-in', 'pt-fade');
+            root.removeAttribute('data-pt');
+            if (window.siteOpening) window.siteOpening.done('warp');
+          }, 520);
+        }, Math.max(0, 420 - (performance.now() - warpT0)));
+      };
+      if (document.getElementById('map')) {
+        if (window.__travelReady) warpOut(); else window.addEventListener('travel:ready', warpOut, { once: true });
+        setTimeout(warpOut, 1600);   // never wait longer than this
+      } else requestAnimationFrame(function () { requestAnimationFrame(warpOut); });
     } else if (root.classList.contains('pt-in')) {
       var type = root.getAttribute('data-pt') || 'soft';
       sessionStorage.removeItem('ptType');
@@ -398,6 +420,20 @@
         setTimeout(function () { cover.remove(); }, type === 'book' ? 900 : type === 'liquid' ? 1000 : type === 'fade' ? 800 : 800);
       }
     }
+
+    // get the Travel page ready while the mouse is on its link, so the warp has less to wait for
+    var prefetched = {};
+    var prefetch = function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || !/^\/travel\b/.test(u.pathname) || prefetched[u.pathname] || u.pathname === location.pathname) return;
+      prefetched[u.pathname] = 1;
+      var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l);
+    };
+    document.addEventListener('pointerover', prefetch, { passive: true });
+    document.addEventListener('focusin', prefetch);
+    document.addEventListener('touchstart', prefetch, { passive: true });
 
     // coming back with the Back button: the page may be restored as it was left
     window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pt-leaving-warp'); });

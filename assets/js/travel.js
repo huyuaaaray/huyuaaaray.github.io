@@ -231,6 +231,9 @@
       mapEl.innerHTML = '<p class="globe-fallback">' + esc(text.globeFallback || '') + '</p>';
     }
   }
+  // everything on the page is set up once this script has run: the star warp arriving from another page
+  // can open then (fx-plus.js), with the globe already drawn underneath
+  requestAnimationFrame(function () { requestAnimationFrame(function () { window.__travelReady = true; try { window.dispatchEvent(new Event('travel:ready')); } catch (e) { /* old browser */ } }); });
 
   function initGlobe() {
     var wrap = mapEl.parentNode;
@@ -1307,11 +1310,50 @@
   }
 })();
 
+/* Travel → photo_strip: a row of photo cards above the globe, one per place, drifting slowly to the left
+   (it stops under the mouse; click a card to open the place). Newest trips first. */
+(function () {
+  'use strict';
+  var box = document.querySelector('.photo-strip');
+  var dataEl = document.getElementById('travel-data'), folderEl = document.getElementById('travel-folders');
+  if (!box || !dataEl || !folderEl) return;
+  var places = [], folders = [];
+  try { places = JSON.parse(dataEl.textContent) || []; folders = JSON.parse(folderEl.textContent) || []; } catch (e) { return; }
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  var key = function (p) {   // the last year (and month) in the date, so "Aug 2021 – present" counts as 2021
+    var s = String(p.date || '').toLowerCase(), ys = s.match(/(19|20)\d\d/g), ms = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/g);
+    return ys ? +ys[ys.length - 1] * 100 + (ms ? MON[ms[ms.length - 1]] : 0) : -1;
+  };
+  var list = places.map(function (p, i) { return { p: p, i: i, src: (folders[i] || [])[0] || p.cover || '' }; })
+    .filter(function (x) { return x.src; })
+    .sort(function (a, b) { return key(b.p) - key(a.p); });
+  if (!list.length) { box.remove(); return; }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var track = box.querySelector('.ps-track');
+  var html = list.map(function (x) {
+    return '<button type="button" class="ps-card" data-index="' + x.i + '"><img src="' + esc(x.src) + '" alt="" loading="lazy" decoding="async">' +
+      '<span class="ps-cap"><b>' + esc(x.p.name.replace(/ National Park$/, '')) + '</b>' + (x.p.date ? '<small>' + esc(x.p.date) + '</small>' : '') + '</span></button>';
+  }).join('');
+  track.innerHTML = '<div class="ps-set">' + html + '</div><div class="ps-set" aria-hidden="true">' + html + '</div>';
+  Array.prototype.forEach.call(track.querySelectorAll('.ps-set[aria-hidden] .ps-card'), function (b) { b.tabIndex = -1; });
+  track.addEventListener('click', function (e) {
+    var b = e.target.closest('.ps-card');
+    if (!b) return;
+    // a mouse or touch click lets go of focus, so the strip moves again when the photos close
+    if (e.detail) b.blur();
+    var card = document.querySelector('.place-card[data-index="' + b.getAttribute('data-index') + '"]');
+    if (card) card.click();
+  });
+  // the loop's length follows the number of cards, so the speed stays the same
+  box.style.setProperty('--ps-dur', (list.length * (parseFloat(box.getAttribute('data-seconds')) || 3.2)).toFixed(1) + 's');
+})();
+
 /* Travel → music (style: icon): the icon right of the title opens a small player.
    travel → music → icon: note — a music note that bobs, with little notes floating off it (more of them while it plays).
    travel → music → autoplay — Spotify's own embed API loads the player and starts it once the page's opening is over.
    Browsers often block sound until the visitor has clicked something; then "Play the soundtrack" shows by the icon,
-   and a click on the icon starts it. A visitor who pauses it isn't played to again during that visit.
+   and a click on the icon starts it. With autoplay: once it only starts the first time Travel is opened in a visit
+   (first: the first time ever in this browser); a visitor who pauses it isn't played to again during that visit.
    Without autoplay the player is only loaded the first time it is opened, so Spotify isn't contacted until then. */
 (function () {
   'use strict';
@@ -1325,6 +1367,11 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var loaded = false, ctrl = null, playing = false, everPlayed = false;
   var store = function (k, v) { try { if (v == null) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } return null; };
+  var keep = function (k, v) { try { if (v == null) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; };
+  // travel → music → autoplay: once (first time in a visit), first (first time ever in this browser), true (every time)
+  var mode = pop.getAttribute('data-autoplay');
+  var alreadyPlayed = mode === 'first' ? keep('spAutoplayed') === '1' : mode === 'once' ? store('spAutoplayed') === '1' : false;
+  var markPlayed = function () { if (mode === 'first') keep('spAutoplayed', '1'); else if (mode === 'once') store('spAutoplayed', '1'); };
 
   var setHint = function (text) {
     if (!hint) return;
@@ -1335,7 +1382,7 @@
     playing = v;
     wrap.classList.toggle('is-playing', v);
     if (v) {
-      if (!everPlayed) { everPlayed = true; setHint('Now playing'); setTimeout(function () { if (hint && hint.textContent === 'Now playing') setHint(''); }, 3200); }
+      if (!everPlayed) { everPlayed = true; markPlayed(); setHint('Now playing'); setTimeout(function () { if (hint && hint.textContent === 'Now playing') setHint(''); }, 3200); }
       else setHint('');
     }
   };
@@ -1393,7 +1440,7 @@
   }
 
   // autoplay through Spotify's embed API
-  if (pop.hasAttribute('data-autoplay') && store('spPaused') !== '1') {
+  if (mode && mode !== 'false' && !alreadyPlayed && store('spPaused') !== '1') {
     var started = false;
     var whenOpeningDone = function (fn) {
       if (root.classList.contains('hdr-wait')) window.addEventListener('site:header-in', function () { setTimeout(fn, 300); }, { once: true });

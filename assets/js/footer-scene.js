@@ -5,6 +5,9 @@
                 students walking under them, Century Tower (its clock shows the time, the bells ring out),
                 the auditorium with its glowing window, and The Swamp with its lights sweeping the sky
      evening    fireflies blinking over the grass (or: aurora — soft curtains of light over the stars)
+   Also: manatee (a manatee swimming slowly across, with sea grass and bubbles) and clouds (flat clouds drifting
+   past, with a soft rainbow behind them — footer_scene → clouds_rainbow).
+   footer_scene → opacity sets how strong a scene is (clouds: 0.55); footer_scene → fireflies_grass: false drops the grass.
    Each slot can also be "stars": the site's own twinkling footer stars (effects → footer_stars).
    The hours follow the visitor's own clock (effects → visitor_clock), otherwise footer_clock → timezone. Nothing is drawn while the footer is off screen. */
 (function () {
@@ -165,8 +168,8 @@
       g.clearRect(0, 0, W, H);
       if (S.dark) drawStars(g, S, t, 0.45);
       // the grass along the bottom, swaying a little
-      g.strokeStyle = S.dark ? 'rgba(120,150,110,0.35)' : 'rgba(70,90,55,0.22)'; g.lineWidth = 1.2; g.lineCap = 'round';
-      S.grass.forEach(function (b) { var sw = Math.sin(t * 1.3 + b.p) * 2.2; g.beginPath(); g.moveTo(b.x, H); g.quadraticCurveTo(b.x + sw * 0.4, H - b.h * 0.6, b.x + sw, H - b.h); g.stroke(); });
+      if (C.fireflies_grass !== false) { g.strokeStyle = S.dark ? 'rgba(120,150,110,0.35)' : 'rgba(70,90,55,0.22)'; g.lineWidth = 1.2; g.lineCap = 'round'; }
+      if (C.fireflies_grass !== false) S.grass.forEach(function (b) { var sw = Math.sin(t * 1.3 + b.p) * 2.2; g.beginPath(); g.moveTo(b.x, H); g.quadraticCurveTo(b.x + sw * 0.4, H - b.h * 0.6, b.x + sw, H - b.h); g.stroke(); });
       var m = mouse(t, W, H);
       S.f.forEach(function (f) {
         f.x += (Math.sin(t * f.sx + f.p) * 10 + f.vx) * dt; f.y += (Math.cos(t * f.sy + f.p) * 6 - 2) * dt;
@@ -184,6 +187,55 @@
       stars(S, W, H * 0.6, 22);
       S.grass = []; for (var x = 0; x < W; x += 4 + rnd() * 5) S.grass.push({ x: x, h: 5 + rnd() * rnd() * 16, p: rnd() * 6 });
       S.f = []; for (var i = 0; i < Math.max(10, Math.round(W / 34)); i++) S.f.push({ x: rnd() * W, y: H * (0.2 + rnd() * 0.75), vx: (rnd() - 0.5) * 6, sx: 0.4 + rnd(), sy: 0.5 + rnd(), b: 0.7 + rnd() * 1.4, p: rnd() * 6 });
+    });
+  };
+
+  /* manatee: a manatee swims slowly across shallow water, blowing bubbles, over swaying sea grass */
+  FX.manatee = function (X) {
+    X.canvas(function (g, W, H, t, dt, S) {
+      var teal = S.dark ? '94,214,214' : '20,150,160', green = S.dark ? '110,231,168' : '43,154,94';
+      g.clearRect(0, 0, W, H);
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, 'rgba(' + teal + ',0.04)'); bg.addColorStop(1, 'rgba(' + teal + ',0.16)'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(' + green + ',0.45)'; g.lineWidth = 2; g.lineCap = 'round';
+      S.grass.forEach(function (q) { var sw = Math.sin(t * 1.5 + q.p) * 4; g.beginPath(); g.moveTo(q.x, H); g.quadraticCurveTo(q.x + sw * 0.5, H - q.h * 0.5, q.x + sw, H - q.h); g.stroke(); });
+      S.x += dt * 25; if (S.x > W + 100) S.x = -100;
+      var x = S.x, y = H * 0.5 + Math.sin(t * 1.2) * 6, wob = Math.sin(t * 4);
+      g.save(); g.translate(x, y);
+      g.fillStyle = S.dark ? 'rgba(150,165,190,0.85)' : 'rgba(120,132,150,0.85)';
+      g.beginPath(); g.ellipse(0, 0, 34, 13, 0, 0, TAU); g.fill();                        // body
+      g.beginPath(); g.ellipse(-36, wob * 2, 11, 9, 0, 0, TAU); g.fill();               // round tail
+      g.beginPath(); g.ellipse(28, 2, 12, 10, 0, 0, TAU); g.fill();                     // head
+      g.beginPath(); g.ellipse(10, 11, 7, 3, 0.6 + wob * 0.2, 0, TAU); g.fill();        // flipper
+      g.fillStyle = 'rgba(20,24,32,0.8)'; g.beginPath(); g.arc(31, -2, 1.3, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(20,24,32,0.35)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(38, 5); g.lineTo(44, 4); g.moveTo(38, 7); g.lineTo(44, 8); g.stroke();
+      g.restore();
+      if (rnd() < dt * 2.4) S.b.push({ x: x + 40, y: y - 4, r: 1 + rnd() * 2 });
+      S.b = S.b.filter(function (b) { b.y -= dt * 30; b.x += Math.sin(b.y * 0.2) * 0.2; return b.y > -4; });
+      g.strokeStyle = 'rgba(' + teal + ',0.6)'; g.lineWidth = 0.8;
+      S.b.forEach(function (b) { g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.stroke(); });
+    }, function (S, W) {
+      if (S.x == null) S.x = W * 0.3;
+      S.b = S.b || [];
+      S.grass = []; for (var i = 0; i < W / 18; i++) S.grass.push({ x: i * 18 + rnd() * 10, h: 10 + rnd() * 22, p: rnd() * TAU });
+    });
+  };
+
+  /* clouds: flat clouds drift past at different speeds, a soft rainbow behind them (footer_scene → clouds_rainbow) */
+  FX.clouds = function (X) {
+    var RB = ['255,90,90', '255,160,70', '255,220,90', '110,210,120', '90,170,255', '120,110,230', '180,110,220'];
+    var cloud = function (g, x, y, sc, col) { g.fillStyle = col; g.beginPath(); [[0, 0, 12], [12, -6, 14], [26, 0, 11], [36, 3, 8], [-10, 3, 8]].forEach(function (q) { g.moveTo(x + q[0] * sc + q[2] * sc, y + q[1] * sc); g.arc(x + q[0] * sc, y + q[1] * sc, q[2] * sc, 0, TAU); }); g.rect(x - 10 * sc, y + 3 * sc, 46 * sc, 8 * sc); g.fill(); };
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, S.dark ? 'rgba(40,50,90,0.25)' : 'rgba(130,180,240,0.18)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      if (C.clouds_rainbow !== false) {
+        var cx = W * 0.72, cy = H * 1.35, R = H * 1.25, bw = Math.max(2.5, H * 0.04), a = (S.dark ? 0.22 : 0.3) * (0.85 + 0.15 * Math.sin(t * 0.4));
+        RB.forEach(function (c, k) { g.strokeStyle = 'rgba(' + c + ',' + a.toFixed(3) + ')'; g.lineWidth = bw; g.beginPath(); g.arc(cx, cy, R - k * bw, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); });
+      }
+      S.c.forEach(function (k) { k.x += k.v * k.s * dt * 50; if (k.x > W + 60) k.x = -60; cloud(g, k.x, k.y, k.s, S.dark ? 'rgba(200,210,235,' + (0.12 + k.s * 0.12).toFixed(3) + ')' : 'rgba(255,255,255,' + (0.55 + k.s * 0.3).toFixed(3) + ')'); });
+    }, function (S, W, H) {
+      if (S.c) return;
+      S.c = []; for (var i = 0; i < Math.max(8, Math.round(W / 120)); i++) S.c.push({ x: rnd() * W, y: 18 + rnd() * Math.max(1, H - 30), s: 0.5 + rnd() * 0.9, v: 0.1 + rnd() * 0.25 });
+      S.c.sort(function (a, b) { return a.s - b.s; });
     });
   };
 
@@ -392,6 +444,9 @@
     running = name;
     foot.classList.toggle('ffx-on', !!FX[name]);
     foot.setAttribute('data-scene', name);
+    // footer_scene → opacity: how strong each scene is, e.g. clouds: 0.55
+    var op = C.opacity && C.opacity[name] != null ? Number(C.opacity[name]) : 1;
+    foot.style.setProperty('--ffx-op', isFinite(op) ? String(op) : '1');
     if (FX[name]) { cur = Ctx(); FX[name](cur); }
   };
   var pick = function () { var s = slot(hourNow()); foot.setAttribute('data-slot', s); start(C[s] || 'stars'); };

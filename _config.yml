@@ -49,12 +49,18 @@ footer_clock:
 # Each slot can be gator, waves, campus, aurora, fireflies, or stars (just the site's twinkling footer stars).
 footer_scene:
   enabled: true
-  morning: gator        # a little gator swims along the water line, with a wake behind it
-  noon: waves           # layered waves along the bottom; the mouse raises a swell
-  afternoon: campus     # Lake Alice with its bat houses, live oaks and students, Century Tower (its clock shows the time),
-                        # the auditorium, and The Swamp with its lights sweeping the sky
-  evening: fireflies    # fireflies blinking over the grass (aurora: soft curtains of green, violet and orange light)
-  starts: [5, 11, 14, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
+  # scenes: gator (a little gator swims along the water line), waves (layered waves; the mouse raises a swell),
+  # manatee (a manatee swims slowly across, sea grass and bubbles), clouds (flat clouds drifting past, a soft rainbow),
+  # campus (Lake Alice, Century Tower, The Swamp...; see campus below), fireflies, aurora, stars
+  morning: gator        # 6 – 10
+  noon: manatee         # 10 – 3 pm
+  afternoon: clouds     # 3 pm – 6 pm
+  evening: fireflies    # 6 pm – 6 am
+  starts: [6, 10, 15, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
+  opacity:                  # how strong a scene is (1 = full); scenes not listed are 1
+    clouds: 0.55
+  clouds_rainbow: true      # a soft rainbow behind the clouds
+  fireflies_grass: false    # the grass along the bottom of the fireflies scene
   campus:                   # what the afternoon campus shows (true / false), where, and how big
     lake: true              # Lake Alice: the water and cypress trees
     bats: true              # the bat houses, with bats pouring out
@@ -141,7 +147,7 @@ home:
   photo_width: 360
   photo_ratio: "3 / 4"
   slogan_size: 51
-  quote_offset: -15     # the big quote mark: negative moves it up, positive down (px)
+  quote_offset: -10     # the big quote mark: negative moves it up, positive down (px)
   quote_size: 2.6      # the big quote mark, times the slogan size
   roles_style: type      # the line under the slogan: type (typewriter), static (first role, no typing) or none
   roles_fx: typewriter   # how it types: typewriter (an old typewriter — letters struck a little unevenly, "ding!",
@@ -297,6 +303,10 @@ travel:
   preview_cta: Click for photos and videos
   random_label: Take me somewhere
   photo_wall_label: Photo wall
+  photo_strip:           # a row of photo cards above the globe, one per place (newest first), drifting slowly left;
+    show: true           # it stops under the mouse, and a click opens the place
+    seconds_per_card: 3.2   # speed: how long each card takes to pass; bigger = slower
+    label: Photos from my trips
   header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
                                # departure-board title) has finished, then slides down
   music:                 # Spotify; it shows once at least one url is filled in
@@ -304,9 +314,10 @@ travel:
     style: icon          # icon: an icon right of the "Travel" title that opens the player;
                          # section: a Soundtrack section at the bottom of the page (one player per link)
     icon: note           # the icon: note (a music note that bobs, with little notes floating off it) or spotify
-    autoplay: true       # start playing when the Travel page opens (after its opening animation). Browsers may
-                         # block sound until the visitor clicks; then "Play the soundtrack" shows next to the icon.
-                         # A visitor who pauses it isn't played to again on that visit.
+    autoplay: once       # start playing when the Travel page opens, after its opening animation:
+                         # once = only the first time Travel is opened in a visit (coming back to it doesn't restart it),
+                         # first = only the very first time this browser ever opens Travel, true = every time, false = never.
+                         # Browsers may block sound until the visitor clicks; then "Play the soundtrack" shows by the icon.
     title: Soundtrack
     intro: "What I listen to on the road."
     items:               # paste a Spotify share link (Share → Copy link): a playlist, album, track, artist or podcast
@@ -918,7 +929,7 @@ eggs:
     away_title: "🐊 Come back!"
     back_title: "👋 Welcome back!"
   screensaver:
-    show: true
+    show: false   # the gators that float across the screen when nobody touches the page — off
     idle_seconds: 60
   bottom_peek:
     show: false

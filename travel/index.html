@@ -46,7 +46,7 @@ scripts:
         {%- endif %}
       </button>
       <span class="sp-hint" aria-hidden="true"></span>
-      <span class="sp-pop" id="sp-pop" role="dialog" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}" data-src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" data-h="{{ sh }}" data-uri="spotify:{{ stype }}:{{ sid }}"{% if tm.autoplay %} data-autoplay{% endif %}>
+      <span class="sp-pop" id="sp-pop" role="dialog" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}" data-src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" data-h="{{ sh }}" data-uri="spotify:{{ stype }}:{{ sid }}"{% if tm.autoplay %} data-autoplay="{{ tm.autoplay }}"{% endif %}>
         <button type="button" class="sp-pop-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         <span class="sp-pop-h"><b>{{ tm.title | default: "Soundtrack" | escape }}</b>{% if tm.intro and tm.intro != "" %}<span>{{ tm.intro | escape }}</span>{% endif %}</span>
         <span class="sp-pop-frame"></span>
@@ -61,6 +61,10 @@ scripts:
     <p class="travel-stats">{% include icon.html name="pin" %}<span><span class="count" data-count="{{ places.size }}">{{ places.size }}</span> {% if places.size == 1 %}{{ t.stats.place }}{% else %}{{ t.stats.places }}{% endif %} {{ t.stats.in }} <span class="count" data-count="{{ countries.size }}">{{ countries.size }}</span> {% if countries.size == 1 %}{{ t.stats.country }}{% else %}{{ t.stats.countries }}{% endif %}</span></p>
   </div>
 
+  {%- comment %} travel → photo_strip: a row of photo cards above the globe, drifting slowly (built by travel.js) {% endcomment %}
+  {%- if t.photo_strip.show %}
+  <div class="photo-strip" aria-label="{{ t.photo_strip.label | default: 'Photos from my trips' | escape }}" data-seconds="{{ t.photo_strip.seconds_per_card | default: 3.2 }}"><div class="ps-track"></div></div>
+  {%- endif %}
   <div class="map-wrap{% if site.effects.globe %} is-globe{% endif %} reveal-delay-1" data-reveal>
     <section id="map" data-mode="{% if site.effects.globe %}globe{% else %}flat{% endif %}" aria-label="Map of places I've been"></section>
     
