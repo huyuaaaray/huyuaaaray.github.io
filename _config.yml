@@ -57,9 +57,9 @@ footer_scene:
   # campus (Lake Alice, Century Tower, The Swamp...; see campus below), fireflies, aurora, stars
   morning: gator        # 6 – 10
   noon: manatee         # 10 – 3 pm
-  afternoon: manatee    # 3 pm – 6 pm (clouds before)
-  evening: fireflies    # 6 pm – 6 am
-  starts: [6, 10, 15, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
+  afternoon: campus     # 3 pm – 7 pm: the campus silhouette (settings under campus below)
+  evening: fireflies    # 7 pm – 6 am
+  starts: [6, 10, 15, 19]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
   background_opacity:       # the sky (clouds) or the water (manatee) behind the scene: 1 = full colour, 0 = none;
     clouds: 0.05            # the clouds and the manatee themselves always stay at full strength
     manatee: 0.05
@@ -312,6 +312,7 @@ travel:
     seconds_per_card: 4     # speed: how long each card takes to pass; bigger = slower (4 = 80% of the earlier 3.2)
     hover: breathe          # the photo under the mouse: breathe = a soft orange glow around it that breathes; lift = it only lifts a little
     label: Photos from my trips
+  warp_spread_ms: 800         # arriving on Travel, how long the light from the star warp takes to spread out and fade (ms)
   header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
                                # departure-board title) has finished, then slides down
   music:                 # Spotify; it shows once at least one url is filled in

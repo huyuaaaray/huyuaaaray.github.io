@@ -68,10 +68,7 @@
 
     // Arriving on Travel with the star warp: the burst of light from the page just left keeps going here and
     // spreads out (slows down and fades) while the Travel page shows through. It runs from the head of the page,
-    // so it starts at the first paint. How long the spreading takes follows the page: it is timed to finish just
-    // as the page is ready (every script on it has run). The first guess is how long the page took last time;
-    // if the page is ready sooner the light finishes quickly, and if it is later the light waits, faint, and
-    // finishes then.
+    // so it starts at the first paint, and takes a fixed time: travel → warp_spread_ms.
     if (d.classList.contains('pt-in') && d.getAttribute('data-pt') === 'warp') {
       window.__ptSettle = true;
       try { sessionStorage.removeItem('ptType'); } catch (e) { /* ignore */ }
@@ -84,21 +81,7 @@
         });
       } else (function () {
         var cv = document.createElement('canvas'), g = cv.getContext('2d'), W, H, cx, cy, R, rays = [], t0 = 0, mid = false;
-        var MIN = 520, LAST = 220;     // the whole spreading never takes less than MIN ms; once the page is ready, the rest takes about LAST ms
-        var guess = 900;               // ms until the page is ready, learned from the last visits
-        try { guess = Math.max(MIN, Math.min(3500, Number(localStorage.getItem('ptReadyMs')) || 900)); } catch (e) { /* ignore */ }
-        var readyAt = 0, fin = null;
-        var markReady = function () { if (!readyAt) readyAt = performance.now(); };
-        document.addEventListener('DOMContentLoaded', function () {
-          markReady();
-          try {
-            var took = readyAt - (t0 || readyAt), old = Number(localStorage.getItem('ptReadyMs'));
-            localStorage.setItem('ptReadyMs', String(Math.round(old ? old * 0.5 + took * 0.5 : took)));
-          } catch (e) { /* ignore */ }
-        });
-        setTimeout(markReady, 6000);   // never keep the page away for long
-        // how far the light has spread while the page is still loading (it keeps the last bit back until it's ready)
-        var spread = function (t) { var p = Math.min(1, t / guess); return 0.85 * (1 - (1 - p) * (1 - p)); };
+        var MS = {{ site.travel.warp_spread_ms | default: 800 }};
         var smooth = function (p) { return p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); };
         cv.className = 'pt-settle';
         cv.setAttribute('aria-hidden', 'true');
@@ -110,10 +93,7 @@
             document.body.appendChild(cv);
             t0 = now;
           }
-          var t = now - t0, u;                                   // u: how far the light has spread (0 → 1)
-          if (readyAt && !fin) { var u0 = spread(t); fin = { from: u0, at: now, len: Math.max(LAST, MIN - t) }; }
-          u = fin ? fin.from + (1 - fin.from) * smooth(Math.min(1, (now - fin.at) / fin.len)) : spread(t);
-          var k = 1 - u;                                          // the speed: full as the warp left it, still at the end
+          var u = smooth(Math.min(1, (now - t0) / MS)), k = 1 - u;   // u: how far the light has spread; k: its speed
           g.clearRect(0, 0, W, H);
           g.fillStyle = 'rgba(7,11,31,' + Math.pow(1 - u, 1.6).toFixed(3) + ')';
           g.fillRect(0, 0, W, H);
@@ -128,7 +108,7 @@
             g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(q.a) * len, y1 - Math.sin(q.a) * len); g.stroke();
           }
           if (d.classList.contains('pt-in')) { d.classList.remove('pt-in'); d.removeAttribute('data-pt'); }   // the canvas covers from here
-          if (!mid && fin && u > 0.35) { mid = true; ptArrived(); }   // the departure-board title starts flipping
+          if (!mid && u > 0.35) { mid = true; ptArrived(); }       // the departure-board title starts flipping
           if (u < 1) requestAnimationFrame(step); else { cv.remove(); ptDone(); }
         };
         requestAnimationFrame(step);
