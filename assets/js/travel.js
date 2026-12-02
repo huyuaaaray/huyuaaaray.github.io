@@ -231,8 +231,7 @@
       mapEl.innerHTML = '<p class="globe-fallback">' + esc(text.globeFallback || '') + '</p>';
     }
   }
-  // everything on the page is set up once this script has run: the star warp arriving from another page
-  // can open then (fx-plus.js), with the globe already drawn underneath
+  // everything on the page is set up once this script has run (travel:ready, for anything that wants to know)
   requestAnimationFrame(function () { requestAnimationFrame(function () { window.__travelReady = true; try { window.dispatchEvent(new Event('travel:ready')); } catch (e) { /* old browser */ } }); });
 
   function initGlobe() {
@@ -1382,8 +1381,8 @@
     playing = v;
     wrap.classList.toggle('is-playing', v);
     if (v) {
-      if (!everPlayed) { everPlayed = true; markPlayed(); setHint('Now playing'); setTimeout(function () { if (hint && hint.textContent === 'Now playing') setHint(''); }, 3200); }
-      else setHint('');
+      if (!everPlayed) { everPlayed = true; markPlayed(); }
+      setHint('');
     }
   };
 

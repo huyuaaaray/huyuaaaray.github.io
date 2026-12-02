@@ -98,7 +98,10 @@
         if (window.siteOpening) window.siteOpening.done('flap');   // the header can come in now (travel → header_after_opening)
       };
       // flip in when the page opens (after the star warp, when arriving with one), and again when the mouse comes back to the title
-      if (window.siteOpening && window.siteOpening.wait.warp) window.addEventListener('pt:arrived', function () { setTimeout(run, 120); }, { once: true });
+      if (window.siteOpening && window.siteOpening.wait.warp) {
+        if (window.__ptArrived) setTimeout(run, 120);   // the light already settled before this script ran
+        else window.addEventListener('pt:arrived', function () { setTimeout(run, 120); }, { once: true });
+      }
       else setTimeout(run, root.classList.contains('intro') ? 3000 : 250);
       h.addEventListener('mouseenter', run);
     });

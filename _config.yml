@@ -4,7 +4,8 @@ baseurl: ""
 
 google_analytics: "G-8Y3X786CMF"
 
-tab_icon: none   # the little picture in the browser tab: none = no icon of the site's own; yh = the YH monogram
+tab_icon: orbit  # the little picture in the browser tab: orbit = a small orange planet with a blue ring;
+                 # yh = the YH monogram; none = no icon of the site's own (files in assets/icons/<name>/)
 
 markdown: kramdown
 exclude:
@@ -60,8 +61,8 @@ footer_scene:
   evening: fireflies    # 6 pm – 6 am
   starts: [6, 10, 15, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
   background_opacity:       # the sky (clouds) or the water (manatee) behind the scene: 1 = full colour, 0 = none;
-    clouds: 0.55            # the clouds and the manatee themselves always stay at full strength
-    manatee: 0.55
+    clouds: 0.05            # the clouds and the manatee themselves always stay at full strength
+    manatee: 0.05
   clouds_rainbow: false     # a soft rainbow behind the clouds
   fireflies_grass: false    # the grass along the bottom of the fireflies scene
   campus:                   # what the afternoon campus shows (true / false), where, and how big
@@ -308,7 +309,7 @@ travel:
   photo_wall_label: Photo wall
   photo_strip:           # a row of photo cards above the globe, one per place (newest first), drifting slowly left;
     show: true           # it stops under the mouse, and a click opens the place
-    seconds_per_card: 3.2   # speed: how long each card takes to pass; bigger = slower
+    seconds_per_card: 4     # speed: how long each card takes to pass; bigger = slower (4 = 80% of the earlier 3.2)
     label: Photos from my trips
   header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
                                # departure-board title) has finished, then slides down
@@ -1023,7 +1024,7 @@ eggs:
     show: false
     speed: 3
   sleepy_icon:
-    show: true    # only works with a tab icon (tab_icon: yh); with tab_icon: none nothing happens
+    show: true    # the tab icon dozes off (fades, with a little z z) while the visitor is on another tab; needs a tab_icon
   april_fools:
     show: true
     text: "April Fools! 🐊"

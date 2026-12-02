@@ -380,27 +380,19 @@
         setTimeout(function () { root.classList.remove('pt-arrive'); }, t2 === 'blur' ? 700 : 600);
       });
     } else if (root.classList.contains('pt-in') && root.getAttribute('data-pt') === 'warp') {
-      // Arriving on Travel: the burst of light already played on the page being left. Here the screen stays the
-      // deep blue it ended on (page styles, from the very first paint) and fades out once the page is ready.
+      // Arriving on Travel: the light settles from the head of the page (_includes/head.html), so nothing to do
+      // here. Only if that didn't run, the dark cover simply fades.
       sessionStorage.removeItem('ptType');
-      var warpT0 = performance.now(), warpGone = false;
-      var warpOut = function () {
-        if (warpGone) return;
-        warpGone = true;
+      if (!window.__ptSettle) {
+        root.classList.add('pt-fade');
+        window.__ptArrived = true;
+        try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ }
         setTimeout(function () {
-          root.classList.add('pt-fade');
-          try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ }
-          setTimeout(function () {
-            root.classList.remove('pt-in', 'pt-fade');
-            root.removeAttribute('data-pt');
-            if (window.siteOpening) window.siteOpening.done('warp');
-          }, 470);
-        }, Math.max(0, 120 - (performance.now() - warpT0)));
-      };
-      if (document.getElementById('map')) {
-        if (window.__travelReady) warpOut(); else window.addEventListener('travel:ready', warpOut, { once: true });
-        setTimeout(warpOut, 1600);   // never wait longer than this
-      } else requestAnimationFrame(function () { requestAnimationFrame(warpOut); });
+          root.classList.remove('pt-in', 'pt-fade');
+          root.removeAttribute('data-pt');
+          if (window.siteOpening) window.siteOpening.done('warp');
+        }, 470);
+      }
     } else if (root.classList.contains('pt-in')) {
       var type = root.getAttribute('data-pt') || 'soft';
       sessionStorage.removeItem('ptType');

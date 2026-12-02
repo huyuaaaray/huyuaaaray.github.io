@@ -267,8 +267,8 @@
   }
 
   /* ---------- Sleeping tab icon while the visitor is away ---------- */
-  // (only when the site has its own tab icon: tab_icon: yh)
-  if (on('sleepy_icon') && document.querySelector('link[rel~="icon"][href^="/favicon"]')) {
+  // (only when the site has its own tab icon: _config.yml → tab_icon)
+  if (on('sleepy_icon') && document.querySelector('link[rel~="icon"]:not([href^="data:"])')) {
     var links = Array.prototype.slice.call(document.querySelectorAll('link[rel~="icon"]'));
     var originals = links.map(function (l) { return l.href; });
     var sleepy = null;
@@ -288,7 +288,8 @@
         sleepy = c.toDataURL('image/png');
         done();
       };
-      img.src = '/favicon-32.png';
+      var png = document.querySelector('link[rel~="icon"][type="image/png"]');
+      img.src = png ? png.href : '/favicon-32.png';
     };
     var setIcons = function (href) { links.forEach(function (l, i) { l.href = href || originals[i]; }); };
     document.addEventListener('visibilitychange', function () {
