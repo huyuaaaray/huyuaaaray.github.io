@@ -155,7 +155,8 @@
   /* which season it is in Gainesville */
   var seasonNow = function () {
     var m = new Date().getMonth() + 1;
-    try { m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/New_York' }).format(new Date())); } catch (e) { /* the visitor's own clock */ }
+    // effects → visitor_clock: the visitor's own calendar; otherwise the date in Gainesville
+    if (!has('visitorclock')) try { m = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/New_York' }).format(new Date())); } catch (e) { /* the visitor's own clock */ }
     return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
   };
 

@@ -150,7 +150,7 @@
     sky.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(sky, document.body.firstChild);
     var hourFmt = null;
-    try { hourFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: skyTz || 'America/New_York' }); } catch (e) { hourFmt = null; }
+    if (!has('visitorclock')) try { hourFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: skyTz || 'America/New_York' }); } catch (e) { hourFmt = null; }   // effects → visitor_clock: the visitor's own clock
     var paintSky = function () {
       var h = hourFmt ? parseInt(hourFmt.format(new Date()), 10) : new Date().getHours();
       var period = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';

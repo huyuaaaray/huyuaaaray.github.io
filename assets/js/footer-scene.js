@@ -1,12 +1,12 @@
-/* The footer by time of day in Gainesville (_config.yml → footer_scene):
+/* The footer by time of day (_config.yml → footer_scene):
      morning    a little gator swims along the water line, with a wake behind it
      noon       layered waves along the bottom; the mouse raises a swell
      afternoon  the campus: Lake Alice with its bat houses (bats pouring out, a gator in the water), live oaks with
                 students walking under them, Century Tower (its clock shows the time, the bells ring out),
                 the auditorium with its glowing window, and The Swamp with its lights sweeping the sky
-     evening    soft curtains of aurora light over the stars
+     evening    fireflies blinking over the grass (or: aurora — soft curtains of light over the stars)
    Each slot can also be "stars": the site's own twinkling footer stars (effects → footer_stars).
-   The time zone is footer_clock → timezone. Nothing is drawn while the footer is off screen. */
+   The hours follow the visitor's own clock (effects → visitor_clock), otherwise footer_clock → timezone. Nothing is drawn while the footer is off screen. */
 (function () {
   'use strict';
   var foot = document.querySelector('.site-footer');
@@ -159,11 +159,41 @@
     }, function (S, W) { S.x = W * 0.18; S.v = 42; });
   };
 
+  /* fireflies: little warm lights rise out of the grass, drift and blink */
+  FX.fireflies = function (X) {
+    X.canvas(function (g, W, H, t, dt, S) {
+      g.clearRect(0, 0, W, H);
+      if (S.dark) drawStars(g, S, t, 0.45);
+      // the grass along the bottom, swaying a little
+      g.strokeStyle = S.dark ? 'rgba(120,150,110,0.35)' : 'rgba(70,90,55,0.22)'; g.lineWidth = 1.2; g.lineCap = 'round';
+      S.grass.forEach(function (b) { var sw = Math.sin(t * 1.3 + b.p) * 2.2; g.beginPath(); g.moveTo(b.x, H); g.quadraticCurveTo(b.x + sw * 0.4, H - b.h * 0.6, b.x + sw, H - b.h); g.stroke(); });
+      var m = mouse(t, W, H);
+      S.f.forEach(function (f) {
+        f.x += (Math.sin(t * f.sx + f.p) * 10 + f.vx) * dt; f.y += (Math.cos(t * f.sy + f.p) * 6 - 2) * dt;
+        if (m.real) { var dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy); if (d < 70) { f.x += dx / d * 40 * dt; f.y += dy / d * 40 * dt; } }   // they drift away from the mouse
+        if (f.y < 4) f.y = H - 6; if (f.y > H - 4) f.y = H - 6;
+        if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10;
+        var on = Math.max(0, Math.sin(t * f.b + f.p)); on = Math.pow(on, 3);
+        if (on < 0.02) return;
+        var r = 12, gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        gr.addColorStop(0, S.dark ? 'rgba(255,225,120,' + (0.7 * on).toFixed(3) + ')' : 'rgba(235,160,30,' + (0.55 * on).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,200,80,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, r, 0, TAU); g.fill();
+        g.fillStyle = S.dark ? 'rgba(255,250,205,' + on.toFixed(3) + ')' : 'rgba(205,120,10,' + on.toFixed(3) + ')'; g.beginPath(); g.arc(f.x, f.y, 1.5, 0, TAU); g.fill();
+      });
+    }, function (S, W, H) {
+      stars(S, W, H * 0.6, 22);
+      S.grass = []; for (var x = 0; x < W; x += 4 + rnd() * 5) S.grass.push({ x: x, h: 5 + rnd() * rnd() * 16, p: rnd() * 6 });
+      S.f = []; for (var i = 0; i < Math.max(10, Math.round(W / 34)); i++) S.f.push({ x: rnd() * W, y: H * (0.2 + rnd() * 0.75), vx: (rnd() - 0.5) * 6, sx: 0.4 + rnd(), sy: 0.5 + rnd(), b: 0.7 + rnd() * 1.4, p: rnd() * 6 });
+    });
+  };
+
   /* ---------- the campus ---------- */
   var SIL = function (S) { return S.dark ? 'rgba(3,6,16,0.72)' : 'rgba(52,46,43,0.14)'; };
   var CUT = function (S) { return S.dark ? 'rgba(14,19,32,0.96)' : 'rgba(246,245,248,0.96)'; };
   var LIT = function (S, a) { return S.dark ? 'rgba(255,205,130,' + a + ')' : 'rgba(250,70,22,' + (a * 0.75).toFixed(3) + ')'; };
+  var visitorClock = (' ' + (root.getAttribute('data-fx') || '') + ' ').indexOf(' visitorclock ') !== -1;   // effects → visitor_clock
   var hourNow = function () {
+    if (visitorClock) { var d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
     try { var h = 0, m = 0, s = 0; new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', timeZone: TZ }).formatToParts(new Date()).forEach(function (q) { if (q.type === 'hour') h = +q.value; if (q.type === 'minute') m = +q.value; if (q.type === 'second') s = +q.value; }); return h + m / 60 + s / 3600; }
     catch (e) { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
   };

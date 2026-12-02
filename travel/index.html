@@ -99,6 +99,33 @@ scripts:
     </button>
     {%- endfor %}
   </div>
+
+  {%- comment %} travel → music: Spotify players. Each share link (open.spotify.com/…/playlist/<id>, album, track, artist, show, episode)
+       becomes the player Spotify itself offers for embedding; a track or an episode gets the short player {% endcomment %}
+  {%- assign tm = t.music -%}
+  {%- assign tm_urls = tm.items | map: "url" | compact | join: "" | strip -%}
+  {%- if tm.show and tm_urls != "" %}
+  <section class="travel-music" data-reveal aria-labelledby="music-title">
+    <h2 class="section-title" id="music-title">{{ tm.title | default: "Soundtrack" | escape }}</h2>
+    {%- if tm.intro and tm.intro != "" %}<p class="tm-intro">{{ tm.intro | escape }}</p>{% endif %}
+    <div class="tm-grid">
+      {%- for it in tm.items %}
+      {%- assign u = it.url | default: "" | strip | split: "?" | first -%}
+      {%- if u and u != "" and u contains "spotify.com" %}
+      {%- assign segs = u | split: "/" -%}
+      {%- assign sid = segs | last -%}
+      {%- assign ti = segs.size | minus: 2 -%}
+      {%- assign stype = segs[ti] -%}
+      {%- assign sh = 352 -%}{%- if stype == "track" or stype == "episode" %}{% assign sh = 152 %}{% endif -%}
+      <figure class="tm-item">
+        <iframe src="https://open.spotify.com/embed/{{ stype }}/{{ sid }}?utm_source=generator&amp;theme=0" height="{{ sh }}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Spotify: {{ it.caption | default: stype | escape }}"></iframe>
+        {%- if it.caption and it.caption != "" %}<figcaption>{{ it.caption | escape }}</figcaption>{% endif %}
+      </figure>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
 </div>
 
 <dialog class="place-dialog" id="place-dialog" aria-labelledby="dialog-title">

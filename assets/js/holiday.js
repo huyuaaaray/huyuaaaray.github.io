@@ -20,7 +20,9 @@
 
   /* ---------- Dates ---------- */
   var today;
+  var visitorClock = (' ' + (root.getAttribute('data-fx') || '') + ' ').indexOf(' visitorclock ') !== -1;   // effects → visitor_clock
   try {
+    if (visitorClock) throw new Error('the visitor\'s own date');   // falls through to the visitor's clock below
     today = new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz || 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   } catch (e) {
     var n0 = new Date();
@@ -327,6 +329,19 @@
     moon.className = 'holiday-moon';
     moon.setAttribute('aria-hidden', 'true');
     document.body.appendChild(moon);
+  }
+
+  /* ---------- holidays → decorations_seconds: the decorations (the snowman in the corner and the like)
+     fade away after this many seconds; 0 keeps them. The snow and the other particles carry on. ---------- */
+  var decoSeconds = H.decorations_seconds == null ? 0 : Number(H.decorations_seconds) || 0;
+  if (decoSeconds > 0) {
+    setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.hd, .lantern, .holiday-moon'), function (el) {
+        if (!el.animate) { el.remove(); return; }
+        var fade = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 1800, easing: 'ease', fill: 'forwards' });
+        fade.onfinish = function () { el.remove(); };
+      });
+    }, decoSeconds * 1000);
   }
 
   /* ---------- Particles: fireworks, snow, and drifting emoji ---------- */

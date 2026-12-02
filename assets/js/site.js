@@ -169,16 +169,21 @@
     var countUp = function (el) {
       var target = parseInt(el.getAttribute('data-count'), 10) || 0;
       var start = null;
-      var duration = 900 + Math.min(target, 50) * 12;
+      // home → stats_count_seconds: how long it takes to count from 0 to the number
+      var box = el.closest('[data-count-ms]');
+      var duration = (box && parseFloat(box.getAttribute('data-count-ms'))) || (900 + Math.min(target, 50) * 12);
       var tick = function (now) {
         if (start === null) start = now;
         var t = Math.min((now - start) / duration, 1);
-        var eased = 1 - Math.pow(1 - t, 3);
+        var eased = 1 - Math.pow(1 - t, 2);   // gentle, so each number can be seen
         el.textContent = String(Math.round(target * eased));
         if (t < 1) requestAnimationFrame(tick);
       };
       el.textContent = '0';
-      requestAnimationFrame(tick);
+      // start once the number has faded in, so the whole count can be seen
+      var item = el.closest('[data-reveal]');
+      var wait = item ? 650 + (parseFloat(item.style.getPropertyValue('--reveal-delay')) || 0) : 0;
+      setTimeout(function () { requestAnimationFrame(tick); }, wait);
     };
     var cio = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

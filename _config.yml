@@ -45,16 +45,16 @@ footer_clock:
     snow: Snow
     storm: Thunderstorm
 
-# The footer changes with the time of day in Gainesville (footer_clock → timezone).
-# Each slot can be gator, waves, campus, aurora, or stars (just the site's twinkling footer stars).
+# The footer changes with the time of day.
+# Each slot can be gator, waves, campus, aurora, fireflies, or stars (just the site's twinkling footer stars).
 footer_scene:
   enabled: true
   morning: gator        # a little gator swims along the water line, with a wake behind it
   noon: waves           # layered waves along the bottom; the mouse raises a swell
   afternoon: campus     # Lake Alice with its bat houses, live oaks and students, Century Tower (its clock shows the time),
                         # the auditorium, and The Swamp with its lights sweeping the sky
-  evening: aurora       # soft curtains of green, violet and orange light over the stars
-  starts: [5, 11, 14, 18]   # the hours morning, noon, afternoon and evening begin
+  evening: fireflies    # fireflies blinking over the grass (aurora: soft curtains of green, violet and orange light)
+  starts: [5, 11, 14, 18]   # the hours morning, noon, afternoon and evening begin, on the visitor's own clock (effects → visitor_clock)
   campus:                   # what the afternoon campus shows (true / false), where, and how big
     lake: true              # Lake Alice: the water and cypress trees
     bats: true              # the bat houses, with bats pouring out
@@ -124,6 +124,7 @@ home:
   slogan: "bridged into clinical practice and held to the standard of care."
   slogan_glow: false
   slogan_marker: true
+  slogan_marker_style: double   # double: a broad marker gone over twice (a wide pass, then a darker one on the lower half); single: one stroke
   slogan_break: true
   slogan_marker_color: "#fa4616"
   slogan_quote_color: ""   # the quote mark's color; empty = the same as the highlighter
@@ -149,17 +150,18 @@ home:
   greeting_size: 21
   about_title_size: 24
   about_size: 17.5
-  icon_size: 48
+  icon_size: 46
   icons_position: photo
-  hero_gap: 64
-  about_gap: 56
+  hero_gap: 84
+  about_gap: 80
   icons_gap: 32
   photo_parallax_px: 0
   photo_blur: 0
   photo_tilt: 10
   photo_halo: true        # a soft orange, blue and lavender glow breathing behind the photo
   photo_halo_opacity: 0.36   # how strong the glow gets at its brightest (0–1); it breathes down to about half of this
-  photo_glare: true       # a small white light on the photo that follows the mouse
+  photo_glare: false      # true: a small white light on the photo that follows the mouse
+  photo_hover_glow: false # true: a soft blue glow round the photo while the mouse is on it
   tunnel_background: warp   # the opening (when effects → opening_tunnel is on): warp (the stars stretch into streaks as we jump to light speed),
                              # stars (flying through a star field), galaxy (a turning spiral of stars), tokens (orange and blue code rain) or none
   tunnel_words_show: false   # true: the tunnel_words fly out of the middle during the opening
@@ -189,6 +191,8 @@ home:
   bio: |
     I'm a healthcare AI researcher at the University of Florida College of Medicine, studying how to make AI reliable and trustworthy in real clinical workflows. My work spans clinical LLM evaluation, clinician-in-the-loop validation, EHR data quality and representation, and fairness and causal inference with real-world health data, aiming to show, with the same standard of evidence as any clinical intervention, whether clinical AI truly improves care.
 
+  stats_count_seconds: 2.3   # the numbers under the Research card count up from 0 to the target in this many seconds,
+                           # starting once they have faded in
   stats:
     - number: 7
       label: peer-reviewed publications
@@ -288,6 +292,13 @@ travel:
   preview_cta: Click for photos and videos
   random_label: Take me somewhere
   photo_wall_label: Photo wall
+  music:                 # a Spotify section at the bottom of the page; it shows once at least one url is filled in
+    show: true
+    title: Soundtrack
+    intro: "What I listen to on the road."
+    items:               # paste a Spotify share link (Share → Copy link): a playlist, album, track, artist or podcast
+      - url: ""
+        caption: ""      # an optional line under the player
   stats_panel:
     title: By the numbers
     miles: miles traveled
@@ -771,6 +782,8 @@ not_found:
   text: "This page doesn't exist or has moved. Go back to the [home page](/), see my [CV](/cv/), or browse my [travels](/travel/)."
 
 effects:
+  visitor_clock: true   # the effects that change with the time or the date (the footer scenes, the header season,
+                        # the holidays) follow the visitor's own clock; false: Gainesville time (footer_clock → timezone)
   cursor_tail: true
   cursor_spotlight: false
   ripple: true
@@ -1029,7 +1042,7 @@ eggs:
     width: 480
     text: "It's tight in here!"
   hourly_chime:
-    show: true
+    show: false
   midnight:
     show: true
     text: "It's midnight! Happy new day 🌙"
@@ -1090,6 +1103,7 @@ holidays:
   decorations: true
   snow_amount: 0.3      # how much holiday snow falls over the page (1 = the full amount, 0 = none)
   snow_depth: 0.45      # how far down the screen the snow falls before it melts away (1 = all the way)
+  decorations_seconds: 10   # the holiday decorations (the snowman in the corner and the like) fade away after this many seconds; 0 = they stay
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }
   mlk_day:          { show: true, text: "Honoring Dr. Martin Luther King Jr. today.", effect: none }
   valentines:       { show: true, text: "Happy Valentine's Day!", effect: hearts }

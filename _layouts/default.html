@@ -81,6 +81,7 @@
   {%- if site.effects.opening_tunnel %} tunnel{% endif -%}
   {%- if site.effects.photo_parallax %} parallax{% endif -%}
   {%- if site.effects.keyword_sphere %} sphere{% endif -%}
+  {%- if site.effects.visitor_clock %} visitorclock{% endif -%}
 {%- endcapture -%}
 <html lang="en"{% if page.theme %} class="theme-{{ page.theme }}"{% endif %} data-fx="{{ fx | strip }}" style="--hdr-sky-opacity: {{ site.header.sky_opacity | default: 0.17 }}; --home-title-scale: {{ site.home.title_scale | default: 1 }}; --hdr-glass: {{ site.header.glass_opacity | default: 45 }}%; --hdr-h: {{ site.header.height | default: 68 }}px; --hdr-h-scrolled: {{ site.header.height_scrolled | default: 52 }}px; --hdr-h-phone: {{ site.header.height_phone | default: 60 }}px"{% if site.easter_egg.enabled %} data-egg="{{ site.easter_egg.secret | downcase | escape }}" data-egg-msg="{{ site.easter_egg.message | escape }}"{% if site.easter_egg.sound %} data-egg-sound{% endif %}{% if site.easter_egg.image and site.easter_egg.image != "" %} data-egg-img="{{ site.easter_egg.image | relative_url }}"{% endif %}{% endif %}>
 <head>

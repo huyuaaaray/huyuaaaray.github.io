@@ -67,7 +67,7 @@ scripts:
           {%- comment %} effects → photo_parallax: a 3D photo with depth of field — the card tilts toward the mouse,
                the pier behind you is blurred (home → photo_blur) and moves (home → photo_parallax_px), you stay sharp and still,
                and a few soft light spots float in front (effects → photo_bokeh). Tilt: home → photo_tilt (degrees). {% endcomment %}
-          <div class="photo{% if site.effects.photo_parallax %} photo-px{% unless site.effects.photo_bokeh %} no-bokeh{% endunless %}{% endif %}{% if h.photo_glare %} has-glow{% endif %}"{% if site.effects.photo_parallax %} data-px="{{ h.photo_parallax_px | default: 12 }}" data-tilt-deg="{{ h.photo_tilt | default: 8 }}"{% else %} data-tilt{% endif %}>
+          <div class="photo{% if site.effects.photo_parallax %} photo-px{% unless site.effects.photo_bokeh %} no-bokeh{% endunless %}{% endif %}{% if h.photo_glare %} has-glow{% endif %}{% if h.photo_hover_glow == false %} no-hover-glow{% endif %}"{% if site.effects.photo_parallax %} data-px="{{ h.photo_parallax_px | default: 12 }}" data-tilt-deg="{{ h.photo_tilt | default: 8 }}"{% else %} data-tilt{% endif %}>
             <span class="photo-initials" aria-hidden="true">YH</span>
             {%- if site.effects.photo_parallax and site.effects.photo_layers %}
             {%- comment %} effects → photo_layers: you and the pier behind you move separately.
@@ -130,7 +130,7 @@ scripts:
     {%- endif %}
 
     {%- if h.stats and h.stats.size > 0 %}
-    <ul class="stat-strip" data-reveal-stagger>
+    <ul class="stat-strip" data-reveal-stagger data-count-ms="{{ h.stats_count_seconds | default: 2 | times: 1000 }}">
       {%- for st in h.stats %}
       <li data-reveal>
         <span class="stat-num"><span class="count"{% if site.effects.odometer %} data-odo="{{ st.number }}"{% else %} data-count="{{ st.number }}"{% endif %}>{{ st.number }}</span>{{ st.suffix | escape }}</span>
@@ -238,7 +238,7 @@ scripts:
     {%- endif %}
 
     {%- if h.stats and h.stats.size > 0 %}
-    <ul class="stat-strip" data-reveal-stagger>
+    <ul class="stat-strip" data-reveal-stagger data-count-ms="{{ h.stats_count_seconds | default: 2 | times: 1000 }}">
       {%- for st in h.stats %}
       <li data-reveal>
         <span class="stat-num"><span class="count"{% if site.effects.odometer %} data-odo="{{ st.number }}"{% else %} data-count="{{ st.number }}"{% endif %}>{{ st.number }}</span>{{ st.suffix | escape }}</span>
@@ -268,7 +268,8 @@ scripts:
   {%- endif %}
 
   {%- if h.news and h.news.size > 0 %}
-  <section class="home-news" aria-labelledby="news-title">
+  {%- comment %} the News title and text take the About sizes (home → about_title_size, about_size), so the two match {% endcomment %}
+  <section class="home-news" aria-labelledby="news-title"{% if h.about_title_size or h.about_size %} style="{% if h.about_title_size %}--about-title-px: {{ h.about_title_size }}px;{% endif %}{% if h.about_size %} --about-px: {{ h.about_size }}px;{% endif %}"{% endif %}>
     <h2 class="section-title" id="news-title" data-reveal>{{ h.news_title | escape }}</h2>
     {%- assign shown = h.news_show | default: 6 %}
     <ol class="news" id="news-list" data-reveal-stagger>
