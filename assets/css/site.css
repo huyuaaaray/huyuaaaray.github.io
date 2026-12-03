@@ -305,6 +305,7 @@ h3 {
 .icon-btn[data-brand="scholar"] { --brand: var(--c-scholar); }
 .icon-btn[data-brand="email"] { --brand: var(--c-email); }
 .icon-btn[data-brand="plane"] { --brand: #ff2bd6; }
+.icon-btn[data-brand="trip"] { --brand: var(--accent-strong); }
 
 /* Travel in the header: a plane that glows fluorescent pink and takes off a little on hover */
 .nav-icon[data-brand="plane"]:hover .icon,
@@ -8485,3 +8486,14 @@ html.pt-spread[data-pt="warp"]::after { animation: pt-dark-out var(--pt-ms, 800m
 
 /* Travel: the closed Spotify popover must not widen the page on phones */
 html:has(.sp-pop) main { overflow-x: clip; }
+
+/* =========================================================
+   Travel: the plane after the Google Scholar icon (travel → plane_icon). Same size, hover and magnet as the
+   other icons; with glow on, a soft glow in its own lavender breathes around it.
+   ========================================================= */
+.plane-btn.plane-glow .icon { animation: plane-breathe 2.6s ease-in-out infinite; }
+@keyframes plane-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 9px currentColor); }
+}
+@media (prefers-reduced-motion: reduce) { .plane-btn.plane-glow .icon { animation: none; filter: drop-shadow(0 0 4px currentColor); } }

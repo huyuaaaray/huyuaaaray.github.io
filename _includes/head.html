@@ -34,15 +34,14 @@
 {%- if page.section == "travel" and site.travel.header_after_opening %}
 
     // travel → header_after_opening: coming to Travel from another page of the site, the header stays hidden
-    // until the star warp and the departure-board title have finished (fx-plus.js and extras.js call
-    // siteOpening.done), then slides down. Reloading Travel, or opening it straight from an address, shows the
-    // header right away.
+    // while the star warp's light spreads out, and slides down together with the departure-board TRAVEL title
+    // (the light below calls siteOpening.done('warp') as the title starts). Reloading Travel, or opening it
+    // straight from an address, shows the header right away.
     (function () {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (calm) return;
       if (!(d.classList.contains('pt-in') && d.getAttribute('data-pt') === 'warp')) return;
-      var f = ' ' + (d.getAttribute('data-fx') || '') + ' ', wait = { warp: 1 };
-      if (f.indexOf(' flap ') !== -1) wait.flap = 1;
+      var wait = { warp: 1 };
       d.classList.add('hdr-wait');
       // the browser's own page-to-page fade would draw the previous page's header on top of the star warp
       // for a moment; skip it, the warp already covers the change
@@ -96,7 +95,11 @@
         } catch (e) { /* no streaks, the dark still lifts */ }
       }
       d.classList.add('pt-spread');   // the dark lifts and the streaks spread out and fade (site.css)
-      setTimeout(function () { window.__ptArrived = true; try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ } }, ptMs * 0.35);   // the title starts flipping
+      setTimeout(function () {   // the title starts flipping, and the header comes in with it
+        window.__ptArrived = true;
+        try { window.dispatchEvent(new Event('pt:arrived')); } catch (e) { /* old browser */ }
+        if (window.siteOpening) window.siteOpening.done('warp');
+      }, ptMs * 0.35);
       setTimeout(function () {
         var c = document.querySelector('.pt-rays'); if (c) c.remove();
         d.classList.remove('pt-in', 'pt-spread'); d.removeAttribute('data-pt');
@@ -141,8 +144,15 @@
      site's own (the empty link also stops the browser from looking for favicon.ico) {% endcomment %}
 {%- if site.tab_icon and site.tab_icon != "none" %}
 {%- assign ic = "/assets/icons/" | append: site.tab_icon %}
+{%- if site.tab_icon == "galaxy" %}
+{%- comment %} the galaxy also comes as an svg that is dark on a light tab bar and light on a dark one; tab-icon.js
+     makes it move (tab_icon_motion) {% endcomment %}
+<link rel="icon" href="{{ ic }}/favicon.ico?v=galaxy" sizes="32x32">
+<link rel="icon" href="{{ ic }}/favicon.svg?v=galaxy" type="image/svg+xml">
+{%- else %}
 <link rel="icon" href="{{ ic }}/favicon.ico?v={{ site.tab_icon }}" sizes="any">
 <link rel="icon" href="{{ ic }}/favicon-32.png?v={{ site.tab_icon }}" type="image/png" sizes="32x32">
+{%- endif %}
 <link rel="apple-touch-icon" href="{{ ic }}/apple-touch-icon.png?v={{ site.tab_icon }}">
 {%- else %}
 <link rel="icon" href="data:,">

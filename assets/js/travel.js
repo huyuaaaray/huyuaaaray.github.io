@@ -1479,3 +1479,16 @@
     document.head.appendChild(sc);
   }
 })();
+
+/* travel → plane_icon: the plane in the header (after Google Scholar) scrolls down to the globe */
+(function () {
+  'use strict';
+  var btn = document.querySelector('.plane-btn'), map = document.querySelector('.map-wrap');
+  if (!btn || !map) return;
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    var hdr = document.querySelector('.site-header'), gap = (hdr ? hdr.getBoundingClientRect().height : 60) + 16;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: map.getBoundingClientRect().top + window.scrollY - gap, behavior: calm ? 'auto' : 'smooth' });
+  });
+})();

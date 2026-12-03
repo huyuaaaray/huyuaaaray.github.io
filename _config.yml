@@ -4,8 +4,10 @@ baseurl: ""
 
 google_analytics: "G-8Y3X786CMF"
 
-tab_icon: orbit  # the little picture in the browser tab: orbit = a small orange planet with a blue ring;
-                 # yh = the YH monogram; none = no icon of the site's own (files in assets/icons/<name>/)
+tab_icon: galaxy   # the little picture in the browser tab: galaxy = a galaxy seen from the side, in the text colour
+                   # (light in a dark browser tab); orbit = a small orange planet with a blue ring; yh = the YH monogram;
+                   # none = no icon of the site's own (files in assets/icons/<name>/)
+tab_icon_motion: true   # galaxy only: its bright middle breathes and its stars twinkle (Chrome, Edge, Firefox; still in Safari)
 
 markdown: kramdown
 exclude:
@@ -313,8 +315,12 @@ travel:
     hover: breathe          # the photo under the mouse: breathe = a soft orange glow around it that breathes; lift = it only lifts a little
     label: Photos from my trips
   warp_spread_ms: 800         # arriving on Travel, how long the light from the star warp takes to spread out and fade (ms)
-  header_after_opening: true   # arriving on Travel, the header waits until the opening (the star warp and the
-                               # departure-board title) has finished, then slides down
+  header_after_opening: true   # arriving on Travel, the header waits while the star warp's light spreads out,
+                               # then slides down together with the TRAVEL title
+  plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page only;
+    show: true                 # it moves to the mouse like the other icons, and a click scrolls down to the globe
+    glow: true                 # a soft glow in the icon's own lavender that breathes
+    label: To the globe
   music:                 # Spotify; it shows once at least one url is filled in
     show: true
     style: icon          # icon: an icon right of the "Travel" title that opens the player;
@@ -1026,7 +1032,7 @@ eggs:
     show: false
     speed: 3
   sleepy_icon:
-    show: true    # the tab icon dozes off (fades, with a little z z) while the visitor is on another tab; needs a tab_icon
+    show: false   # the tab icon dozes off (fades, with a little z z) while the visitor is on another tab; needs a tab_icon
   april_fools:
     show: true
     text: "April Fools! 🐊"
