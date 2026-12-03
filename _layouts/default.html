@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 {%- capture fx -%}
   {%- if site.effects.cursor_tail %} tail{% endif -%}
+  {%- if site.effects.cursor_tail and site.effects.cursor_tail_style == "neon" %} tailneon{% endif -%}
   {%- if site.effects.cursor_spotlight %} spotlight{% endif -%}
   {%- if site.effects.ripple %} ripple{% endif -%}
   {%- if site.effects.hover_glow %} glow{% endif -%}
@@ -91,7 +92,7 @@
 {%- if site.effects.intro %}
 {% include intro.html %}
 {%- endif %}
-{%- if page.network %}
+{%- if page.network and site.effects.network_background != false %}
 <canvas class="bg-network" aria-hidden="true"></canvas>
 {%- endif %}
 {%- if page.theme == "night" %}

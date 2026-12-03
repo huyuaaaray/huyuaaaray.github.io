@@ -103,6 +103,7 @@ header:
   show_name: true
   logo_in_footer: true
   logo_tip: "🐊 Go Gators!"
+  fx_amount: 0.4        # how much falls in the header (petals, leaves, snow): 1 = the full amount, 0.4 = 40% of it
   fx: auto              # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
                         # by the date in Gainesville), spring, summer, autumn, winter, or none
   height: 56            # the header's height in px
@@ -125,7 +126,11 @@ home:
 
   research:
     label: Research Interests
-    label_style: repl
+    style: editorial      # editorial: like a quote in a magazine — no card frame, the sentence in italics, its words rising
+                          # one by one, then a short orange line; repl: ">>> yu.research_interests" with the sentence typed out
+    background: network   # behind the words: network (points drifting and linking up like neurons; click it to send a signal)
+                          # or none
+    label_style: repl     # (repl style only) the label line as a Python prompt
     repl: "yu.research_interests"
     text: "Evaluating clinical AI in real-world use: its reliability, its effect on clinical decisions, and its impact on patient outcomes."
 
@@ -314,13 +319,21 @@ travel:
     seconds_per_card: 4     # speed: how long each card takes to pass; bigger = slower (4 = 80% of the earlier 3.2)
     hover: breathe          # the photo under the mouse: breathe = a soft orange glow around it that breathes; lift = it only lifts a little
     label: Photos from my trips
+  dawn_on_scroll: true        # the further down the page you scroll, the warmer the sky: a dawn glow rises from the bottom
+                              # and the stars fade (no sun)
+  cursor_plane: true          # a little fluorescent pink plane follows the mouse, leaving a dotted trail, and circles it
+                              # when the mouse rests (computers with a mouse only)
   warp_spread_ms: 800         # arriving on Travel, how long the light from the star warp takes to spread out and fade (ms)
   header_after_opening: true   # arriving on Travel, the header waits while the star warp's light spreads out,
                                # then slides down together with the TRAVEL title
   plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page only;
     show: true                 # it moves to the mouse like the other icons, and a click scrolls down to the globe
-    color: "#ff2bd6"           # the plane's colour (fluorescent pink, like the Travel tab); "" = lavender like the other icons
-    glow: true                 # a soft glow in the same colour that breathes around it
+    color: ""                  # the plane's colour; "" = the same as the other icons
+    glow: true                 # a soft glow that breathes around it
+    glow_color: "#ff2bd6"      # the glow's colour (fluorescent pink)
+    glow_size: 30              # how far the glow reaches (px)
+    glow_seconds: 2.4          # one breath, in seconds
+    hover_color: "#ff2bd6"     # the plane's colour under the mouse; "" = lavender like the other icons
     label: To the globe
   music:                 # Spotify; it shows once at least one url is filled in
     show: true
@@ -822,6 +835,7 @@ effects:
   visitor_clock: true   # the effects that change with the time or the date (the footer scenes, the header season,
                         # the holidays) follow the visitor's own clock; false: Gainesville time (footer_clock → timezone)
   cursor_tail: true
+  cursor_tail_style: neon   # classic (a line from blue to orange) or neon (a pink neon line with a glow)
   cursor_spotlight: false
   ripple: true
   hover_glow: true
@@ -831,6 +845,7 @@ effects:
   footer_weather_art: true
   local_weather: true
   name_decode: true
+  network_background: false   # the home page background of drifting points linked like neurons (off: the Research card has them instead)
   network_pulse: true
   about_highlight: true
   photo_flip: false
@@ -1138,7 +1153,8 @@ eggs:
 holidays:
   enabled: true
   decorations: true
-  snow_amount: 0.3      # how much holiday snow falls over the page (1 = the full amount, 0 = none)
+  snow_amount: 0.12     # how much holiday snow falls over the page (1 = the full amount, 0 = none; 0.12 = 40% of the earlier 0.3,
+                        # the same share as header → fx_amount)
   snow_depth: 0.45      # how far down the screen the snow falls before it melts away (1 = all the way)
   decorations_seconds: 10   # the holiday decorations (the snowman in the corner and the like) fade away after this many seconds; 0 = they stay
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }

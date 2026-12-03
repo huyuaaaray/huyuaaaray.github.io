@@ -7,6 +7,7 @@ map: true
 scripts:
   - /assets/js/starfield.js
   - /assets/js/travel.js
+  - /assets/js/travel-fx.js
 ---
 {%- comment -%} All text on this page is in the "travel" section of _config.yml {%- endcomment -%}
 {%- assign t = site.travel -%}
@@ -193,6 +194,7 @@ scripts:
 </dialog>
 
 <script id="travel-data" type="application/json">{{ places | jsonify }}</script>
+<script id="travel-fx-data" type="application/json">{"dawn": {% if t.dawn_on_scroll %}true{% else %}false{% endif %}, "plane": {% if t.cursor_plane %}true{% else %}false{% endif %}}</script>
 <script id="travel-folders" type="application/json">[
 {%- for p in places -%}
   {%- assign slug = p.name | slugify -%}

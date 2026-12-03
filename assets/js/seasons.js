@@ -1,4 +1,5 @@
 /* The header changes with the seasons, and the footer has a night sky. Each has its own switch in _config.yml:
+     header → fx_amount   how much falls in the header (petals, leaves, snow): 1 = the full amount
      header → fx          stars (twinkling stars and a shooting star now and then), auto (by the date in
                           Gainesville: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter),
                           spring, summer, autumn, winter, or none
@@ -58,6 +59,11 @@
     requestAnimationFrame(f);
   };
 
+  // header → fx_amount: how much falls in the header (1 = the full amount)
+  var hdrEl = document.querySelector('.site-header[data-season]');
+  var AMOUNT = hdrEl ? parseFloat(hdrEl.getAttribute('data-season-amount')) : 1;
+  if (!(AMOUNT >= 0)) AMOUNT = 1;
+
   /* things that drift down across the header and come back at the top */
   var falling = function (host, cls, every, make, paint, tint) {
     canvasLayer(host, cls, function (g, W, H, t, dt, S) {
@@ -73,7 +79,7 @@
       });
     }, function (S, W) {
       S.p = [];
-      for (var i = 0; i < Math.round(W / every); i++) { var p = make(); p.x = rnd() * W; p.y = rnd() * 80 - 10; S.p.push(p); }
+      for (var i = 0; i < Math.round(W / every * AMOUNT); i++) { var p = make(); p.x = rnd() * W; p.y = rnd() * 80 - 10; S.p.push(p); }
     });
   };
 
@@ -147,7 +153,7 @@
         if (!dark) { g.strokeStyle = 'rgba(150, 175, 215, 0.55)'; g.lineWidth = 1; g.stroke(); }
       }, function (S, W) {
         S.p = [];
-        for (var i = 0; i < Math.round(W / 14); i++) S.p.push({ x: rnd() * W, y: rnd() * 70, vy: 12 + rnd() * 22, s: 0.8 + rnd() * 1.8, sw: 0.8 + rnd(), ph: rnd() * 6 });
+        for (var i = 0; i < Math.round(W / 14 * AMOUNT); i++) S.p.push({ x: rnd() * W, y: rnd() * 70, vy: 12 + rnd() * 22, s: 0.8 + rnd() * 1.8, sw: 0.8 + rnd(), ph: rnd() * 6 });
       });
     }
   };

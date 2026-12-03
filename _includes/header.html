@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main">{{ site.skip_link | default: "Skip to content" | escape }}</a>
 {%- comment %} header → fx: the seasons in the header (assets/js/seasons.js) {% endcomment %}
-<header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}"{% endif %}>
+<header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}" data-season-amount="{{ site.header.fx_amount | default: 1 }}"{% endif %}>
   <div class="container header-inner">
     {%- comment %} header.show_name puts "Yu Hu" in the top-left corner; header.logo_in_footer moves the gator to the footer {% endcomment %}
     {%- if site.header.logo_in_footer %}
@@ -26,7 +26,8 @@
         {%- comment %} travel → plane_icon: a solid plane after Google Scholar, on the Travel page only {% endcomment %}
         {%- assign pl = site.travel.plane_icon %}
         {%- if page.section == "travel" and pl.show %}
-        <a class="icon-btn plane-btn{% if pl.glow %} plane-glow{% endif %}" data-brand="trip"{% if pl.color and pl.color != "" %} style="--plane: {{ pl.color | escape }}"{% endif %} href="#map" aria-label="{{ pl.label | default: 'To the globe' | escape }}" title="{{ pl.label | default: 'To the globe' | escape }}">{% include icon.html name="plane-solid" %}</a>
+        {%- capture pl_style -%}{% if pl.color and pl.color != "" %}--plane: {{ pl.color | escape }}; {% endif %}{% if pl.hover_color and pl.hover_color != "" %}--plane-hover: {{ pl.hover_color | escape }}; {% endif %}--plane-glow: {{ pl.glow_color | default: "#ff2bd6" | escape }}; --plane-glow-size: {{ pl.glow_size | default: 10 }}px; --plane-glow-dur: {{ pl.glow_seconds | default: 2.6 }}s{%- endcapture %}
+        <a class="icon-btn plane-btn{% if pl.glow %} plane-glow{% endif %}{% if pl.color and pl.color != "" %} has-color{% endif %}" data-brand="trip" style="{{ pl_style | strip }}" href="#map" aria-label="{{ pl.label | default: 'To the globe' | escape }}" title="{{ pl.label | default: 'To the globe' | escape }}">{% include icon.html name="plane-solid" %}</a>
         {%- endif %}</div>
       {%- if site.effects.motion_toggle %}
       <button type="button" class="icon-btn motion-toggle" data-brand="theme" aria-pressed="false" aria-label="{{ site.motion_toggle_label | escape }}" title="{{ site.motion_toggle_label | escape }}">

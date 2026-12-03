@@ -1,5 +1,6 @@
 /* Cursor and click effects. Each one is switched on/off in _config.yml
    (effects: cursor_tail, cursor_spotlight, ripple); hover glow is pure CSS.
+   effects → cursor_tail_style: classic (a line from blue to orange) or neon (a pink neon line with a glow).
    Cursor effects only run with a mouse; nothing animates with "reduce motion". */
 (function () {
   'use strict';
@@ -36,7 +37,8 @@
     var ctx = canvas.getContext('2d');
     var dpr = 1, W = 0, H = 0;
     var points = [];
-    var LIFE = 420;       // ms a point stays visible
+    var neon = has('tailneon');
+    var LIFE = neon ? 500 : 420;       // ms a point stays visible
     var running = false;
     var night = document.documentElement.classList.contains('theme-night');
     var latteTail = (' ' + (document.documentElement.getAttribute('data-fx') || '') + ' ').indexOf(' lattecursor ') !== -1;
@@ -72,6 +74,15 @@
           if (latteTail) { r = Math.round(120 + 128 * k); g = Math.round(78 + 158 * k); b = Math.round(40 + 180 * k); }   // espresso → milk foam
           var onFire = now < fireUntil;
           if (onFire) { r = 255; g = Math.round(60 + 170 * k); b = Math.round(20 * k); }
+          if (neon && !onFire) {   // neon: pink, a little whiter toward the cursor, thin, with a glow
+            if (fade <= 0) continue;
+            ctx.shadowColor = '#ff2bd6'; ctx.shadowBlur = 14;
+            ctx.strokeStyle = 'rgba(255,' + Math.round(80 + 140 * k) + ',230,' + (0.9 * k * fade).toFixed(3) + ')';
+            ctx.lineWidth = 2.6 * fade + 0.5;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            continue;
+          }
+          ctx.shadowBlur = 0;
           ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.75 * fade * k).toFixed(3) + ')';
           ctx.lineWidth = (1 + 5 * k * fade) * (onFire ? 1.9 : 1);
           ctx.beginPath();
@@ -79,6 +90,7 @@
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
         }
+        ctx.shadowBlur = 0;
       }
       if (points.length) {
         requestAnimationFrame(draw);

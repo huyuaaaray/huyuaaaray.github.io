@@ -1,0 +1,50 @@
+{%- comment %}
+  The Research Interests card on the home page (home → research in _config.yml).
+    style: editorial — like a quote in a magazine: no frame, the sentence in italics, its words rising one by one, then a short orange line
+           repl      — ">>> yu.research_interests" and the sentence typed out like the string it returns
+    background: network — points drifting and linking up like neurons behind the words (assets/js/research-net.js); none
+{% endcomment %}
+{%- assign h = site.home -%}
+{%- assign r_style = h.research.style | default: "repl" -%}
+{%- assign r_bg = h.research.background | default: "none" -%}
+{%- if r_style == "editorial" %}
+<div class="research-wrap is-editorial" data-reveal>
+  <div class="research-banner is-editorial{% if r_bg == 'network' %} has-net{% endif %}">
+    {%- if r_bg == "network" %}
+    <canvas class="rb-net" aria-hidden="true"></canvas>
+    {%- endif %}
+    <p class="research-kicker">{{ h.research.label | escape }}</p>
+    <p class="research-quote"><span class="visually-hidden">{{ h.research.text | escape }}</span><span aria-hidden="true">
+      {%- assign r_words = h.research.text | split: " " -%}
+      {%- for w in r_words -%}<span class="w" style="--i:{{ forloop.index0 }}">{{ w | escape }}</span>{% unless forloop.last %} {% endunless %}{%- endfor -%}
+    </span></p>
+    <span class="research-rule" aria-hidden="true"></span>
+  </div>
+</div>
+{%- else %}
+<div class="research-wrap" data-reveal>
+  <span class="rb-halo" aria-hidden="true"></span>
+  {%- assign r_repl = false %}
+  {%- if h.research.label_style == "repl" %}{% assign r_repl = true %}{% endif %}
+  <div class="research-banner{% if r_repl %} is-repl{% endif %}{% if r_bg == 'network' %} has-net{% endif %}" data-tilt="0.4">
+    <span class="glare" aria-hidden="true"></span>
+    {%- if r_bg == "network" %}
+    <canvas class="rb-net" aria-hidden="true"></canvas>
+    {%- endif %}
+    {%- if r_repl %}
+    {%- comment %} Python prompt style: ">>> yu.research_interests", and the sentence below is the string it returns {% endcomment %}
+    {%- assign repl_line = h.research.repl | default: "yu.research_interests" %}
+    {%- assign repl_obj = repl_line | split: "." | first %}
+    {%- assign repl_rest = repl_line | remove_first: repl_obj %}
+    <p class="research-label research-repl"><span class="visually-hidden">{{ h.research.label | escape }}</span><span aria-hidden="true"><span class="rp">&gt;&gt;&gt;</span> {{ repl_obj | escape }}<span class="ra">{{ repl_rest | escape }}</span></span></p>
+    {%- else %}
+    <p class="research-label">{% include icon.html name="spark" %}{{ h.research.label | escape }}</p>
+    {%- endif %}
+    <p class="research-text">
+      <span class="visually-hidden">{{ h.research.text | escape }}</span>
+      <span class="research-ghost" aria-hidden="true">{% if r_repl %}<span class="rq">&#39;</span>{% endif %}{{ h.research.text | escape }}{% if r_repl %}<span class="rq">&#39;</span>{% endif %}</span>
+      <span class="research-live" aria-hidden="true">{% if r_repl %}<span class="rq">&#39;</span>{% endif %}<span class="research-typed" data-type-once="{{ h.research.text | escape }}">{{ h.research.text | escape }}</span>{% if r_repl %}<span class="rq">&#39;</span>{% endif %}<span class="caret"></span></span>
+    </p>
+  </div>
+</div>
+{%- endif %}
