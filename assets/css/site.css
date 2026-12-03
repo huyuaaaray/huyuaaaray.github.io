@@ -305,7 +305,7 @@ h3 {
 .icon-btn[data-brand="scholar"] { --brand: var(--c-scholar); }
 .icon-btn[data-brand="email"] { --brand: var(--c-email); }
 .icon-btn[data-brand="plane"] { --brand: #ff2bd6; }
-.icon-btn[data-brand="trip"] { --brand: var(--accent); }
+.icon-btn[data-brand="trip"] { --brand: var(--plane, var(--accent)); }
 
 /* Travel in the header: a plane that glows fluorescent pink and takes off a little on hover */
 .nav-icon[data-brand="plane"]:hover .icon,
@@ -8489,11 +8489,13 @@ html:has(.sp-pop) main { overflow-x: clip; }
 
 /* =========================================================
    Travel: the plane after the Google Scholar icon (travel → plane_icon). Same size, hover and magnet as the
-   other icons, and the same lavender; with glow on, a soft white glow breathes around it.
+   other icons. It wears plane_icon.color (fluorescent pink) all the time, and with glow on a soft glow in the
+   same colour breathes around it. Without a colour it is lavender with a lavender glow.
    ========================================================= */
+.plane-btn[style*="--plane"] { color: var(--plane); }
 .plane-btn.plane-glow .icon { animation: plane-breathe 2.6s ease-in-out infinite; }
 @keyframes plane-breathe {
   0%, 100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
-  50% { filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5)); }
+  50% { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--plane, var(--accent)) 90%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--plane, var(--accent)) 55%, transparent)); }
 }
-@media (prefers-reduced-motion: reduce) { .plane-btn.plane-glow .icon { animation: none; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.6)); } }
+@media (prefers-reduced-motion: reduce) { .plane-btn.plane-glow .icon { animation: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--plane, var(--accent)) 70%, transparent)); } }

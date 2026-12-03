@@ -319,7 +319,8 @@ travel:
                                # then slides down together with the TRAVEL title
   plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page only;
     show: true                 # it moves to the mouse like the other icons, and a click scrolls down to the globe
-    glow: true                 # a soft white glow around it that breathes (the plane itself stays lavender)
+    color: "#ff2bd6"           # the plane's colour (fluorescent pink, like the Travel tab); "" = lavender like the other icons
+    glow: true                 # a soft glow in the same colour that breathes around it
     label: To the globe
   music:                 # Spotify; it shows once at least one url is filled in
     show: true
