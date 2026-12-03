@@ -206,8 +206,8 @@ home:
   bio: |
     I'm a healthcare AI researcher at the University of Florida College of Medicine, studying how to make AI reliable and trustworthy in real clinical workflows. My work spans clinical LLM evaluation, clinician-in-the-loop validation, EHR data quality and representation, and fairness and causal inference with real-world health data, aiming to show, with the same standard of evidence as any clinical intervention, whether clinical AI truly improves care.
 
-  stats_count_seconds: 1   # the numbers under the Research card count up from 0 to the target in this many seconds,
-                           # starting once they have faded in
+  stats_count_seconds: 0.5   # the numbers under the Research card count up from 0 to the target in this many seconds,
+                             # starting once they have faded in (0.5 = twice as fast as before)
   stats:
     - number: 7
       label: peer-reviewed publications
@@ -319,7 +319,7 @@ travel:
                                # then slides down together with the TRAVEL title
   plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page only;
     show: true                 # it moves to the mouse like the other icons, and a click scrolls down to the globe
-    glow: true                 # a soft glow in the icon's own lavender that breathes
+    glow: true                 # a soft white glow around it that breathes (the plane itself stays lavender)
     label: To the globe
   music:                 # Spotify; it shows once at least one url is filled in
     show: true
