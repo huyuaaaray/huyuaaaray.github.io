@@ -13,7 +13,7 @@
     {%- if r_bg == "network" %}
     <canvas class="rb-net" aria-hidden="true"></canvas>
     {%- endif %}
-    <p class="research-kicker">{{ h.research.label | escape }}</p>
+    <p class="research-kicker{% if h.research.kicker == "line" %} kicker-line{% endif %}">{{ h.research.label | escape }}</p>
     <p class="research-quote"><span class="visually-hidden">{{ h.research.text | escape }}</span><span aria-hidden="true">
       {%- assign r_words = h.research.text | split: " " -%}
       {%- for w in r_words -%}<span class="w" style="--i:{{ forloop.index0 }}">{{ w | escape }}</span>{% unless forloop.last %} {% endunless %}{%- endfor -%}

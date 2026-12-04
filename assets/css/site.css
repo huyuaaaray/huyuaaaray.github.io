@@ -3629,7 +3629,9 @@ html[data-fx~="magnet"] .news li:not(.is-magnet) {
 /* =========================================================
    Holiday themes
    ========================================================= */
-.holiday-canvas {
+/* the holiday particles, and the season's petals, leaves or snow falling out of the header (header → fx_fall_on_page) */
+.holiday-canvas,
+.season-fall {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -8490,19 +8492,39 @@ html:has(.sp-pop) main { overflow-x: clip; }
 /* =========================================================
    Travel: the plane after the Google Scholar icon (travel → plane_icon). Same size, colour, hover and magnet as
    the other icons (unless plane_icon.color gives it its own colour); under the mouse it turns plane_icon.hover_color.
-   With glow on, a glow in plane_icon.glow_color breathes around it: glow_size is how far it reaches, glow_seconds
-   one breath.
+   With glow on, a glow in plane_icon.glow_color breathes around it: glow_size is how big it is, glow_seconds one breath.
    ========================================================= */
 .plane-btn.has-color { color: var(--plane); }
 .plane-btn.has-color:is(:hover, :focus-visible) { color: var(--brand); }
+/* the glow: a soft halo behind the plane plus a tight glow on the plane itself, both breathing. The click ripple makes
+   its button clip whatever sticks out, which cut the glow into a square, so the plane's button lets it spill out (and
+   has no ripple). The header's wavy bottom edge stops light going below it, so the halo is flattened to fit. */
+.plane-btn.plane-glow { overflow: visible; }
+.plane-btn.plane-glow .ripple { display: none; }
+.plane-btn.plane-glow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--plane-glow-size, 20px) * 2.6);
+  height: min(calc(var(--plane-glow-size, 20px) * 1.7), 54px);
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--plane-glow, #ff2bd6) 55%, transparent), color-mix(in srgb, var(--plane-glow, #ff2bd6) 22%, transparent) 55%, transparent);
+  animation: plane-halo var(--plane-glow-dur, 2.6s) ease-in-out infinite;
+}
+@keyframes plane-halo { 0%, 100% { opacity: 0; transform: scale(0.7); } 50% { opacity: 1; transform: none; } }
 .plane-btn.plane-glow .icon { animation: plane-breathe var(--plane-glow-dur, 2.6s) ease-in-out infinite; }
 @keyframes plane-breathe {
-  0%, 100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
-  50% { filter: drop-shadow(0 0 calc(var(--plane-glow-size, 10px) * 0.25) var(--plane-glow, #ff2bd6))
-                drop-shadow(0 0 calc(var(--plane-glow-size, 10px) * 0.55) color-mix(in srgb, var(--plane-glow, #ff2bd6) 85%, transparent))
-                drop-shadow(0 0 var(--plane-glow-size, 10px) color-mix(in srgb, var(--plane-glow, #ff2bd6) 70%, transparent)); }
+  0%, 100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 3px var(--plane-glow, #ff2bd6)) drop-shadow(0 0 8px color-mix(in srgb, var(--plane-glow, #ff2bd6) 80%, transparent)); }
 }
-@media (prefers-reduced-motion: reduce) { .plane-btn.plane-glow .icon { animation: none; filter: drop-shadow(0 0 calc(var(--plane-glow-size, 10px) * 0.4) color-mix(in srgb, var(--plane-glow, #ff2bd6) 75%, transparent)); } }
+@media (prefers-reduced-motion: reduce) {
+  .plane-btn.plane-glow::before { animation: none; opacity: 0.7; }
+  .plane-btn.plane-glow .icon { animation: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--plane-glow, #ff2bd6) 75%, transparent)); }
+}
 
 /* =========================================================
    Home: the Research Interests card as a magazine quote (home → research → style: editorial).
@@ -8522,6 +8544,9 @@ html:has(.sp-pop) main { overflow-x: clip; }
 html[data-fx~="glow"] .research-banner.is-editorial:hover,
 .research-banner.is-editorial:hover { box-shadow: none; border-color: transparent; }
 .research-kicker { margin: 0 0 10px; font: 600 12px/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mark); }
+/* home → research → kicker: line — the title in dark capitals, a thin line running on to the right like a magazine section head */
+.research-kicker.kicker-line { display: flex; align-items: center; gap: 14px; max-width: 60ch; margin-bottom: 12px; letter-spacing: 0.16em; color: var(--text); }
+.research-kicker.kicker-line::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--text) 22%, transparent); }
 .research-quote {
   margin: 0;
   max-width: 60ch;

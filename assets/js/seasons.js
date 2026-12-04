@@ -1,5 +1,8 @@
 /* The header changes with the seasons, and the footer has a night sky. Each has its own switch in _config.yml:
      header → fx_amount   how much falls in the header (petals, leaves, snow): 1 = the full amount
+     header → fx_fall_on_page, fx_fall_depth, fx_fall_amount
+                          the petals, leaves and snow also fall out of the header down over the page and fade away
+                          that far down the screen, just like the holiday snow (holidays → snow_depth, snow_amount)
      header → fx          stars (twinkling stars and a shooting star now and then), auto (by the date in
                           Gainesville: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter),
                           spring, summer, autumn, winter, or none
@@ -83,20 +86,34 @@
     });
   };
 
+  var PETALS = ['255,183,207', '255,160,190', '255,210,225', '250,140,175'];
+  var makePetal = function () { return { vx: 22 + rnd() * 30, vy: 8 + rnd() * 14, sw: 1 + rnd() * 1.5, ph: rnd() * 6, amp: 18, r: rnd() * 6, spin: (rnd() - 0.5) * 3, s: 4 + rnd() * 4, c: PETALS[(rnd() * 4) | 0], f: rnd() * 6 }; };
+  var paintPetal = function (g, p, t, a) {
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(t * 2 + p.f)) * 0.7 + 0.3);
+    g.fillStyle = 'rgba(' + p.c + ', ' + (0.9 * (a == null ? 1 : a)).toFixed(3) + ')';
+    g.beginPath(); g.moveTo(0, -p.s);
+    g.bezierCurveTo(p.s * 0.9, -p.s * 0.6, p.s * 0.7, p.s * 0.7, 0, p.s);
+    g.bezierCurveTo(-p.s * 0.7, p.s * 0.7, -p.s * 0.9, -p.s * 0.6, 0, -p.s);
+    g.fill(); g.restore();
+  };
+  var LEAVES = ['250,70,22', '232,118,43', '194,65,12', '245,176,65', '180,83,9'];
+  var makeLeaf = function () { return { vx: 26 + rnd() * 34, vy: 10 + rnd() * 16, sw: 0.8 + rnd() * 1.2, ph: rnd() * 6, amp: 24, r: rnd() * 6, spin: (rnd() - 0.5) * 2.4, s: 5 + rnd() * 4, c: LEAVES[(rnd() * LEAVES.length) | 0], f: rnd() * 6 }; };
+  var paintLeaf = function (g, p, t, a) {
+    var s = p.s, k = a == null ? 1 : a;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(Math.cos(t * 1.6 + p.f) * 0.8 + 0.2 || 0.2, 1);   // the leaf turns over as it falls
+    g.fillStyle = 'rgba(' + p.c + ', ' + (0.88 * k).toFixed(3) + ')';
+    g.beginPath(); g.moveTo(0, -s * 1.3);
+    [[0.5, -0.8], [1.1, -0.9], [0.8, -0.2], [1.2, 0.3], [0.5, 0.4], [0.3, 1], [-0.3, 1], [-0.5, 0.4], [-1.2, 0.3], [-0.8, -0.2], [-1.1, -0.9], [-0.5, -0.8]]
+      .forEach(function (q) { g.lineTo(q[0] * s, q[1] * s); });
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(120, 40, 10, ' + (0.45 * k).toFixed(3) + ')'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, -s); g.lineTo(0, s * 1.5); g.stroke();
+    g.restore();
+  };
+
   var SEASONS = {
     // cherry blossom petals
     spring: function (host) {
-      var cols = ['255,183,207', '255,160,190', '255,210,225', '250,140,175'];
-      falling(host, 'sfx-spring', 34, function () {
-        return { vx: 22 + rnd() * 30, vy: 8 + rnd() * 14, sw: 1 + rnd() * 1.5, ph: rnd() * 6, amp: 18, r: rnd() * 6, spin: (rnd() - 0.5) * 3, s: 4 + rnd() * 4, c: cols[(rnd() * 4) | 0], f: rnd() * 6 };
-      }, function (g, p, t) {
-        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(t * 2 + p.f)) * 0.7 + 0.3);
-        g.fillStyle = 'rgba(' + p.c + ', 0.9)';
-        g.beginPath(); g.moveTo(0, -p.s);
-        g.bezierCurveTo(p.s * 0.9, -p.s * 0.6, p.s * 0.7, p.s * 0.7, 0, p.s);
-        g.bezierCurveTo(-p.s * 0.7, p.s * 0.7, -p.s * 0.9, -p.s * 0.6, 0, -p.s);
-        g.fill(); g.restore();
-      }, function (g, W) { var gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255, 190, 215, 0.16)'); gr.addColorStop(0.6, 'rgba(255, 190, 215, 0)'); return gr; });
+      falling(host, 'sfx-spring', 34, makePetal, paintPetal, function (g, W) { var gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255, 190, 215, 0.16)'); gr.addColorStop(0.6, 'rgba(255, 190, 215, 0)'); return gr; });
     },
     // a warm sun in the corner with slow rays, and a wave along the bottom
     summer: function (host) {
@@ -117,20 +134,7 @@
     },
     // leaves tumble across in orange, rust and gold
     autumn: function (host) {
-      var cols = ['250,70,22', '232,118,43', '194,65,12', '245,176,65', '180,83,9'];
-      falling(host, 'sfx-autumn', 46, function () {
-        return { vx: 26 + rnd() * 34, vy: 10 + rnd() * 16, sw: 0.8 + rnd() * 1.2, ph: rnd() * 6, amp: 24, r: rnd() * 6, spin: (rnd() - 0.5) * 2.4, s: 5 + rnd() * 4, c: cols[(rnd() * cols.length) | 0], f: rnd() * 6 };
-      }, function (g, p, t) {
-        var s = p.s;
-        g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(Math.cos(t * 1.6 + p.f) * 0.8 + 0.2 || 0.2, 1);   // the leaf turns over as it falls
-        g.fillStyle = 'rgba(' + p.c + ', 0.88)';
-        g.beginPath(); g.moveTo(0, -s * 1.3);
-        [[0.5, -0.8], [1.1, -0.9], [0.8, -0.2], [1.2, 0.3], [0.5, 0.4], [0.3, 1], [-0.3, 1], [-0.5, 0.4], [-1.2, 0.3], [-0.8, -0.2], [-1.1, -0.9], [-0.5, -0.8]]
-          .forEach(function (q) { g.lineTo(q[0] * s, q[1] * s); });
-        g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(120, 40, 10, 0.45)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, -s); g.lineTo(0, s * 1.5); g.stroke();
-        g.restore();
-      }, function (g, W) { var gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(250, 120, 50, 0.1)'); gr.addColorStop(1, 'rgba(250, 70, 22, 0.04)'); return gr; });
+      falling(host, 'sfx-autumn', 46, makeLeaf, paintLeaf, function (g, W) { var gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(250, 120, 50, 0.1)'); gr.addColorStop(1, 'rgba(250, 70, 22, 0.04)'); return gr; });
     },
     // snow falls and settles along the bottom edge
     winter: function (host) {
@@ -206,6 +210,58 @@
   };
   SEASONS.stars = function (host) { starSky(host, 'sfx-stars', false); };
 
+  /* ---------- header → fx_fall_on_page: the season's petals, leaves or snow also fall over the page, from the top of the
+     screen down to fx_fall_depth of it, fading out over the last third of the way — the same as the holiday snow ---------- */
+  var pageFall = function (season) {
+    if (!hdrEl || !hdrEl.hasAttribute('data-season-fall') || !{ spring: 1, autumn: 1, winter: 1 }[season]) return;
+    var depth = Math.max(0.1, Math.min(1, parseFloat(hdrEl.getAttribute('data-season-fall')) || 0.4));
+    var amount = Math.max(0, Math.min(1, parseFloat(hdrEl.getAttribute('data-season-fall-amount'))));
+    if (!(amount > 0)) return;
+    var c = document.createElement('canvas');
+    c.className = 'season-fall';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(c, document.body.firstChild);
+    var g = c.getContext('2d'), W = 0, H = 0, P = [], last = performance.now(), was = false;
+    var make = season === 'spring' ? makePetal : season === 'autumn' ? makeLeaf
+      : function () { return { s: 0.8 + rnd() * 2.2, vy: 21 + rnd() * 36, sw: 0.3 + rnd() * 0.9, ph: rnd() * 6, amp: 24, vx: 0, r: 0, spin: 0 }; };
+    var paint = season === 'spring' ? paintPetal : season === 'autumn' ? paintLeaf
+      : function (g2, p, t, a, dark) { g2.fillStyle = 'rgba(' + (dark ? '255,255,255' : '150,170,215') + ',' + ((dark ? 0.85 : 0.75) * a).toFixed(3) + ')'; g2.beginPath(); g2.arc(p.x, p.y, p.s, 0, 6.283); g2.fill(); };
+    var size = function () {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(130, Math.round((W * H) / 12000)) * amount);   // the same count as the holiday snow
+      while (P.length < n) { var p = make(); p.x = rnd() * W; p.y = rnd() * H * depth; P.push(p); }
+      P.length = n;
+    };
+    size();
+    window.addEventListener('resize', size);
+    var dark = isDark(), frames = 0;
+    var f = function (now) {
+      requestAnimationFrame(f);
+      var dt = Math.min(0.05, (now - last) / 1000), t = now / 1000;
+      last = now;
+      // while the holiday snow is falling (December), it already covers the page: the winter one steps aside
+      if (paused() || (season === 'winter' && root.hasAttribute('data-holiday-snow'))) { if (was) { g.clearRect(0, 0, W, H); was = false; } return; }
+      if (++frames % 60 === 0) dark = isDark();
+      g.clearRect(0, 0, W, H);
+      var floor = H * depth;
+      P.forEach(function (p) {
+        // down a little faster than in the header, so they reach the page; drifting and turning the same way
+        p.y += (season === 'winter' ? p.vy : p.vy * 2.2 + 12) * dt;
+        p.x += ((p.vx || 0) * 0.5 + Math.sin(t * p.sw + p.ph) * p.amp) * dt;
+        p.r += (p.spin || 0) * dt;
+        if (p.y > floor + 8) { p.y = -8; p.x = rnd() * W; }
+        p.x = around(p.x, -20, W + 20);
+        var a = depth >= 1 ? 1 : clamp01((floor - p.y) / (floor * 0.35));
+        if (a > 0) paint(g, p, t, a, dark);
+      });
+      was = true;
+    };
+    requestAnimationFrame(f);
+  };
+
   var footer = document.querySelector('.site-footer');
   if (footer && has('footstars')) starSky(footer, 'sfx-stars sfx-footer', true);
 
@@ -219,6 +275,7 @@
       header.classList.add('has-season');
       header.setAttribute('data-season-now', season);
       SEASONS[season](header);
+      pageFall(season);
     }
   }
 })();

@@ -375,6 +375,7 @@
   var snowAmount = H.snow_amount == null ? 1 : Math.max(0, Math.min(1, +H.snow_amount || 0));
   var snowDepth = H.snow_depth == null ? 1 : Math.max(0.1, Math.min(1, +H.snow_depth || 1));
   if (effects.snow) {
+    root.setAttribute('data-holiday-snow', '');   // the header seasons leave the page snow to this one
     var nf = Math.round(Math.min(130, Math.round((W * Hh) / 12000)) * snowAmount);
     for (var i = 0; i < nf; i++) {
       flakes.push({ x: Math.random() * W, y: Math.random() * Hh * snowDepth, r: Math.random() * 2.2 + 0.8,

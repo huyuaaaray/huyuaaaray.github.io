@@ -28,7 +28,7 @@
   {%- if site.effects.nav_scramble %} navscramble{% endif -%}
   {%- if site.effects.nav_flourish %} navfx{% endif -%}
   {%- if site.effects.scroll_skew %} skew{% endif -%}
-  {%- if site.effects.dot_grid %} dotgrid{% endif -%}
+  {%- if site.effects.dot_grid %}{% unless page.network and site.effects.dot_grid_home == false %} dotgrid{% endunless %}{% endif -%}
   {%- if site.effects.flow_border %} flowborder{% endif -%}
   {%- if site.effects.odometer %} odometer{% endif -%}
   {%- if site.effects.code_rain %} coderain{% endif -%}

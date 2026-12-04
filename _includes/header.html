@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main">{{ site.skip_link | default: "Skip to content" | escape }}</a>
 {%- comment %} header → fx: the seasons in the header (assets/js/seasons.js) {% endcomment %}
-<header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}" data-season-amount="{{ site.header.fx_amount | default: 1 }}"{% endif %}>
+<header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}" data-season-amount="{{ site.header.fx_amount | default: 1 }}"{% if site.header.fx_fall_on_page %} data-season-fall="{{ site.header.fx_fall_depth | default: 0.4 }}" data-season-fall-amount="{{ site.header.fx_fall_amount | default: 0.3 }}"{% endif %}{% endif %}>
   <div class="container header-inner">
     {%- comment %} header.show_name puts "Yu Hu" in the top-left corner; header.logo_in_footer moves the gator to the footer {% endcomment %}
     {%- if site.header.logo_in_footer %}

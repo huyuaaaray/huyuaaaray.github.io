@@ -103,7 +103,11 @@ header:
   show_name: true
   logo_in_footer: true
   logo_tip: "🐊 Go Gators!"
-  fx_amount: 0.4        # how much falls in the header (petals, leaves, snow): 1 = the full amount, 0.4 = 40% of it
+  fx_amount: 1          # how much falls in the header (petals, leaves, snow): 1 = the full amount, 0.4 = 40% of it
+  fx_fall_on_page: true # the petals, leaves and snow also fall out of the header down over the page, like the holiday snow
+                        # (not in summer; while the holiday snow is falling in December, it does this job)
+  fx_fall_depth: 0.4    # how far down the screen they fall before they fade away (1 = all the way), like holidays → snow_depth
+  fx_fall_amount: 0.3   # how many fall over the page (1 = the full amount), the same scale as holidays → snow_amount
   fx: auto              # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
                         # by the date in Gainesville), spring, summer, autumn, winter, or none
   height: 56            # the header's height in px
@@ -126,6 +130,8 @@ home:
 
   research:
     label: Research Interests
+    kicker: line          # the small title above the sentence: line (dark capitals with a thin line running on to the right)
+                          # or orange (small orange capitals)
     style: editorial      # editorial: like a quote in a magazine — no card frame, the sentence in italics, its words rising
                           # one by one, then a short orange line; repl: ">>> yu.research_interests" with the sentence typed out
     background: network   # behind the words: network (points drifting and linking up like neurons; click it to send a signal)
@@ -331,7 +337,7 @@ travel:
     color: ""                  # the plane's colour; "" = the same as the other icons
     glow: true                 # a soft glow that breathes around it
     glow_color: "#ff2bd6"      # the glow's colour (fluorescent pink)
-    glow_size: 30              # how far the glow reaches (px)
+    glow_size: 20              # how big the glow is (px): a soft halo about 2.6 times as wide behind the plane
     glow_seconds: 2.4          # one breath, in seconds
     hover_color: "#ff2bd6"     # the plane's colour under the mouse; "" = lavender like the other icons
     label: To the globe
@@ -882,6 +888,7 @@ effects:
   nav_flourish: false
   scroll_skew: false
   dot_grid: true
+  dot_grid_home: false     # the dot grid on the home page too (it shows there when the background network is off)
   flow_border: false
   odometer: false
   code_rain: true
@@ -1153,9 +1160,8 @@ eggs:
 holidays:
   enabled: true
   decorations: true
-  snow_amount: 0.12     # how much holiday snow falls over the page (1 = the full amount, 0 = none; 0.12 = 40% of the earlier 0.3,
-                        # the same share as header → fx_amount)
-  snow_depth: 0.45      # how far down the screen the snow falls before it melts away (1 = all the way)
+  snow_amount: 0.3      # how much holiday snow falls over the page (1 = the full amount, 0 = none)
+  snow_depth: 0.4       # how far down the screen the snow falls before it melts away (1 = all the way, 0.4 = 40% of the way)
   decorations_seconds: 10   # the holiday decorations (the snowman in the corner and the like) fade away after this many seconds; 0 = they stay
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }
   mlk_day:          { show: true, text: "Honoring Dr. Martin Luther King Jr. today.", effect: none }
