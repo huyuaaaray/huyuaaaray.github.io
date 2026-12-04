@@ -8650,6 +8650,19 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 .js .research-wrap.is-brush.is-visible:not(.words-in) .rbrush-layer.is-on { clip-path: inset(0 0 0 var(--bl)); transition: clip-path 0.85s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
 .js .research-wrap.is-brush.words-in .rbrush-txt { clip-path: inset(0 100% 0 0); }
 .js .research-wrap.is-brush.words-in.is-visible .rbrush-txt { clip-path: inset(0 -3% 0 0); transition: clip-path 1.4s cubic-bezier(0.55, 0, 0.25, 1) 0.9s; }
+/* (research → brush_layout: float) laid out like a big round block: the stroke stands on its own on the right — a set
+   width (--fw), a little gap from the right edge (--fr), sticking out a little above and below the card (--ov) */
+.rbrush.is-float { --fw: var(--fw-d, 380px); --fr: var(--fr-d, 10px); --ov: var(--ov-d, 30px); overflow: visible; }
+.rbrush.is-float .rbrush-shape { top: calc(-1 * var(--ov)); bottom: calc(-1 * var(--ov)); }
+.rbrush.is-float .rbrush-shape {
+  -webkit-mask: var(--m) right var(--fr) top 50% / var(--fw) 100% no-repeat;
+  mask: var(--m) right var(--fr) top 50% / var(--fw) 100% no-repeat;
+}
+.rbrush.is-float .rbrush-layer.is-on {
+  -webkit-mask: var(--m) right var(--fr) top 50% / var(--fw) calc(100% + 2 * var(--ov)) no-repeat;
+  mask: var(--m) right var(--fr) top 50% / var(--fw) calc(100% + 2 * var(--ov)) no-repeat;
+}
+.rbrush.is-float { --bl: max(0px, calc(100% - var(--fr) - var(--fw) - 30px)); }
 /* (research → brush_3d) the stroke moves in 3D: it is drawn above the grey words, with the white copy of the words
    riding inside it (assets/js/research-brush.js); the usual white layer is not needed then */
 .rbrush.is-3d { overflow: visible; }
@@ -8659,6 +8672,7 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 .rbrush-on3d .rbrush-n, .rbrush-on3d .rbrush-t { color: var(--on, #fff); }
 @media (max-width: 720px) {
   .rbrush { --px: var(--px-p, 20px); --sw: var(--sw-p, 60%); }
+  .rbrush.is-float { --fw: var(--fw-p, 220px); --fr: var(--fr-p, 0px); --ov: var(--ov-p, 24px); }
   .rbrush .rbrush-n { font-size: var(--tsp, 28px); }
   .rbrush .rbrush-t { font-size: var(--ssp, 18px); max-width: none; }
   .rbrush-layer { padding: 26px var(--px) 28px; }

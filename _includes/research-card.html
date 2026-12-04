@@ -1,7 +1,9 @@
 {%- comment %}
   The Research Interests card on the home page (home → research in _config.yml).
     style: brush     — the words run left to right in grey; where they pass into a dry-brush stroke of colour on the right
-                       they turn white (two copies of the words, the top one cut to the stroke's shape, images/research-brush.svg)
+                       they turn white (two copies of the words, the top one cut to the stroke's shape, images/research-brush.svg).
+                       brush_layout: float — the stroke stands on its own on the right (like a big round block), edge — against
+                       the card's right edge
            editorial — like a quote in a magazine: no frame, the sentence in italics, its words rising one by one, then a short orange line
            repl      — ">>> yu.research_interests" and the sentence typed out like the string it returns
     background: network — points drifting and linking up like neurons behind the words (assets/js/research-net.js); none
@@ -15,9 +17,10 @@
 {%- if rb.title_size %}; --ts: {{ rb.title_size }}px{% endif %}{% if rb.title_size_phone %}; --tsp: {{ rb.title_size_phone }}px{% endif %}
 {%- if rb.sentence_size %}; --ss: {{ rb.sentence_size }}px{% endif %}{% if rb.sentence_size_phone %}; --ssp: {{ rb.sentence_size_phone }}px{% endif %}
 {%- if rb.title_gap != nil %}; --gap: {{ rb.title_gap }}px{% endif %}
-{%- if rb.text_left != nil %}; --px-d: {{ rb.text_left }}px{% endif %}{% if rb.text_left_phone != nil %}; --px-p: {{ rb.text_left_phone }}px{% endif %}{% endcapture %}
+{%- if rb.text_left != nil %}; --px-d: {{ rb.text_left }}px{% endif %}{% if rb.text_left_phone != nil %}; --px-p: {{ rb.text_left_phone }}px{% endif %}
+{%- if rb.brush_layout == "float" %}; --fw-d: {{ rb.brush_float_width | default: 380 }}px; --fw-p: {{ rb.brush_float_width_phone | default: 220 }}px; --fr-d: {{ rb.brush_float_right | default: 10 }}px; --fr-p: {{ rb.brush_float_right_phone | default: 0 }}px; --ov-d: {{ rb.brush_float_overhang | default: 30 }}px; --ov-p: {{ rb.brush_float_overhang_phone | default: 24 }}px{% endif %}{% endcapture %}
 <div class="research-wrap is-brush{% if rb.words_in %} words-in{% endif %}" data-reveal>
-  <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" data-3d="{{ rb.brush_3d | default: 'none' }}" data-3d-tilt="{{ rb.brush_3d_tilt | default: 10 }}" data-3d-persp="{{ rb.brush_3d_perspective | default: 900 }}" data-3d-speed="{{ rb.brush_3d_speed | default: 1 }}" style="{{ rb_style | strip }}">
+  <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}{% if rb.brush_layout == "float" %} is-float{% endif %}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" data-3d="{{ rb.brush_3d | default: 'none' }}" data-3d-tilt="{{ rb.brush_3d_tilt | default: 10 }}" data-3d-persp="{{ rb.brush_3d_perspective | default: 900 }}" data-3d-speed="{{ rb.brush_3d_speed | default: 1 }}" style="{{ rb_style | strip }}">
     <div class="rbrush-shape" aria-hidden="true"></div>
     <div class="rbrush-txt">
       <div class="rbrush-layer is-base"><p class="rbrush-n">{{ rb.label | escape }}</p><p class="rbrush-t">{{ rb.text | escape }}</p></div>

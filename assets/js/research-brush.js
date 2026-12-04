@@ -1,6 +1,7 @@
 /* Home page, the Research Interests card as a dry-brush stroke (home → research → style: brush).
    The stroke's shape is images/research-brush.svg (brush_variant 0, not turned). Another brush_variant or a
    brush_rotate draws a new shape here, the same way that file was drawn.
+   brush_layout: float — the stroke stands on its own on the right and sticks out a little above and below (site.css).
    brush_3d (sway / mouse / both): the stroke moves in 3D — it sways slowly by itself and/or turns toward the mouse.
    The words inside the stroke stay white: a copy of the words rides inside the stroke (so the stroke cuts it to its
    shape) and is turned back by exactly the opposite of the stroke's turn, worked out each frame as a mapping from
@@ -62,14 +63,21 @@
   var T2 = function (x, y) { return [[1, 0, x], [0, 1, y], [0, 0, 1]]; };
   var css3 = function (h) { return 'matrix3d(' + [h[0][0], h[1][0], 0, h[2][0], h[0][1], h[1][1], 0, h[2][1], 0, 0, 1, 0, h[0][2], h[1][2], 0, h[2][2]].map(function (x) { return +x.toFixed(8); }).join(',') + ')'; };
 
-  var G = { W: 0, H: 0, cx: 0, cy: 0, sw: 0, sh: 0, tl: 0, tt: 0 };
-  var pct = function (name, dflt) { var x = parseFloat(getComputedStyle(card).getPropertyValue(name)); return isNaN(x) ? dflt : x; };
+  var G = { W: 0, H: 0, ox: 0, oy: 0, cx: 0, cy: 0, sw: 0, sh: 0, tl: 0, tt: 0 };
+  var num = function (name, dflt) { var x = parseFloat(getComputedStyle(card).getPropertyValue(name)); return isNaN(x) ? dflt : x; };
   var layout = function () {
-    var W = card.clientWidth, H = card.clientHeight, sw = W * pct('--sw', 38) / 100, sh = H * pct('--shh', 100) / 100;
-    G.W = W; G.H = H; G.sw = sw; G.sh = sh;
-    // the middle of the stroke: its box is placed like the mask (brush_x, brush_y), so turn it about that point
-    G.cx = (W - sw) * pct('--mxn', 1) + sw / 2; G.cy = (H - sh) * pct('--my', 50) / 100 + sh / 2;
-    G.tl = txt.offsetLeft; G.tt = txt.offsetTop;
+    // all in the stroke box's own frame (with brush_layout: float it sticks out above and below the card)
+    var W = shape.clientWidth, H = shape.clientHeight, sw, sh;
+    G.W = W; G.H = H; G.ox = shape.offsetLeft; G.oy = shape.offsetTop;
+    // the middle of the stroke: placed like the mask, so turn it about that point
+    if (card.classList.contains('is-float')) {
+      sw = num('--fw', 380); sh = H; G.cx = W - num('--fr', 10) - sw / 2; G.cy = H / 2;
+    } else {
+      sw = W * num('--sw', 38) / 100; sh = H * num('--shh', 100) / 100;
+      G.cx = (W - sw) * num('--mxn', 1) + sw / 2; G.cy = (H - sh) * num('--my', 50) / 100 + sh / 2;
+    }
+    G.sw = sw; G.sh = sh;
+    G.tl = txt.offsetLeft - G.ox; G.tt = txt.offsetTop - G.oy;
     copy.style.left = G.tl + 'px'; copy.style.top = G.tt + 'px';
     copy.style.width = txt.offsetWidth + 'px'; copy.style.height = txt.offsetHeight + 'px';
   };
@@ -89,7 +97,7 @@
     raf = 0;
     if (!seen || document.hidden) return;
     if (lite()) { still(); return; }
-    if (G.W !== card.clientWidth || G.H !== card.clientHeight) layout();
+    if (G.W !== shape.clientWidth || G.H !== shape.clientHeight) layout();
     ['x', 'y', 'l'].forEach(function (k) { cur[k] += (tgt[k] - cur[k]) * 0.09; });
     apply(now);
     if (SWAY || Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) + Math.abs(tgt.l - cur.l) > 0.002) raf = requestAnimationFrame(frame);
@@ -100,8 +108,8 @@
     var r = card.getBoundingClientRect(), pad = 80;
     if (e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad) {
       // turn toward the mouse, seen from the middle of the stroke, and come a little forward
-      tgt.x = Math.max(-1, Math.min(1, (e.clientX - r.left - G.cx) / (G.sw * 0.9)));
-      tgt.y = Math.max(-1, Math.min(1, (e.clientY - r.top - G.cy) / (G.sh * 1.2)));
+      tgt.x = Math.max(-1, Math.min(1, (e.clientX - r.left - G.ox - G.cx) / (G.sw * 0.9)));
+      tgt.y = Math.max(-1, Math.min(1, (e.clientY - r.top - G.oy - G.cy) / (G.sh * 1.2)));
       tgt.l = 1;
     } else { tgt.x = tgt.y = tgt.l = 0; }
     kick();

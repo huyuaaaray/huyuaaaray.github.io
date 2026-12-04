@@ -140,11 +140,20 @@ home:
     brush_text_color: "#ffffff"   # the words where they are inside the stroke
     sentence_color: dark  # the sentence outside the stroke: dark (dark grey), grey, ink (like the body text), slate (blue-grey),
                           # warm (warm grey); the title is the same colour as the other titles (About, News)
-    brush_width: 38       # the stroke's width, % of the card (brush_width_phone on phones)
+    brush_layout: float   # float: laid out like the big round block — the stroke stands on its own on the right, a set width, a
+                          # little gap from the right edge, sticking out a little above and below the card (brush_float_…);
+                          # edge: against the card's right edge, as tall as the card (brush_width, brush_height, brush_x, brush_y)
+    brush_float_width: 380        # (float) the stroke's width (px); brush_float_width_phone on phones
+    brush_float_width_phone: 220
+    brush_float_right: 10         # (float) the gap between it and the right edge (px); brush_float_right_phone on phones
+    brush_float_right_phone: 0
+    brush_float_overhang: 30      # (float) how far it sticks out above and below the card (px); …_phone on phones
+    brush_float_overhang_phone: 24
+    brush_width: 38       # (edge) the stroke's width, % of the card (brush_width_phone on phones)
     brush_width_phone: 60
-    brush_height: 100     # its height, % of the card
-    brush_x: 100          # where it sits: 100 = against the right edge, 0 = against the left
-    brush_y: 50           # 50 = the middle, 0 = the top, 100 = the bottom
+    brush_height: 100     # (edge) its height, % of the card
+    brush_x: 100          # (edge) where it sits: 100 = against the right edge, 0 = against the left
+    brush_y: 50           # (edge) 50 = the middle, 0 = the top, 100 = the bottom
     brush_rotate: 0       # turned by this many degrees
     brush_variant: 0      # 0 = the stroke in images/research-brush.svg; 1, 2, 3… = another stroke drawn the same way
     brush_3d: both        # the stroke moves in 3D: sway (sways slowly by itself), mouse (turns toward the mouse and comes a
@@ -153,14 +162,14 @@ home:
     brush_3d_tilt: 10     # the largest tilt (degrees)
     brush_3d_perspective: 900   # px; smaller = a stronger 3D look
     brush_3d_speed: 1     # how fast it sways (1 = normal)
-    card_height: 210      # the card's least height (px); 0 = as tall as the words need
+    card_height: 240      # the card's least height (px); 0 = as tall as the words need
     title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
     title_size_phone: 28
     sentence_size: 22.5   # the sentence (px); sentence_size_phone on phones
     sentence_size_phone: 18
     title_gap: 16         # the space between the title and the sentence (px)
-    text_left: 36         # how far the words start from the card's left edge (px); text_left_phone on phones
-    text_left_phone: 20
+    text_left: 0          # how far the words start from the card's left edge (px); text_left_phone on phones
+    text_left_phone: 0
     words_in: false       # false: the words are there from the start and only the stroke is brushed on;
                           # true: after the stroke, the words are drawn out left to right too
     background: none      # (editorial and repl styles) behind the words: network (points drifting and linking up like neurons)
