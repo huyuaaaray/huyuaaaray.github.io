@@ -8650,6 +8650,13 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 .js .research-wrap.is-brush.is-visible:not(.words-in) .rbrush-layer.is-on { clip-path: inset(0 0 0 var(--bl)); transition: clip-path 0.85s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
 .js .research-wrap.is-brush.words-in .rbrush-txt { clip-path: inset(0 100% 0 0); }
 .js .research-wrap.is-brush.words-in.is-visible .rbrush-txt { clip-path: inset(0 -3% 0 0); transition: clip-path 1.4s cubic-bezier(0.55, 0, 0.25, 1) 0.9s; }
+/* (research → brush_3d) the stroke moves in 3D: it is drawn above the grey words, with the white copy of the words
+   riding inside it (assets/js/research-brush.js); the usual white layer is not needed then */
+.rbrush.is-3d { overflow: visible; }
+.rbrush.is-3d .rbrush-shape { z-index: 2; transform-origin: 0 0; will-change: transform; }
+.rbrush.is-3d .rbrush-layer.is-on { display: none; }
+.rbrush-on3d { position: absolute; transform-origin: 0 0; min-height: 0; color: var(--on, #fff); pointer-events: none; }
+.rbrush-on3d .rbrush-n, .rbrush-on3d .rbrush-t { color: var(--on, #fff); }
 @media (max-width: 720px) {
   .rbrush { --px: var(--px-p, 20px); --sw: var(--sw-p, 60%); }
   .rbrush .rbrush-n { font-size: var(--tsp, 28px); }

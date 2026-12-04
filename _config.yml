@@ -147,6 +147,12 @@ home:
     brush_y: 50           # 50 = the middle, 0 = the top, 100 = the bottom
     brush_rotate: 0       # turned by this many degrees
     brush_variant: 0      # 0 = the stroke in images/research-brush.svg; 1, 2, 3… = another stroke drawn the same way
+    brush_3d: both        # the stroke moves in 3D: sway (sways slowly by itself), mouse (turns toward the mouse and comes a
+                          # little forward), both, or none. The words inside it stay white and in place. Off for "reduce
+                          # motion" and the header's "less motion"
+    brush_3d_tilt: 10     # the largest tilt (degrees)
+    brush_3d_perspective: 900   # px; smaller = a stronger 3D look
+    brush_3d_speed: 1     # how fast it sways (1 = normal)
     card_height: 210      # the card's least height (px); 0 = as tall as the words need
     title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
     title_size_phone: 28

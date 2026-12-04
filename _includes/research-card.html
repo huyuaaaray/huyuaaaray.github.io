@@ -17,7 +17,7 @@
 {%- if rb.title_gap != nil %}; --gap: {{ rb.title_gap }}px{% endif %}
 {%- if rb.text_left != nil %}; --px-d: {{ rb.text_left }}px{% endif %}{% if rb.text_left_phone != nil %}; --px-p: {{ rb.text_left_phone }}px{% endif %}{% endcapture %}
 <div class="research-wrap is-brush{% if rb.words_in %} words-in{% endif %}" data-reveal>
-  <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" style="{{ rb_style | strip }}">
+  <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" data-3d="{{ rb.brush_3d | default: 'none' }}" data-3d-tilt="{{ rb.brush_3d_tilt | default: 10 }}" data-3d-persp="{{ rb.brush_3d_perspective | default: 900 }}" data-3d-speed="{{ rb.brush_3d_speed | default: 1 }}" style="{{ rb_style | strip }}">
     <div class="rbrush-shape" aria-hidden="true"></div>
     <div class="rbrush-txt">
       <div class="rbrush-layer is-base"><p class="rbrush-n">{{ rb.label | escape }}</p><p class="rbrush-t">{{ rb.text | escape }}</p></div>
