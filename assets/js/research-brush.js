@@ -64,14 +64,23 @@
   var css3 = function (h) { return 'matrix3d(' + [h[0][0], h[1][0], 0, h[2][0], h[0][1], h[1][1], 0, h[2][1], 0, 0, 1, 0, h[0][2], h[1][2], 0, h[2][2]].map(function (x) { return +x.toFixed(8); }).join(',') + ')'; };
 
   var G = { W: 0, H: 0, ox: 0, oy: 0, cx: 0, cy: 0, sw: 0, sh: 0, tl: 0, tt: 0 };
+  // the stroke's length in px (it may be a min() of px and a share of the card): measured on a hidden probe
+  var probe = document.createElement('i');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:absolute;left:0;top:0;height:0;visibility:hidden;pointer-events:none;width:var(--fw)';
+  card.appendChild(probe);
   var num = function (name, dflt) { var x = parseFloat(getComputedStyle(card).getPropertyValue(name)); return isNaN(x) ? dflt : x; };
+  // what the layout depends on: when any of it changes (a new width, the card's height, the words re-wrapping once the
+  // fonts arrive), the stroke's middle and the white copy's place are worked out again
+  var sig = '', size = function () { return [shape.clientWidth, shape.clientHeight, shape.offsetTop, card.clientHeight, txt.offsetWidth, txt.offsetHeight, probe.offsetWidth].join(','); };
   var layout = function () {
+    sig = size();
     // all in the stroke box's own frame (with brush_layout: float it has its own height and may stick out of the card)
     var W = shape.clientWidth, H = shape.clientHeight, sw, sh;
     G.W = W; G.H = H; G.ox = shape.offsetLeft; G.oy = shape.offsetTop;
     // the middle of the stroke: placed like the mask, so turn it about that point
     if (card.classList.contains('is-float')) {
-      sw = num('--fw', 380); sh = H; G.cx = W - num('--fr', 10) - sw / 2; G.cy = H / 2;
+      sw = probe.offsetWidth || 380; sh = H; G.cx = W - num('--fr', 10) - sw / 2; G.cy = H / 2;
     } else {
       sw = W * num('--sw', 38) / 100; sh = H * num('--shh', 100) / 100;
       G.cx = (W - sw) * num('--mxn', 1) + sw / 2; G.cy = (H - sh) * num('--my', 50) / 100 + sh / 2;
@@ -97,7 +106,7 @@
     raf = 0;
     if (!seen || document.hidden) return;
     if (lite()) { still(); return; }
-    if (G.W !== shape.clientWidth || G.H !== shape.clientHeight) layout();
+    if (size() !== sig) layout();
     ['x', 'y', 'l'].forEach(function (k) { cur[k] += (tgt[k] - cur[k]) * 0.09; });
     apply(now);
     if (SWAY || Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) + Math.abs(tgt.l - cur.l) > 0.002) raf = requestAnimationFrame(frame);
@@ -118,6 +127,8 @@
   document.addEventListener('visibilitychange', kick);
   window.addEventListener('litechange', function () { if (lite()) still(); kick(); });
   window.addEventListener('resize', function () { layout(); kick(); });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { if (size() !== sig) { layout(); kick(); } }).observe(txt);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); kick(); });
   layout();
   kick();
 })();

@@ -146,11 +146,13 @@ home:
                           # brush_x, brush_y)
     brush_float_width: 430        # (float) the stroke's length, left to right (px); brush_float_width_phone on phones
     brush_float_width_phone: 170
-    brush_float_height: 210       # (float) the stroke's height (px); brush_float_height_phone on phones
+    brush_float_height: 190       # (float) the stroke's height (px); brush_float_height_phone on phones
     brush_float_height_phone: 138
     brush_float_right: 0          # (float) the gap between it and the right edge (px); brush_float_right_phone on phones
     brush_float_right_phone: 0
     brush_float_y: 0              # (float) moves it up (less than 0) or down (more than 0), px; 0 = centred on the card
+    brush_float_max: 45           # (float, not phones) at most this % of the card's width, so on narrower screens (tablets,
+                                  # a narrow window) the stroke gets shorter and never runs over the title
     brush_width: 38       # (edge) the stroke's width, % of the card (brush_width_phone on phones)
     brush_width_phone: 60
     brush_height: 100     # (edge) its height, % of the card
@@ -164,7 +166,8 @@ home:
     brush_3d_tilt: 10     # the largest tilt (degrees)
     brush_3d_perspective: 900   # px; smaller = a stronger 3D look
     brush_3d_speed: 1     # how fast it sways (1 = normal)
-    card_height: 230      # the card's least height (px); 0 = as tall as the words need
+    card_height: 320      # the card's least height (px); 0 = as tall as the words need; card_height_phone on phones
+    card_height_phone: 230
     title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
     title_size_phone: 28
     sentence_size: 22.5   # the sentence (px); sentence_size_phone on phones

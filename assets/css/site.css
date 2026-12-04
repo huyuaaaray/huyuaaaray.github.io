@@ -8653,7 +8653,8 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 /* (research → brush_layout: float) laid out like a big round block: the stroke stands on its own on the right — its own
    length (--fw) and height (--fh), a gap from the right edge (--fr), centred up and down on the card and moved by --fy;
    taller than the card, it sticks out above and below */
-.rbrush.is-float { --fw: var(--fw-d, 380px); --fh: var(--fh-d, 300px); --fr: var(--fr-d, 10px); overflow: visible; }
+/* (on narrower screens the length is capped at --fmax of the card's width, so it never runs over the title) */
+.rbrush.is-float { --fw: min(var(--fw-d, 380px), var(--fmax, 100%)); --fh: var(--fh-d, 300px); --fr: var(--fr-d, 10px); overflow: visible; }
 .rbrush.is-float .rbrush-shape { top: calc(50% - var(--fh) / 2 + var(--fy, 0px)); bottom: auto; height: var(--fh); }
 .rbrush.is-float .rbrush-shape {
   -webkit-mask: var(--m) right var(--fr) top 50% / var(--fw) 100% no-repeat;
@@ -8674,6 +8675,7 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 @media (max-width: 720px) {
   .rbrush { --px: var(--px-p, 20px); --sw: var(--sw-p, 60%); }
   .rbrush.is-float { --fw: var(--fw-p, 220px); --fh: var(--fh-p, 288px); --fr: var(--fr-p, 0px); }
+  .rbrush-layer.is-base { min-height: var(--chp, var(--ch, 0px)); }
   .rbrush .rbrush-n { font-size: var(--tsp, 28px); }
   .rbrush .rbrush-t { font-size: var(--ssp, 18px); max-width: none; }
   .rbrush-layer { padding: 26px var(--px) 28px; }
