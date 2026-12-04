@@ -8605,3 +8605,53 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 /* the plane flies above the page content (so it doesn't vanish behind the photos) but below the header */
 .tfx-plane { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
 
+
+
+/* =========================================================
+   Research Interests as a dry-brush stroke (home → research → style: brush)
+   The words run left to right in grey; where they pass into the stroke of colour on the right they turn white.
+   There are two copies of the words on top of each other: the top one, in the colour for inside the stroke, is cut to
+   the same shape as the stroke (the same mask, images/research-brush.svg, in the same place and size).
+   ========================================================= */
+.rbrush { --px: 32px; --gt: #4b4e56; --sw: var(--sw-d, 38%); position: relative; overflow: hidden; }
+/* the stroke's shape (relative to this file, so it works whatever the site's base path) */
+.rbrush { --m: url("../../images/research-brush.svg"); }
+:root[data-theme="dark"] .rbrush { --gt: #c6cad3; }
+.rbrush.tc-grey { --gt: #6c6f77; } :root[data-theme="dark"] .rbrush.tc-grey { --gt: #a3a7b1; }
+.rbrush.tc-slate { --gt: #56627a; } :root[data-theme="dark"] .rbrush.tc-slate { --gt: #a3b0c8; }
+.rbrush.tc-warm { --gt: #77706b; } :root[data-theme="dark"] .rbrush.tc-warm { --gt: #b8b0a8; }
+.rbrush.tc-ink { --gt: var(--text); }
+.rbrush-shape,
+.rbrush-layer.is-on {
+  -webkit-mask: var(--m) var(--mx, 100%) var(--my, 50%) / var(--sw) var(--shh, 100%) no-repeat;
+  mask: var(--m) var(--mx, 100%) var(--my, 50%) / var(--sw) var(--shh, 100%) no-repeat;
+}
+.rbrush-shape { position: absolute; inset: 0; background: var(--c); pointer-events: none; }
+.rbrush-txt { position: relative; z-index: 1; }
+.rbrush-layer { display: flex; flex-direction: column; justify-content: center; padding: 32px var(--px) 34px; }
+.rbrush-layer.is-base { min-height: var(--ch, 0px); color: var(--gt); }
+.rbrush-layer.is-on { position: absolute; inset: 0; color: var(--on, #fff); pointer-events: none; }
+.rbrush .rbrush-n {
+  display: block; margin: 0;
+  font: 800 clamp(32px, 3.3vw, 46px)/1.04 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+  letter-spacing: -0.032em; white-space: nowrap;
+}
+.rbrush-layer.is-base .rbrush-n { color: var(--text); }   /* the same colour as the other titles */
+.rbrush .rbrush-t { display: block; margin: 16px 0 0; max-width: 46em; font: 400 21.5px/1.5 var(--serif); }
+/* both copies must break their lines in the same places (paragraphs elsewhere get text-wrap: pretty) */
+.rbrush .rbrush-n, .rbrush .rbrush-t { text-wrap: pretty; hyphens: none; }
+/* coming in: the stroke is brushed on, then the words are drawn out left to right */
+.js .research-wrap.is-brush .rbrush-shape { clip-path: inset(0 100% 0 40%); }
+.js .research-wrap.is-brush .rbrush-txt { clip-path: inset(0 100% 0 0); }
+.js .research-wrap.is-brush.is-visible .rbrush-shape { clip-path: inset(0 0 0 0); transition: clip-path 0.8s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
+.js .research-wrap.is-brush.is-visible .rbrush-txt { clip-path: inset(0 -3% 0 0); transition: clip-path 1.4s cubic-bezier(0.55, 0, 0.25, 1) 0.9s; }
+@media (max-width: 720px) {
+  .rbrush { --px: 20px; --sw: var(--sw-p, 60%); }
+  .rbrush .rbrush-n { font-size: 28px; }
+  .rbrush .rbrush-t { font-size: 18px; max-width: none; }
+  .rbrush-layer { padding: 26px var(--px) 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .research-wrap.is-brush .rbrush-shape,
+  .js .research-wrap.is-brush .rbrush-txt { clip-path: none; transition: none; }
+}

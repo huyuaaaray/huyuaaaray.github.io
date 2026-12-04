@@ -374,7 +374,29 @@
   // holidays → snow_amount (1 = the full amount) and snow_depth (how far down the screen it falls before it melts away)
   var snowAmount = H.snow_amount == null ? 1 : Math.max(0, Math.min(1, +H.snow_amount || 0));
   var snowDepth = H.snow_depth == null ? 1 : Math.max(0.1, Math.min(1, +H.snow_depth || 1));
-  if (effects.snow) {
+  // holidays → snow_in_header: the snow stays inside the header (its own layer there, under the header's wavy edge)
+  var snowHdr = H.snow_in_header === true ? document.querySelector('.site-header') : null, hctx = null, HW = 0, HH = 0;
+  if (effects.snow && snowHdr) {
+    var hwrap = document.createElement('div'), hcan = document.createElement('canvas');
+    hwrap.className = 'sfx sfx-holiday-snow';
+    hwrap.setAttribute('aria-hidden', 'true');
+    hwrap.appendChild(hcan);
+    snowHdr.insertBefore(hwrap, snowHdr.firstChild);
+    hctx = hcan.getContext('2d');
+    var hresize = function () {
+      HW = snowHdr.clientWidth; HH = snowHdr.clientHeight;
+      hcan.width = Math.round(HW * dpr); hcan.height = Math.round(HH * dpr);
+      hcan.style.width = HW + 'px'; hcan.style.height = HH + 'px';
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    hresize();
+    window.addEventListener('resize', hresize);
+    var hn = Math.round(Math.min(90, HW / 14) * snowAmount);
+    for (var hi = 0; hi < hn; hi++) {
+      flakes.push({ x: Math.random() * HW, y: Math.random() * HH, r: Math.random() * 1.8 + 0.7,
+                    vy: (Math.random() * 0.6 + 0.35) * 0.45, sway: Math.random() * Math.PI * 2, sp: Math.random() * 0.015 + 0.005 });
+    }
+  } else if (effects.snow) {
     root.setAttribute('data-holiday-snow', '');   // the header seasons leave the page snow to this one
     var nf = Math.round(Math.min(130, Math.round((W * Hh) / 12000)) * snowAmount);
     for (var i = 0; i < nf; i++) {
@@ -420,15 +442,18 @@
     raf = null;
     ctx.clearRect(0, 0, W, Hh);
     if (flakes.length) {
-      var flakeRGB = dark() ? '255,255,255' : '150,170,215', flakeA = dark() ? 0.85 : 0.75, floor = Hh * snowDepth;
+      var flakeRGB = dark() ? '255,255,255' : '150,170,215', flakeA = dark() ? 0.85 : 0.75;
+      // in the header: its own canvas, its own width and height
+      var fc = hctx || ctx, FW = hctx ? HW : W, floor = hctx ? HH : Hh * snowDepth;
+      if (hctx) hctx.clearRect(0, 0, HW, HH);
       flakes.forEach(function (f) {
-        f.sway += f.sp; f.y += f.vy; f.x += Math.sin(f.sway) * 0.4;
-        if (f.y > floor + 5) { f.y = -5; f.x = Math.random() * W; }
-        // the flakes fade out over the last third of the way down, so they melt before reaching the page below
-        var fade = snowDepth >= 1 ? 1 : Math.max(0, Math.min(1, (floor - f.y) / (floor * 0.35)));
+        f.sway += f.sp; f.y += f.vy; f.x += Math.sin(f.sway) * (hctx ? 0.25 : 0.4);
+        if (f.y > floor + 5) { f.y = -5; f.x = Math.random() * FW; }
+        // on the page the flakes fade out over the last third of the way down, so they melt before reaching the page below
+        var fade = hctx || snowDepth >= 1 ? 1 : Math.max(0, Math.min(1, (floor - f.y) / (floor * 0.35)));
         if (fade <= 0) return;
-        ctx.fillStyle = 'rgba(' + flakeRGB + ',' + (flakeA * fade).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        fc.fillStyle = 'rgba(' + flakeRGB + ',' + (flakeA * fade).toFixed(3) + ')';
+        fc.beginPath(); fc.arc(f.x, f.y, f.r, 0, Math.PI * 2); fc.fill();
       });
     }
     if (drops.length) {
@@ -495,7 +520,7 @@
   start();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
   window.addEventListener('litechange', function () {
-    if (isLite()) { if (raf) cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, W, Hh); }
+    if (isLite()) { if (raf) cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, W, Hh); if (hctx) hctx.clearRect(0, 0, HW, HH); }
     else start();
   });
 })();

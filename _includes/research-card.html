@@ -1,13 +1,27 @@
 {%- comment %}
   The Research Interests card on the home page (home → research in _config.yml).
-    style: editorial — like a quote in a magazine: no frame, the sentence in italics, its words rising one by one, then a short orange line
+    style: brush     — the words run left to right in grey; where they pass into a dry-brush stroke of colour on the right
+                       they turn white (two copies of the words, the top one cut to the stroke's shape, images/research-brush.svg)
+           editorial — like a quote in a magazine: no frame, the sentence in italics, its words rising one by one, then a short orange line
            repl      — ">>> yu.research_interests" and the sentence typed out like the string it returns
     background: network — points drifting and linking up like neurons behind the words (assets/js/research-net.js); none
 {% endcomment %}
 {%- assign h = site.home -%}
 {%- assign r_style = h.research.style | default: "repl" -%}
 {%- assign r_bg = h.research.background | default: "none" -%}
-{%- if r_style == "editorial" %}
+{%- if r_style == "brush" %}
+{%- assign rb = h.research %}
+{%- capture rb_style %}--c: {{ rb.brush_color | default: '#003087' }}; --on: {{ rb.brush_text_color | default: '#ffffff' }}; --sw-d: {{ rb.brush_width | default: 38 }}%; --sw-p: {{ rb.brush_width_phone | default: 60 }}%; --shh: {{ rb.brush_height | default: 100 }}%; --mx: {{ rb.brush_x | default: 100 }}%; --my: {{ rb.brush_y | default: 50 }}%; --ch: {{ rb.card_height | default: 0 }}px{% endcapture %}
+<div class="research-wrap is-brush" data-reveal>
+  <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" style="{{ rb_style | strip }}">
+    <div class="rbrush-shape" aria-hidden="true"></div>
+    <div class="rbrush-txt">
+      <div class="rbrush-layer is-base"><p class="rbrush-n">{{ rb.label | escape }}</p><p class="rbrush-t">{{ rb.text | escape }}</p></div>
+      <div class="rbrush-layer is-on" aria-hidden="true"><span class="rbrush-n">{{ rb.label | escape }}</span><span class="rbrush-t">{{ rb.text | escape }}</span></div>
+    </div>
+  </div>
+</div>
+{%- elsif r_style == "editorial" %}
 <div class="research-wrap is-editorial" data-reveal>
   <div class="research-banner is-editorial{% if r_bg == 'network' %} has-net{% endif %}">
     {%- if r_bg == "network" %}

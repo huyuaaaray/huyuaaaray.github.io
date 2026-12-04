@@ -106,7 +106,7 @@ header:
   fx_amount: 1          # how much falls in the header (petals, leaves, snow): 1 = the full amount, 0.4 = 40% of it
   fx_fall_on_page: true # the petals, leaves and snow also fall out of the header down over the page, like the holiday snow
                         # (not in summer; while the holiday snow is falling in December, it does this job)
-  fx_fall_depth: 0.4    # how far down the screen they fall before they fade away (1 = all the way), like holidays → snow_depth
+  fx_fall_depth: 0.3    # how far down the screen they fall before they fade away (1 = all the way, 0.3 = 30% of the way)
   fx_fall_amount: 0.3   # how many fall over the page (1 = the full amount), the same scale as holidays → snow_amount
   fx: auto              # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
                         # by the date in Gainesville), spring, summer, autumn, winter, or none
@@ -132,9 +132,23 @@ home:
     label: Research Interests
     kicker: line          # the small title above the sentence: line (dark capitals with a thin line running on to the right)
                           # or orange (small orange capitals)
-    style: editorial      # editorial: like a quote in a magazine — no card frame, the sentence in italics, its words rising
-                          # one by one, then a short orange line; repl: ">>> yu.research_interests" with the sentence typed out
-    background: network   # behind the words: network (points drifting and linking up like neurons; click it to send a signal)
+    style: brush          # brush: the words run left to right in grey and turn white where they pass into a dry-brush stroke
+                          # of colour on the right (the settings below); editorial: like a quote in a magazine — no card frame,
+                          # the sentence in italics, its words rising one by one, then a short orange line;
+                          # repl: ">>> yu.research_interests" with the sentence typed out
+    brush_color: "#003087"     # the stroke's colour (Pantone 287 C)
+    brush_text_color: "#ffffff"   # the words where they are inside the stroke
+    sentence_color: dark  # the sentence outside the stroke: dark (dark grey), grey, ink (like the body text), slate (blue-grey),
+                          # warm (warm grey); the title is the same colour as the other titles (About, News)
+    brush_width: 38       # the stroke's width, % of the card (brush_width_phone on phones)
+    brush_width_phone: 60
+    brush_height: 100     # its height, % of the card
+    brush_x: 100          # where it sits: 100 = against the right edge, 0 = against the left
+    brush_y: 50           # 50 = the middle, 0 = the top, 100 = the bottom
+    brush_rotate: 0       # turned by this many degrees
+    brush_variant: 0      # 0 = the stroke in images/research-brush.svg; 1, 2, 3… = another stroke drawn the same way
+    card_height: 260      # the card's least height (px); 0 = as tall as the words need
+    background: none      # (editorial and repl styles) behind the words: network (points drifting and linking up like neurons)
                           # or none
     label_style: repl     # (repl style only) the label line as a Python prompt
     repl: "yu.research_interests"
@@ -1160,8 +1174,10 @@ eggs:
 holidays:
   enabled: true
   decorations: true
-  snow_amount: 0.3      # how much holiday snow falls over the page (1 = the full amount, 0 = none)
-  snow_depth: 0.4       # how far down the screen the snow falls before it melts away (1 = all the way, 0.4 = 40% of the way)
+  snow_in_header: true  # true: the holiday snow stays inside the header and doesn't fall onto the page (the header seasons'
+                        # snow, header → fx_fall_on_page, still falls onto the page); false: it falls over the page as below
+  snow_amount: 0.3      # how much holiday snow there is (1 = the full amount, 0 = none)
+  snow_depth: 0.4       # (snow_in_header: false only) how far down the screen it falls before it melts away (1 = all the way)
   decorations_seconds: 10   # the holiday decorations (the snowman in the corner and the like) fade away after this many seconds; 0 = they stay
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }
   mlk_day:          { show: true, text: "Honoring Dr. Martin Luther King Jr. today.", effect: none }
