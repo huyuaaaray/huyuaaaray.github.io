@@ -1,7 +1,7 @@
 /* Home page, the Research Interests card as a dry-brush stroke (home → research → style: brush).
    The stroke's shape is images/research-brush.svg (brush_variant 0, not turned). Another brush_variant or a
    brush_rotate draws a new shape here, the same way that file was drawn.
-   brush_layout: float — the stroke stands on its own on the right and sticks out a little above and below (site.css).
+   brush_layout: float — the stroke stands on its own on the right, with its own length and height (site.css).
    brush_3d (sway / mouse / both): the stroke moves in 3D — it sways slowly by itself and/or turns toward the mouse.
    The words inside the stroke stay white: a copy of the words rides inside the stroke (so the stroke cuts it to its
    shape) and is turned back by exactly the opposite of the stroke's turn, worked out each frame as a mapping from
@@ -66,7 +66,7 @@
   var G = { W: 0, H: 0, ox: 0, oy: 0, cx: 0, cy: 0, sw: 0, sh: 0, tl: 0, tt: 0 };
   var num = function (name, dflt) { var x = parseFloat(getComputedStyle(card).getPropertyValue(name)); return isNaN(x) ? dflt : x; };
   var layout = function () {
-    // all in the stroke box's own frame (with brush_layout: float it sticks out above and below the card)
+    // all in the stroke box's own frame (with brush_layout: float it has its own height and may stick out of the card)
     var W = shape.clientWidth, H = shape.clientHeight, sw, sh;
     G.W = W; G.H = H; G.ox = shape.offsetLeft; G.oy = shape.offsetTop;
     // the middle of the stroke: placed like the mask, so turn it about that point

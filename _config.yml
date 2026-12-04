@@ -140,15 +140,17 @@ home:
     brush_text_color: "#ffffff"   # the words where they are inside the stroke
     sentence_color: dark  # the sentence outside the stroke: dark (dark grey), grey, ink (like the body text), slate (blue-grey),
                           # warm (warm grey); the title is the same colour as the other titles (About, News)
-    brush_layout: float   # float: laid out like the big round block — the stroke stands on its own on the right, a set width, a
-                          # little gap from the right edge, sticking out a little above and below the card (brush_float_…);
-                          # edge: against the card's right edge, as tall as the card (brush_width, brush_height, brush_x, brush_y)
-    brush_float_width: 380        # (float) the stroke's width (px); brush_float_width_phone on phones
-    brush_float_width_phone: 220
-    brush_float_right: 10         # (float) the gap between it and the right edge (px); brush_float_right_phone on phones
+    brush_layout: float   # float: laid out like the big round block — the stroke stands on its own on the right with its own
+                          # length and height, centred up and down on the card (brush_float_…; taller than the card = it
+                          # sticks out above and below); edge: against the card's right edge (brush_width, brush_height,
+                          # brush_x, brush_y)
+    brush_float_width: 430        # (float) the stroke's length, left to right (px); brush_float_width_phone on phones
+    brush_float_width_phone: 170
+    brush_float_height: 210       # (float) the stroke's height (px); brush_float_height_phone on phones
+    brush_float_height_phone: 138
+    brush_float_right: 0          # (float) the gap between it and the right edge (px); brush_float_right_phone on phones
     brush_float_right_phone: 0
-    brush_float_overhang: 30      # (float) how far it sticks out above and below the card (px); …_phone on phones
-    brush_float_overhang_phone: 24
+    brush_float_y: 0              # (float) moves it up (less than 0) or down (more than 0), px; 0 = centred on the card
     brush_width: 38       # (edge) the stroke's width, % of the card (brush_width_phone on phones)
     brush_width_phone: 60
     brush_height: 100     # (edge) its height, % of the card
@@ -162,7 +164,7 @@ home:
     brush_3d_tilt: 10     # the largest tilt (degrees)
     brush_3d_perspective: 900   # px; smaller = a stronger 3D look
     brush_3d_speed: 1     # how fast it sways (1 = normal)
-    card_height: 240      # the card's least height (px); 0 = as tall as the words need
+    card_height: 230      # the card's least height (px); 0 = as tall as the words need
     title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
     title_size_phone: 28
     sentence_size: 22.5   # the sentence (px); sentence_size_phone on phones
@@ -263,7 +265,7 @@ home:
     - number: 3
       suffix: "+"
       label: years in clinical AI
-    - number: 3
+    - number: 5
       label: clinical programs on my LLM platform
   photo_back:
     title: Hi, I'm Yu.
