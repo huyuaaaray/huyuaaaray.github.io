@@ -147,7 +147,16 @@ home:
     brush_y: 50           # 50 = the middle, 0 = the top, 100 = the bottom
     brush_rotate: 0       # turned by this many degrees
     brush_variant: 0      # 0 = the stroke in images/research-brush.svg; 1, 2, 3… = another stroke drawn the same way
-    card_height: 260      # the card's least height (px); 0 = as tall as the words need
+    card_height: 210      # the card's least height (px); 0 = as tall as the words need
+    title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
+    title_size_phone: 28
+    sentence_size: 22.5   # the sentence (px); sentence_size_phone on phones
+    sentence_size_phone: 18
+    title_gap: 16         # the space between the title and the sentence (px)
+    text_left: 36         # how far the words start from the card's left edge (px); text_left_phone on phones
+    text_left_phone: 20
+    words_in: false       # false: the words are there from the start and only the stroke is brushed on;
+                          # true: after the stroke, the words are drawn out left to right too
     background: none      # (editorial and repl styles) behind the words: network (points drifting and linking up like neurons)
                           # or none
     label_style: repl     # (repl style only) the label line as a Python prompt

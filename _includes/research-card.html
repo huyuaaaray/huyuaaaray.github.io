@@ -11,8 +11,12 @@
 {%- assign r_bg = h.research.background | default: "none" -%}
 {%- if r_style == "brush" %}
 {%- assign rb = h.research %}
-{%- capture rb_style %}--c: {{ rb.brush_color | default: '#003087' }}; --on: {{ rb.brush_text_color | default: '#ffffff' }}; --sw-d: {{ rb.brush_width | default: 38 }}%; --sw-p: {{ rb.brush_width_phone | default: 60 }}%; --shh: {{ rb.brush_height | default: 100 }}%; --mx: {{ rb.brush_x | default: 100 }}%; --my: {{ rb.brush_y | default: 50 }}%; --ch: {{ rb.card_height | default: 0 }}px{% endcapture %}
-<div class="research-wrap is-brush" data-reveal>
+{%- capture rb_style %}--c: {{ rb.brush_color | default: '#003087' }}; --on: {{ rb.brush_text_color | default: '#ffffff' }}; --sw-d: {{ rb.brush_width | default: 38 }}%; --sw-p: {{ rb.brush_width_phone | default: 60 }}%; --shh: {{ rb.brush_height | default: 100 }}%; --mx: {{ rb.brush_x | default: 100 }}%; --mxn: {{ rb.brush_x | default: 100 | divided_by: 100.0 }}; --my: {{ rb.brush_y | default: 50 }}%; --ch: {{ rb.card_height | default: 0 }}px
+{%- if rb.title_size %}; --ts: {{ rb.title_size }}px{% endif %}{% if rb.title_size_phone %}; --tsp: {{ rb.title_size_phone }}px{% endif %}
+{%- if rb.sentence_size %}; --ss: {{ rb.sentence_size }}px{% endif %}{% if rb.sentence_size_phone %}; --ssp: {{ rb.sentence_size_phone }}px{% endif %}
+{%- if rb.title_gap != nil %}; --gap: {{ rb.title_gap }}px{% endif %}
+{%- if rb.text_left != nil %}; --px-d: {{ rb.text_left }}px{% endif %}{% if rb.text_left_phone != nil %}; --px-p: {{ rb.text_left_phone }}px{% endif %}{% endcapture %}
+<div class="research-wrap is-brush{% if rb.words_in %} words-in{% endif %}" data-reveal>
   <div class="rbrush tc-{{ rb.sentence_color | default: 'dark' }}" data-brush-variant="{{ rb.brush_variant | default: 0 }}" data-brush-rotate="{{ rb.brush_rotate | default: 0 }}" style="{{ rb_style | strip }}">
     <div class="rbrush-shape" aria-hidden="true"></div>
     <div class="rbrush-txt">

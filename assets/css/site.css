@@ -8613,7 +8613,7 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
    There are two copies of the words on top of each other: the top one, in the colour for inside the stroke, is cut to
    the same shape as the stroke (the same mask, images/research-brush.svg, in the same place and size).
    ========================================================= */
-.rbrush { --px: 32px; --gt: #4b4e56; --sw: var(--sw-d, 38%); position: relative; overflow: hidden; }
+.rbrush { --px: var(--px-d, 32px); --gt: #4b4e56; --sw: var(--sw-d, 38%); position: relative; overflow: hidden; }
 /* the stroke's shape (relative to this file, so it works whatever the site's base path) */
 .rbrush { --m: url("../../images/research-brush.svg"); }
 :root[data-theme="dark"] .rbrush { --gt: #c6cad3; }
@@ -8633,25 +8633,31 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
 .rbrush-layer.is-on { position: absolute; inset: 0; color: var(--on, #fff); pointer-events: none; }
 .rbrush .rbrush-n {
   display: block; margin: 0;
-  font: 800 clamp(32px, 3.3vw, 46px)/1.04 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+  font: 800 var(--ts, clamp(32px, 3.3vw, 46px))/1.04 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
   letter-spacing: -0.032em; white-space: nowrap;
 }
 .rbrush-layer.is-base .rbrush-n { color: var(--text); }   /* the same colour as the other titles */
-.rbrush .rbrush-t { display: block; margin: 16px 0 0; max-width: 46em; font: 400 21.5px/1.5 var(--serif); }
+.rbrush .rbrush-t { display: block; margin: var(--gap, 16px) 0 0; max-width: 46em; font: 400 var(--ss, 21.5px)/1.5 var(--serif); }
 /* both copies must break their lines in the same places (paragraphs elsewhere get text-wrap: pretty) */
 .rbrush .rbrush-n, .rbrush .rbrush-t { text-wrap: pretty; hyphens: none; }
-/* coming in: the stroke is brushed on, then the words are drawn out left to right */
-.js .research-wrap.is-brush .rbrush-shape { clip-path: inset(0 100% 0 40%); }
-.js .research-wrap.is-brush .rbrush-txt { clip-path: inset(0 100% 0 0); }
-.js .research-wrap.is-brush.is-visible .rbrush-shape { clip-path: inset(0 0 0 0); transition: clip-path 0.8s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
-.js .research-wrap.is-brush.is-visible .rbrush-txt { clip-path: inset(0 -3% 0 0); transition: clip-path 1.4s cubic-bezier(0.55, 0, 0.25, 1) 0.9s; }
+/* coming in: the stroke is brushed on from its left end to the right; the white words in it come with it.
+   The words outside it are there from the start (research → words_in: true draws them out left to right as well).
+   --bl is where the stroke starts across the card (from its width and brush_x), a little before it */
+.rbrush { --bl: max(0%, calc((100% - var(--sw)) * var(--mxn, 1) - 8%)); }
+.js .research-wrap.is-brush .rbrush-shape,
+.js .research-wrap.is-brush:not(.words-in) .rbrush-layer.is-on { clip-path: inset(0 calc(100% - var(--bl)) 0 var(--bl)); }
+.js .research-wrap.is-brush.is-visible .rbrush-shape,
+.js .research-wrap.is-brush.is-visible:not(.words-in) .rbrush-layer.is-on { clip-path: inset(0 0 0 var(--bl)); transition: clip-path 0.85s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
+.js .research-wrap.is-brush.words-in .rbrush-txt { clip-path: inset(0 100% 0 0); }
+.js .research-wrap.is-brush.words-in.is-visible .rbrush-txt { clip-path: inset(0 -3% 0 0); transition: clip-path 1.4s cubic-bezier(0.55, 0, 0.25, 1) 0.9s; }
 @media (max-width: 720px) {
-  .rbrush { --px: 20px; --sw: var(--sw-p, 60%); }
-  .rbrush .rbrush-n { font-size: 28px; }
-  .rbrush .rbrush-t { font-size: 18px; max-width: none; }
+  .rbrush { --px: var(--px-p, 20px); --sw: var(--sw-p, 60%); }
+  .rbrush .rbrush-n { font-size: var(--tsp, 28px); }
+  .rbrush .rbrush-t { font-size: var(--ssp, 18px); max-width: none; }
   .rbrush-layer { padding: 26px var(--px) 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .research-wrap.is-brush .rbrush-shape,
-  .js .research-wrap.is-brush .rbrush-txt { clip-path: none; transition: none; }
+  .js .research-wrap.is-brush .rbrush-layer.is-on,
+  .js .research-wrap.is-brush .rbrush-txt { clip-path: none !important; transition: none !important; }
 }
