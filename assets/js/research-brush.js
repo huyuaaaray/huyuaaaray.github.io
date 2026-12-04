@@ -75,9 +75,15 @@
   var sig = '', size = function () { return [shape.clientWidth, shape.clientHeight, shape.offsetTop, card.clientHeight, txt.offsetWidth, txt.offsetHeight, probe.offsetWidth].join(','); };
   var layout = function () {
     sig = size();
-    // all in the stroke box's own frame (with brush_layout: float it has its own height and may stick out of the card)
-    var W = shape.clientWidth, H = shape.clientHeight, sw, sh;
-    G.W = W; G.H = H; G.ox = shape.offsetLeft; G.oy = shape.offsetTop;
+    // all in the stroke box's own frame (with brush_layout: float it has its own height and may stick out of the card).
+    // Measured with the stroke's turn taken off for a moment, to the fraction of a pixel (a box centred on an odd height
+    // sits on a half pixel, which offsetTop would round), and with any scaling of the page divided out
+    var was = shape.style.transform; shape.style.transform = 'none';
+    var cr = card.getBoundingClientRect(), sr = shape.getBoundingClientRect(), xr = txt.getBoundingClientRect();
+    shape.style.transform = was;
+    var k = card.offsetWidth ? cr.width / card.offsetWidth : 1; if (!k) k = 1;
+    var W = sr.width / k, H = sr.height / k, sw, sh;
+    G.W = W; G.H = H; G.ox = (sr.left - cr.left) / k; G.oy = (sr.top - cr.top) / k;
     // the middle of the stroke: placed like the mask, so turn it about that point
     if (card.classList.contains('is-float')) {
       sw = probe.offsetWidth || 380; sh = H; G.cx = W - num('--fr', 10) - sw / 2; G.cy = H / 2;
@@ -86,9 +92,9 @@
       G.cx = (W - sw) * num('--mxn', 1) + sw / 2; G.cy = (H - sh) * num('--my', 50) / 100 + sh / 2;
     }
     G.sw = sw; G.sh = sh;
-    G.tl = txt.offsetLeft - G.ox; G.tt = txt.offsetTop - G.oy;
+    G.tl = (xr.left - sr.left) / k; G.tt = (xr.top - sr.top) / k;
     copy.style.left = G.tl + 'px'; copy.style.top = G.tt + 'px';
-    copy.style.width = txt.offsetWidth + 'px'; copy.style.height = txt.offsetHeight + 'px';
+    copy.style.width = xr.width / k + 'px'; copy.style.height = xr.height / k + 'px';
   };
   var tgt = { x: 0, y: 0, l: 0 }, cur = { x: 0, y: 0, l: 0 }, raf = 0, t0 = performance.now(), seen = true;
   var lite = function () { return root.classList.contains('lite'); };

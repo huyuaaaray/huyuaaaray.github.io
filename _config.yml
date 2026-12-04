@@ -166,7 +166,7 @@ home:
     brush_3d_tilt: 10     # the largest tilt (degrees)
     brush_3d_perspective: 900   # px; smaller = a stronger 3D look
     brush_3d_speed: 1     # how fast it sways (1 = normal)
-    card_height: 320      # the card's least height (px); 0 = as tall as the words need; card_height_phone on phones
+    card_height: 285      # the card's least height (px); 0 = as tall as the words need; card_height_phone on phones
     card_height_phone: 230
     title_size: 37        # the title "Research Interests" (px); title_size_phone on phones
     title_size_phone: 28
