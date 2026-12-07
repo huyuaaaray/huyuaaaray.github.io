@@ -132,10 +132,41 @@ home:
     label: Research Interests
     kicker: line          # the small title above the sentence: line (dark capitals with a thin line running on to the right)
                           # or orange (small orange capitals)
-    style: brush          # brush: the words run left to right in grey and turn white where they pass into a dry-brush stroke
-                          # of colour on the right (the settings below); editorial: like a quote in a magazine — no card frame,
-                          # the sentence in italics, its words rising one by one, then a short orange line;
+    style: tree           # tree: a terminal that types "tree research-interests/" and prints the interests as a folder tree,
+                          # then the sentence (the tree_… settings below);
+                          # brush: the words run left to right in grey and turn white where they pass into a dry-brush stroke
+                          # of colour on the right (the brush_… settings below); editorial: like a quote in a magazine — no card
+                          # frame, the sentence in italics, its words rising one by one, then a short orange line;
                           # repl: ">>> yu.research_interests" with the sentence typed out
+    tree_folder: evaluating-clinical-ai-in-real-world-use   # (tree) the folder inside research-interests/
+    tree_files:           # (tree) the files inside that folder, one per line
+      - reliability
+      - effect-on-clinical-decisions
+      - impact-on-patient-outcomes
+    tree_sentence: between   # (tree) how the sentence shows — all of them clear, none pale:
+                          #   top:     in large serif type at the top of the terminal, above the command and the tree
+                          #   between: in large serif type between the command and the tree
+                          #   above:   in large serif type above the terminal, in the site's text colour
+                          #   bright: a "# …" comment line under the tree, in white
+                          #   echo:   a second command "cat README.md" prints it, in white
+                          #   cyan:   the comment line in the prompt's cyan
+                          #   serif:  inside the terminal in the site's serif type, larger
+                          #   below:  under the terminal, set like the site's other sentences
+    tree_sentence_size: 23.5      # (tree: top, between, above, serif, below) the sentence's size (px); …_phone on phones
+    tree_sentence_size_phone: 17
+    tree_sentence_color: "#f6f8ff"  # (tree: top, between, serif) the sentence's colour inside the terminal
+    tree_sentence_italic: false   # (tree) true = the serif sentence in italics
+    tree_typing: true     # (tree) type the command out when the card comes into view, then print the tree; false = all there
+                          # at once (it is always at once for "reduce motion" and the header's "less motion")
+    tree_cursor_color: "#f6f8ff"  # (tree) the blinking block cursor ("#dbe4ff" = the soft white of the terminal's text)
+    tree_dir_color: "#ff8a5c"     # (tree) the folder names (research-interests/, the folder); "#82aaff" = the blue from before
+    tree_lines_dim: true  # (tree) true = the branch lines ├── └── in a quiet grey, so the names stand out; false = like the text
+    tree_3d: both         # (tree) the terminal moves in 3D like the photo at the top: sway (sways slowly by itself; on phones and
+                          # tablets it follows how the phone is held, where the browser allows it), mouse (turns toward the
+                          # mouse), both, or none. Off for "reduce motion" and the header's "less motion"
+    tree_3d_tilt: 10      # (tree) the largest tilt (degrees); 10 = the same as the photo (photo_tilt)
+    tree_3d_perspective: auto   # (tree) auto = as strong a 3D look as the photo has, whatever the terminal's width;
+                          # or a number in px (smaller = stronger)
     brush_color: "#003087"     # the stroke's colour (Pantone 287 C)
     brush_text_color: "#ffffff"   # the words where they are inside the stroke
     sentence_color: dark  # the sentence outside the stroke: dark (dark grey), grey, ink (like the body text), slate (blue-grey),

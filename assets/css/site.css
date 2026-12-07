@@ -8685,3 +8685,92 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
   .js .research-wrap.is-brush .rbrush-layer.is-on,
   .js .research-wrap.is-brush .rbrush-txt { clip-path: none !important; transition: none !important; }
 }
+
+/* ------------------------------------------------------------------
+   Home page, the Research Interests card as a terminal (home → research → style: tree).
+   "tree research-interests/" is typed out (assets/js/research-tree.js), then the folder tree and the sentence come in line by
+   line. The terminal is dark in both themes. tree_sentence (data-say) sets how the sentence shows; every way keeps it clear:
+     top     large serif at the top of the terminal, above the command and the tree
+     between large serif between the command and the tree     above  large serif above the terminal
+     bright  a "# …" comment line in white      echo   "cat README.md" prints it, in white
+     cyan    the comment line in cyan            serif  inside the terminal in the site's serif, larger
+     below   under the terminal, set like the site's other sentences
+   ------------------------------------------------------------------ */
+.rtree {
+  --t-bg: #0b1020; --t-bar: #151b2e; --t-fg: #dbe4ff; --t-pr: #4ac9e3; --t-dir: #82aaff; --t-mu: #7f8aa8; --t-say: #f6f8ff;
+  --t-k: var(--t-fg);   /* the cursor (tree_cursor_color); --t-dir is tree_dir_color */
+  --t-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --say-size: var(--say-size-d, 22px); --say-color: #f6f8ff;
+  position: relative;
+}
+.rt-win { max-width: 920px; overflow: hidden; border-radius: 12px; background: var(--t-bg); box-shadow: 0 20px 44px -12px rgba(0, 10, 40, 0.35); }
+:root[data-theme="dark"] .rt-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -12px rgba(0, 0, 0, 0.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rt-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -12px rgba(0, 0, 0, 0.6); } }
+.rt-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--t-bar); }
+.rt-dots { display: inline-flex; gap: 7px; flex: none; }
+.rt-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.rt-dots i + i { background: #febc2e; } .rt-dots i + i + i { background: #28c840; }
+.rt-title { flex: 1; margin-right: 52px; text-align: center; font: 12.5px var(--sans); color: var(--t-mu); }
+.rt-scr { padding: 18px 22px 20px; overflow-x: auto; font: 400 15.5px/1.65 var(--t-mono); color: var(--t-fg); }
+.rt-scr .rl { display: block; white-space: pre; }
+.rt-scr b { font-weight: 600; }
+.rt-pr { color: var(--t-pr); }
+.rt-dir { color: var(--t-dir); }
+.rt-gap { height: 0.8em; }
+.rt-k { display: inline-block; width: 0.6em; height: 1.15em; vertical-align: -0.22em; background: var(--t-k); animation: rt-blink 1s steps(1) infinite; }
+/* tree_lines_dim: the branch lines ├── └── in the quiet grey, so the folder and file names stand out */
+.rtree.lines-dim .rt-br { color: var(--t-mu); }
+@keyframes rt-blink { 50% { opacity: 0; } }
+/* the sentence */
+.rt-scr .rt-say { white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; color: var(--t-say); }
+.rt-hash { color: var(--t-mu); }
+.rt-echo, .rt-below, .rt-top, .rt-mid, .rt-above { display: none !important; }
+/* top / between / above: the sentence in large serif type (tree_sentence_size, tree_sentence_color), above the tree */
+.rtree[data-say="top"] .rt-top, .rtree[data-say="between"] .rt-mid, .rtree[data-say="above"] .rt-above { display: block !important; }
+.rtree[data-say="top"] .rt-say, .rtree[data-say="between"] .rt-say, .rtree[data-say="above"] .rt-say,
+.rtree[data-say="top"] .rt-say-gap, .rtree[data-say="between"] .rt-say-gap, .rtree[data-say="above"] .rt-say-gap { display: none; }
+.rt-scr .rt-top, .rt-scr .rt-mid { max-width: 40em; white-space: normal; font: 400 var(--say-size)/1.45 var(--serif); color: var(--say-color); text-wrap: pretty; hyphens: none; }
+.rt-scr .rt-top { margin: 2px 0 18px; }
+.rt-scr .rt-mid { margin: 10px 0 14px; }
+.rt-above { max-width: 40em; margin: 0 0 20px; font: 400 var(--say-size)/1.45 var(--serif); color: var(--text); text-wrap: pretty; hyphens: none; }
+.rtree.say-it .rt-top, .rtree.say-it .rt-mid, .rtree.say-it .rt-above, .rtree.say-it .rt-below, .rtree.say-it[data-say="serif"] .rt-say { font-style: italic; }
+.rtree[data-say="echo"] .rt-echo { display: block !important; }
+.rtree[data-say="echo"] .rt-say { padding-left: 0; text-indent: 0; }
+.rtree[data-say="echo"] .rt-hash, .rtree[data-say="serif"] .rt-hash { display: none; }
+.rtree[data-say="cyan"] .rt-say { color: var(--t-pr); }
+.rtree[data-say="serif"] .rt-say { padding: 2px 0 0; text-indent: 0; font: 400 21px/1.5 var(--serif); color: var(--t-say); }
+.rtree[data-say="below"] .rt-say, .rtree[data-say="below"] .rt-say-gap { display: none; }
+.rtree[data-say="below"] .rt-below { display: block !important; }
+.rt-below { max-width: 46em; margin: 20px 0 0; font: 400 22.5px/1.5 var(--serif); color: var(--text); text-wrap: pretty; hyphens: none; }
+/* typing: the command is hidden until the script starts typing it, and the output until the command is done */
+.js .rtree[data-typing]:not(.is-on) .rt-cmd { visibility: hidden; }
+.js .rtree[data-typing] .rt-o { opacity: 0; transition: opacity 0.3s ease; }
+.js .rtree[data-typing].is-done .rt-o { opacity: 1; transition-delay: calc(var(--i, 0) * 70ms); }
+.js .rtree[data-typing].is-done .rt-ln .rt-k { display: none; }
+.rtree:not([data-typing]) .rt-ln .rt-k, html:not(.js) .rt-ln .rt-k { display: none; }
+/* tree_3d: the terminal tilts like the photo at the top (assets/js/research-tree.js sets the turn and --sx / --sy,
+   which move the shadow the other way, as the photo's does) */
+.rtree.is-3d .rt-win {
+  transform-origin: 50% 50%;
+  box-shadow: calc(var(--sx, 0) * -26px) calc(20px + var(--sy, 0) * -18px) 44px -12px rgba(0, 10, 40, 0.38),
+    0 2px 8px rgba(0, 10, 40, 0.1);
+}
+:root[data-theme="dark"] .rtree.is-3d .rt-win {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), calc(var(--sx, 0) * -26px) calc(20px + var(--sy, 0) * -18px) 44px -12px rgba(0, 0, 0, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rtree.is-3d .rt-win {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), calc(var(--sx, 0) * -26px) calc(20px + var(--sy, 0) * -18px) 44px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+@media (max-width: 720px) {
+  .rt-scr { padding: 14px 12px 16px; font-size: min(12px, 3vw); }
+  .rt-title { margin-right: 0; }
+  .rtree[data-say="serif"] .rt-say { font-size: 17px; }
+  .rtree { --say-size: var(--say-size-p, 17px); }
+  .rt-below { margin-top: 16px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rt-k { animation: none; }
+  .js .rtree[data-typing] .rt-o { transition: none; }
+}

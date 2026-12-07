@@ -6,6 +6,11 @@
                        length and height, edge — against the card's right edge
            editorial — like a quote in a magazine: no frame, the sentence in italics, its words rising one by one, then a short orange line
            repl      — ">>> yu.research_interests" and the sentence typed out like the string it returns
+           tree      — a terminal: "tree research-interests/" is typed out, then the folder tree (tree_folder, tree_files)
+                       and the sentence, shown the way tree_sentence says (top, between, above, bright, echo, cyan, serif,
+                       below) at tree_sentence_size in tree_sentence_color; the cursor, the folder names and the branch lines:
+                       tree_cursor_color, tree_dir_color, tree_lines_dim; tree_3d makes the terminal tilt like the photo;
+                       assets/js/research-tree.js does the typing and the 3D
     background: network — points drifting and linking up like neurons behind the words (assets/js/research-net.js); none
 {% endcomment %}
 {%- assign h = site.home -%}
@@ -26,6 +31,41 @@
       <div class="rbrush-layer is-base"><p class="rbrush-n">{{ rb.label | escape }}</p><p class="rbrush-t">{{ rb.text | escape }}</p></div>
       <div class="rbrush-layer is-on" aria-hidden="true"><span class="rbrush-n">{{ rb.label | escape }}</span><span class="rbrush-t">{{ rb.text | escape }}</span></div>
     </div>
+  </div>
+</div>
+{%- elsif r_style == "tree" %}
+{%- assign rt = h.research %}
+{%- assign rt_root = rt.label | default: "research interests" | slugify %}
+{%- assign rt_files = rt.tree_files %}
+{%- assign rt_cmd = "tree " | append: rt_root | append: "/" %}
+{%- assign rt_n = 0 %}
+<div class="research-wrap is-tree" data-reveal>
+{%- assign rt_3d = rt.tree_3d | default: 'none' %}
+{%- capture rt_style %}--say-size-d: {{ rt.tree_sentence_size | default: 22 }}px; --say-size-p: {{ rt.tree_sentence_size_phone | default: 17 }}px; --say-color: {{ rt.tree_sentence_color | default: '#f6f8ff' }};{% if rt.tree_cursor_color %} --t-k: {{ rt.tree_cursor_color }};{% endif %}{% if rt.tree_dir_color %} --t-dir: {{ rt.tree_dir_color }};{% endif %}{% endcapture %}
+  <div class="rtree{% if rt.tree_sentence_italic %} say-it{% endif %}{% if rt.tree_lines_dim %} lines-dim{% endif %}" data-say="{{ rt.tree_sentence | default: 'top' }}"{% unless rt.tree_typing == false %} data-typing{% endunless %}{% if rt_3d != 'none' %} data-3d="{{ rt_3d }}" data-3d-tilt="{{ rt.tree_3d_tilt | default: 10 }}" data-3d-persp="{{ rt.tree_3d_perspective | default: 'auto' }}"{% endif %} style="{{ rt_style | strip }}">
+    <p class="visually-hidden">{{ rt.label | escape }}: {{ rt.text | escape }}</p>
+    <p class="rt-above" aria-hidden="true">{{ rt.text | escape }}</p>
+    <div class="rt-win" aria-hidden="true">
+      <div class="rt-bar"><span class="rt-dots"><i></i><i></i><i></i></span><span class="rt-title">zsh</span></div>
+      <div class="rt-scr">
+        <span class="rl rt-top">{{ rt.text | escape }}</span>
+        <span class="rl rt-ln"><b class="rt-pr">~</b> $ <span class="rt-cmd" data-cmd="{{ rt_cmd | escape }}">{{ rt_cmd | escape }}</span><i class="rt-k"></i></span>
+        <span class="rl rt-o rt-mid" style="--i:0">{{ rt.text | escape }}</span>
+        <span class="rl rt-o" style="--i:0"><b class="rt-dir">{{ rt_root }}/</b></span>
+        {%- if rt.tree_folder %}
+        <span class="rl rt-o" style="--i:1"><span class="rt-br">└── </span><b class="rt-dir">{{ rt.tree_folder | escape }}/</b></span>
+        {%- for f in rt_files %}
+        <span class="rl rt-o" style="--i:{{ forloop.index | plus: 1 }}"><span class="rt-br">    {% if forloop.last %}└──{% else %}├──{% endif %} </span>{{ f | escape }}</span>
+        {%- endfor %}
+        {%- endif %}
+        <span class="rl rt-o rt-gap" style="--i:6"></span>
+        <span class="rl rt-o rt-echo" style="--i:7"><b class="rt-pr">~</b> $ cat README.md</span>
+        <span class="rl rt-o rt-say" style="--i:8"><span class="rt-hash"># </span>{{ rt.text | escape }}</span>
+        <span class="rl rt-o rt-gap rt-say-gap" style="--i:9"></span>
+        <span class="rl rt-o rt-end" style="--i:9"><b class="rt-pr">~</b> $ <i class="rt-k"></i></span>
+      </div>
+    </div>
+    <p class="rt-below rt-o" style="--i:9" aria-hidden="true">{{ rt.text | escape }}</p>
   </div>
 </div>
 {%- elsif r_style == "editorial" %}
