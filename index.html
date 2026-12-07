@@ -11,7 +11,9 @@ scripts:
 {%- comment -%} All text on this page is in the "home" section of _config.yml {%- endcomment -%}
 {%- assign a = site.author -%}
 {%- assign h = site.home -%}
-<div class="container">
+{%- comment %} home → research_gap (computers) and research_gap_phone (phones and tablets): the space above the research card,
+     and the same space between the keyword chips and "News" (site.css) {% endcomment %}
+<div class="container"{% if site.home.research_gap or site.home.research_gap_phone %} style="{% if site.home.research_gap %}--research-gap: {{ site.home.research_gap }}px;{% endif %}{% if site.home.research_gap_phone %} --research-gap-p: {{ site.home.research_gap_phone }}px;{% endif %}"{% endif %}>
   {%- if h.layout == "headline" %}
   {%- comment %} home → layout: headline — the name sits in the header, the slogan is the big title,
        then the typewriter and About in the left column, the photo on the right.

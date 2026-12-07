@@ -153,7 +153,7 @@ home:
                           #   serif:  inside the terminal in the site's serif type, larger
                           #   below:  under the terminal, set like the site's other sentences
     tree_sentence_size: 24        # (tree: top, between, above, serif, below) the sentence's size (px); …_phone on phones
-    tree_sentence_size_phone: 17
+    tree_sentence_size_phone: 17.5
     tree_sentence_color: "#f6f8ff"  # (tree: top, between, serif) the sentence's colour inside the terminal
     tree_sentence_italic: false   # (tree) true = the serif sentence in italics
     tree_typing: true     # (tree) type the command out when the card comes into view, then print the tree; false = all there
@@ -168,11 +168,12 @@ home:
     tree_3d_perspective: auto   # (tree) auto = as strong a 3D look as the photo has, whatever the terminal's width;
                           # or a number in px (smaller = stronger)
     # (tree) what the terminal shows — true / false for each part
-    tree_command: "research-interests/"   # the command typed in the first line ("tree research-interests/" before)
+    tree_command: "cat research-interests.md"   # the command typed in the first line (cat + a file: it prints the sentence)
     tree_show_command: true   # the first line: ~ $ and the command
     tree_show_tree: false     # the folder tree under the command (tree_folder, tree_files)
     tree_end_prompt: false    # the last line: ~ $ with the cursor waiting
     tree_cursor: true         # the block cursor (while the command is typed; and on the last line, if it shows)
+    tree_cursor_stays: true   # with the last line off: the cursor stays blinking right after the command once it is typed
     tree_bar: true            # the title bar on top
     tree_dots: true           # the red, yellow and green buttons in it
     tree_title: zsh           # the words in the middle of the title bar ("" = none)
@@ -189,21 +190,31 @@ home:
     tree_tree_size_phone: auto
     tree_title_size: 11       # the title bar's words (px)
     tree_title_size_phone: 11.5
-    tree_line_height: 1.65    # the line spacing inside the terminal
+    tree_line_height: 1.9     # the line spacing inside the terminal
     # (tree) effects — each true / false
     tree_open: true           # the window opens from small when it comes into view
     tree_drag: true           # the window can be dragged by its title bar and springs back when let go (a finger on phones)
-    tree_glow_text: true      # the letters glow softly, like a screen's; the cursor glows too
+    tree_glow_text: false     # the letters glow softly, like a screen's; the cursor glows too
     tree_rain: true           # code rain falling behind the words
-    tree_rain_style: torch    # torch: faint, and bright round the mouse (on phones: just faint); trail: evenly bright
-    tree_rain_chars:          # what falls: each line is one group, and each group turns up as often as the others
-      - "01アイウエオカキクケコサシスセソ{}[]<>/λΣ∂≈"
-      - "临床人工智能可靠性评估决策结局真实世界医疗数据模型病历"
-      - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-    tree_rain_color: "#4ac9e3"   # the rain's colour (the first letter of each stream is lighter)
-    tree_rain_strength: 1.7   # how bright it is (1 = the first version)
-    tree_rain_speed: 1        # how fast it falls (1 = normal)
-    tree_rain_density: 1.2    # how many streams (1 = normal)
+    tree_rain_style: trail    # trail: evenly bright; torch: faint, and bright round the mouse (on phones: just faint)
+    tree_rain_mix:            # how much of each kind of letter falls (shares, in %; 0 = none of that kind)
+      japanese: 13
+      chinese: 44
+      english: 22
+      numbers: 0
+      symbols: 11
+      korean: 10
+    tree_rain_letters:        # the letters of each kind (a kind can be added here and in tree_rain_mix)
+      japanese: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン"
+      chinese: "临床人工智能可靠性评估决策结局真实世界医疗数据模型病历"
+      english: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+      numbers: "0123456789"
+      symbols: "{}[]<>/|=+-*#$%&λΣ∂≈∑∫π"
+      korean: "임상인공지능신뢰성평가데이터결과의사결정환자모델"
+    tree_rain_color: "#7fe3ff"   # the rain's colour, ice blue (the first letter of each stream is lighter)
+    tree_rain_strength: 1.3   # how bright it is (1 = the first version)
+    tree_rain_speed: 1.2      # how fast it falls (1 = normal)
+    tree_rain_density: 1.1    # how many streams (1 = normal)
     tree_rain_size: 12        # the letters' size (px)
     brush_color: "#003087"     # the stroke's colour (Pantone 287 C)
     brush_text_color: "#ffffff"   # the words where they are inside the stroke
@@ -295,6 +306,9 @@ home:
   hero_gap: 84
   about_gap: 80
   icons_gap: 32
+  research_gap: 100       # the space between About (the text, the photo and its icons) and the research card (px);
+                          # the space between the keyword chips and "News" is kept the same
+  research_gap_phone: 86  # the same on phones and tablets (1000px wide or less)
   photo_parallax_px: 0
   photo_blur: 0
   photo_tilt: 10

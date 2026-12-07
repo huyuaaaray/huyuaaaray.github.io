@@ -122,14 +122,21 @@
   })();
 
   /* ---------- tree_rain: code rain on a canvas behind the words ----------
-     Streams of letters fall down the screen; the first letter of each is lighter. tree_rain_chars are groups of
-     letters, each group as likely as the others. torch: faint, and bright round the mouse (on phones, where there is
-     no mouse, just faint); trail: evenly bright. It only runs while the terminal is on screen, and stands still for
-     "reduce motion" and the header's "less motion". */
+     Streams of letters fall down the screen; the first letter of each is lighter. tree_rain_letters holds the letters
+     of each kind (japanese, chinese …) and tree_rain_mix how much of each falls. torch: faint, and bright round the
+     mouse (on phones, where there is no mouse, just faint); trail: evenly bright. It only runs while the terminal is
+     on screen, and stands still for "reduce motion" and the header's "less motion". */
   var cv = card.querySelector('.rt-rain'), rwin = card.querySelector('.rt-win');
   if (cv && rwin && cv.getContext && window.requestAnimationFrame) (function () {
-    var groups = [];
-    try { groups = JSON.parse(card.getAttribute('data-rain') || '[]').map(function (t) { return Array.from(String(t)); }).filter(function (a) { return a.length; }); } catch (e) { groups = []; }
+    var groups = [], total = 0;
+    try {
+      var sets = JSON.parse(card.getAttribute('data-rain') || '{}'), mix = JSON.parse(card.getAttribute('data-rain-mix') || 'null');
+      if (Array.isArray(sets)) sets = sets.reduce(function (o, t, i) { o[i] = t; return o; }, {});
+      Object.keys(sets || {}).forEach(function (k) {
+        var w = mix && typeof mix === 'object' ? Number(mix[k]) || 0 : 1, a = Array.from(String(sets[k] || ''));
+        if (w > 0 && a.length) { groups.push({ a: a, w: w }); total += w; }
+      });
+    } catch (e) { groups = []; }
     if (!groups.length) return;
     var num = function (n, d) { var v = Number(card.getAttribute('data-rain-' + n)); return isNaN(v) || v <= 0 ? d : v; };
     var torch = card.getAttribute('data-rain-style') === 'torch';
@@ -140,7 +147,11 @@
     var hi = c.map(function (v) { return Math.round(v + (255 - v) * 0.7); });
     var rgba = function (k, a) { return 'rgba(' + k[0] + ',' + k[1] + ',' + k[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; };
     var g = cv.getContext('2d'), W = 0, H = 0, dpr = 1, drops = [], seen = false, last = 0, mouse = null, frozen = false;
-    var ch = function () { var gr = groups[Math.floor(Math.random() * groups.length)]; return gr[Math.floor(Math.random() * gr.length)]; };
+    var ch = function () {
+      var r = Math.random() * total, gr = groups[groups.length - 1].a;
+      for (var i = 0; i < groups.length; i++) { r -= groups[i].w; if (r < 0) { gr = groups[i].a; break; } }
+      return gr[Math.floor(Math.random() * gr.length)];
+    };
     var stream = function () { var n = 6 + Math.floor(Math.random() * 9), a = []; for (var i = 0; i < n; i++) a.push(ch()); return a; };
     var size = function () {
       var w = rwin.clientWidth, h = rwin.clientHeight;
@@ -170,7 +181,7 @@
       var dt = still ? 0 : Math.min(0.05, (t - (last || t)) / 1000) * SP; last = t;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.font = FS + 'px ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC", "Noto Sans CJK SC", monospace';
+      g.font = FS + 'px ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC", "Noto Sans CJK SC", "Apple SD Gothic Neo", "Noto Sans CJK KR", monospace';
       g.textAlign = 'center';
       var lh = FS * 1.15;
       drops.forEach(function (d) {
