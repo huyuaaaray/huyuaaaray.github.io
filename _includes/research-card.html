@@ -10,7 +10,9 @@
                        and the sentence, shown the way tree_sentence says (top, between, above, bright, echo, cyan, serif,
                        below) at tree_sentence_size in tree_sentence_color; the cursor, the folder names and the branch lines:
                        tree_cursor_color, tree_dir_color, tree_lines_dim; tree_3d makes the terminal tilt like the photo;
-                       assets/js/research-tree.js does the typing and the 3D
+                       each part can be left out (tree_show_command, tree_show_tree, tree_end_prompt, tree_bar …), the
+                       sizes are tree_width … tree_line_height, and the effects tree_open, tree_drag, tree_glow_text, tree_rain;
+                       assets/js/research-tree.js does the typing, the 3D, the opening, the dragging and the rain
     background: network — points drifting and linking up like neurons behind the words (assets/js/research-net.js); none
 {% endcomment %}
 {%- assign h = site.home -%}
@@ -38,19 +40,35 @@
 {%- assign rt_root = rt.label | default: "research interests" | slugify %}
 {%- assign rt_files = rt.tree_files %}
 {%- assign rt_cmd = "tree " | append: rt_root | append: "/" %}
-{%- assign rt_n = 0 %}
-<div class="research-wrap is-tree" data-reveal>
+{%- if rt.tree_command %}{% assign rt_cmd = rt.tree_command %}{% endif %}
 {%- assign rt_3d = rt.tree_3d | default: 'none' %}
-{%- capture rt_style %}--say-size-d: {{ rt.tree_sentence_size | default: 22 }}px; --say-size-p: {{ rt.tree_sentence_size_phone | default: 17 }}px; --say-color: {{ rt.tree_sentence_color | default: '#f6f8ff' }};{% if rt.tree_cursor_color %} --t-k: {{ rt.tree_cursor_color }};{% endif %}{% if rt.tree_dir_color %} --t-dir: {{ rt.tree_dir_color }};{% endif %}{% endcapture %}
-  <div class="rtree{% if rt.tree_sentence_italic %} say-it{% endif %}{% if rt.tree_lines_dim %} lines-dim{% endif %}" data-say="{{ rt.tree_sentence | default: 'top' }}"{% unless rt.tree_typing == false %} data-typing{% endunless %}{% if rt_3d != 'none' %} data-3d="{{ rt_3d }}" data-3d-tilt="{{ rt.tree_3d_tilt | default: 10 }}" data-3d-persp="{{ rt.tree_3d_perspective | default: 'auto' }}"{% endif %} style="{{ rt_style | strip }}">
+{%- assign rt_rain = false %}{% if rt.tree_rain and rt.tree_rain_chars %}{% assign rt_rain = true %}{% endif %}
+{%- assign rt_va = 'flex-start' %}{% if rt.tree_align == 'middle' %}{% assign rt_va = 'center' %}{% elsif rt.tree_align == 'bottom' %}{% assign rt_va = 'flex-end' %}{% endif %}
+{%- capture rt_style %}--say-size-d: {{ rt.tree_sentence_size | default: 22 }}px; --say-size-p: {{ rt.tree_sentence_size_phone | default: 17 }}px; --say-color: {{ rt.tree_sentence_color | default: '#f6f8ff' }};
+  {%- if rt.tree_cursor_color %} --t-k: {{ rt.tree_cursor_color }};{% endif %}{% if rt.tree_dir_color %} --t-dir: {{ rt.tree_dir_color }};{% endif %}
+  {%- if rt.tree_width %} --t-w: {{ rt.tree_width }}px;{% endif %}
+  {%- if rt.tree_height and rt.tree_height != 'auto' %} --t-h-d: {{ rt.tree_height }}px;{% endif %}{% if rt.tree_height_phone and rt.tree_height_phone != 'auto' %} --t-h-p: {{ rt.tree_height_phone }}px;{% endif %}
+  {%- if rt.tree_align %} --t-va: {{ rt_va }};{% endif %}
+  {%- if rt.tree_padding %} --t-pad-d: {{ rt.tree_padding }}px;{% endif %}{% if rt.tree_padding_phone %} --t-pad-p: {{ rt.tree_padding_phone }}px;{% endif %}
+  {%- if rt.tree_command_size and rt.tree_command_size != 'auto' %} --t-cmd-d: {{ rt.tree_command_size }}px;{% endif %}{% if rt.tree_command_size_phone and rt.tree_command_size_phone != 'auto' %} --t-cmd-p: {{ rt.tree_command_size_phone }}px;{% endif %}
+  {%- if rt.tree_tree_size and rt.tree_tree_size != 'auto' %} --t-tree-d: {{ rt.tree_tree_size }}px;{% endif %}{% if rt.tree_tree_size_phone and rt.tree_tree_size_phone != 'auto' %} --t-tree-p: {{ rt.tree_tree_size_phone }}px;{% endif %}
+  {%- if rt.tree_title_size and rt.tree_title_size != 'auto' %} --t-ttl-d: {{ rt.tree_title_size }}px;{% endif %}{% if rt.tree_title_size_phone and rt.tree_title_size_phone != 'auto' %} --t-ttl-p: {{ rt.tree_title_size_phone }}px;{% endif %}
+  {%- if rt.tree_line_height %} --t-lh: {{ rt.tree_line_height }};{% endif %}{% endcapture %}
+<div class="research-wrap is-tree" data-reveal>
+  <div class="rtree{% if rt.tree_sentence_italic %} say-it{% endif %}{% if rt.tree_lines_dim %} lines-dim{% endif %}{% if rt.tree_glow_text %} glow-text{% endif %}{% if rt.tree_cursor == false %} no-cursor{% endif %}" data-say="{{ rt.tree_sentence | default: 'top' }}"{% unless rt.tree_typing == false %} data-typing{% endunless %}{% if rt_3d != 'none' %} data-3d="{{ rt_3d }}" data-3d-tilt="{{ rt.tree_3d_tilt | default: 10 }}" data-3d-persp="{{ rt.tree_3d_perspective | default: 'auto' }}"{% endif %}{% if rt.tree_open %} data-open{% endif %}{% if rt.tree_drag %} data-drag{% endif %}{% if rt_rain %} data-rain="{{ rt.tree_rain_chars | jsonify | escape }}" data-rain-style="{{ rt.tree_rain_style | default: 'trail' }}" data-rain-color="{{ rt.tree_rain_color | default: '#4ac9e3' }}" data-rain-strength="{{ rt.tree_rain_strength | default: 1 }}" data-rain-speed="{{ rt.tree_rain_speed | default: 1 }}" data-rain-density="{{ rt.tree_rain_density | default: 1 }}" data-rain-size="{{ rt.tree_rain_size | default: 13 }}"{% endif %} style="{{ rt_style | strip | strip_newlines }}">
     <p class="visually-hidden">{{ rt.label | escape }}: {{ rt.text | escape }}</p>
     <p class="rt-above" aria-hidden="true">{{ rt.text | escape }}</p>
+    <div class="rt-stage">
     <div class="rt-win" aria-hidden="true">
-      <div class="rt-bar"><span class="rt-dots"><i></i><i></i><i></i></span><span class="rt-title">zsh</span></div>
+      {%- if rt_rain %}<canvas class="rt-rain"></canvas>{% endif %}
+      {%- unless rt.tree_bar == false %}
+      <div class="rt-bar">{% unless rt.tree_dots == false %}<span class="rt-dots"><i></i><i></i><i></i></span>{% endunless %}<span class="rt-title{% if rt.tree_dots == false %} no-dots{% endif %}">{{ rt.tree_title | default: '' | escape }}</span></div>
+      {%- endunless %}
       <div class="rt-scr">
         <span class="rl rt-top">{{ rt.text | escape }}</span>
-        <span class="rl rt-ln"><b class="rt-pr">~</b> $ <span class="rt-cmd" data-cmd="{{ rt_cmd | escape }}">{{ rt_cmd | escape }}</span><i class="rt-k"></i></span>
+        <span class="rl rt-ln{% if rt.tree_show_command == false %} is-off{% endif %}"><b class="rt-pr">~</b> $ <span class="rt-cmd" data-cmd="{{ rt_cmd | escape }}">{{ rt_cmd | escape }}</span><i class="rt-k"></i></span>
         <span class="rl rt-o rt-mid" style="--i:0">{{ rt.text | escape }}</span>
+        {%- unless rt.tree_show_tree == false %}
         <span class="rl rt-o" style="--i:0"><b class="rt-dir">{{ rt_root }}/</b></span>
         {%- if rt.tree_folder %}
         <span class="rl rt-o" style="--i:1"><span class="rt-br">└── </span><b class="rt-dir">{{ rt.tree_folder | escape }}/</b></span>
@@ -59,11 +77,15 @@
         {%- endfor %}
         {%- endif %}
         <span class="rl rt-o rt-gap" style="--i:6"></span>
+        {%- endunless %}
         <span class="rl rt-o rt-echo" style="--i:7"><b class="rt-pr">~</b> $ cat README.md</span>
         <span class="rl rt-o rt-say" style="--i:8"><span class="rt-hash"># </span>{{ rt.text | escape }}</span>
+        {%- unless rt.tree_end_prompt == false %}
         <span class="rl rt-o rt-gap rt-say-gap" style="--i:9"></span>
         <span class="rl rt-o rt-end" style="--i:9"><b class="rt-pr">~</b> $ <i class="rt-k"></i></span>
+        {%- endunless %}
       </div>
+    </div>
     </div>
     <p class="rt-below rt-o" style="--i:9" aria-hidden="true">{{ rt.text | escape }}</p>
   </div>

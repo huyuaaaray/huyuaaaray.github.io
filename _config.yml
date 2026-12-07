@@ -152,7 +152,7 @@ home:
                           #   cyan:   the comment line in the prompt's cyan
                           #   serif:  inside the terminal in the site's serif type, larger
                           #   below:  under the terminal, set like the site's other sentences
-    tree_sentence_size: 23.5      # (tree: top, between, above, serif, below) the sentence's size (px); …_phone on phones
+    tree_sentence_size: 24        # (tree: top, between, above, serif, below) the sentence's size (px); …_phone on phones
     tree_sentence_size_phone: 17
     tree_sentence_color: "#f6f8ff"  # (tree: top, between, serif) the sentence's colour inside the terminal
     tree_sentence_italic: false   # (tree) true = the serif sentence in italics
@@ -161,12 +161,50 @@ home:
     tree_cursor_color: "#f6f8ff"  # (tree) the blinking block cursor ("#dbe4ff" = the soft white of the terminal's text)
     tree_dir_color: "#ff8a5c"     # (tree) the folder names (research-interests/, the folder); "#82aaff" = the blue from before
     tree_lines_dim: true  # (tree) true = the branch lines ├── └── in a quiet grey, so the names stand out; false = like the text
-    tree_3d: both         # (tree) the terminal moves in 3D like the photo at the top: sway (sways slowly by itself; on phones and
+    tree_3d: mouse        # (tree) the terminal moves in 3D like the photo at the top: sway (sways slowly by itself; on phones and
                           # tablets it follows how the phone is held, where the browser allows it), mouse (turns toward the
                           # mouse), both, or none. Off for "reduce motion" and the header's "less motion"
-    tree_3d_tilt: 10      # (tree) the largest tilt (degrees); 10 = the same as the photo (photo_tilt)
+    tree_3d_tilt: 13      # (tree) the largest tilt (degrees); 10 = the same as the photo (photo_tilt)
     tree_3d_perspective: auto   # (tree) auto = as strong a 3D look as the photo has, whatever the terminal's width;
                           # or a number in px (smaller = stronger)
+    # (tree) what the terminal shows — true / false for each part
+    tree_command: "research-interests/"   # the command typed in the first line ("tree research-interests/" before)
+    tree_show_command: true   # the first line: ~ $ and the command
+    tree_show_tree: false     # the folder tree under the command (tree_folder, tree_files)
+    tree_end_prompt: false    # the last line: ~ $ with the cursor waiting
+    tree_cursor: true         # the block cursor (while the command is typed; and on the last line, if it shows)
+    tree_bar: true            # the title bar on top
+    tree_dots: true           # the red, yellow and green buttons in it
+    tree_title: zsh           # the words in the middle of the title bar ("" = none)
+    # (tree) sizes — …_phone on phones (720px wide or less); auto = as before
+    tree_width: 1000          # the terminal's largest width (px); it is never wider than the page
+    tree_height: auto         # the terminal's height (px) on computers; auto = as tall as what is in it
+    tree_height_phone: auto
+    tree_align: top           # when the terminal is taller than what is in it: top, middle or bottom
+    tree_padding: 15          # the space on the left and right inside the terminal (px)
+    tree_padding_phone: 12
+    tree_command_size: 15.5   # the command line's type (px); auto on phones = 3% of the screen's width, at most 12px
+    tree_command_size_phone: auto
+    tree_tree_size: 15.5      # the folder tree's type (px), the same way
+    tree_tree_size_phone: auto
+    tree_title_size: 11       # the title bar's words (px)
+    tree_title_size_phone: 11.5
+    tree_line_height: 1.65    # the line spacing inside the terminal
+    # (tree) effects — each true / false
+    tree_open: true           # the window opens from small when it comes into view
+    tree_drag: true           # the window can be dragged by its title bar and springs back when let go (a finger on phones)
+    tree_glow_text: true      # the letters glow softly, like a screen's; the cursor glows too
+    tree_rain: true           # code rain falling behind the words
+    tree_rain_style: torch    # torch: faint, and bright round the mouse (on phones: just faint); trail: evenly bright
+    tree_rain_chars:          # what falls: each line is one group, and each group turns up as often as the others
+      - "01アイウエオカキクケコサシスセソ{}[]<>/λΣ∂≈"
+      - "临床人工智能可靠性评估决策结局真实世界医疗数据模型病历"
+      - "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    tree_rain_color: "#4ac9e3"   # the rain's colour (the first letter of each stream is lighter)
+    tree_rain_strength: 1.7   # how bright it is (1 = the first version)
+    tree_rain_speed: 1        # how fast it falls (1 = normal)
+    tree_rain_density: 1.2    # how many streams (1 = normal)
+    tree_rain_size: 12        # the letters' size (px)
     brush_color: "#003087"     # the stroke's colour (Pantone 287 C)
     brush_text_color: "#ffffff"   # the words where they are inside the stroke
     sentence_color: dark  # the sentence outside the stroke: dark (dark grey), grey, ink (like the body text), slate (blue-grey),

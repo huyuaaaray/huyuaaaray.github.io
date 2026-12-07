@@ -8701,17 +8701,28 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
   --t-k: var(--t-fg);   /* the cursor (tree_cursor_color); --t-dir is tree_dir_color */
   --t-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --say-size: var(--say-size-d, 22px); --say-color: #f6f8ff;
+  /* sizes (tree_width … tree_line_height); the …-d values are for computers, the …-p values for phones (below) */
+  --t-cmd: var(--t-cmd-d, 15.5px); --t-tree: var(--t-tree-d, 15.5px); --t-ttl: var(--t-ttl-d, 12.5px);
+  --t-pad: var(--t-pad-d, 22px); --t-h: var(--t-h-d, auto);
   position: relative;
 }
-.rt-win { max-width: 920px; overflow: hidden; border-radius: 12px; background: var(--t-bg); box-shadow: 0 20px 44px -12px rgba(0, 10, 40, 0.35); }
+/* the stage holds the window: the opening and the dragging move it, the 3D turns the window inside it */
+.rt-stage { position: relative; max-width: var(--t-w, 920px); }
+.rt-win { position: relative; display: flex; flex-direction: column; min-height: var(--t-h); overflow: hidden; border-radius: 12px; background: var(--t-bg); box-shadow: 0 20px 44px -12px rgba(0, 10, 40, 0.35); }
 :root[data-theme="dark"] .rt-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -12px rgba(0, 0, 0, 0.6); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rt-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -12px rgba(0, 0, 0, 0.6); } }
-.rt-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--t-bar); }
+.rt-bar { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--t-bar); }
 .rt-dots { display: inline-flex; gap: 7px; flex: none; }
 .rt-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
 .rt-dots i + i { background: #febc2e; } .rt-dots i + i + i { background: #28c840; }
-.rt-title { flex: 1; margin-right: 52px; text-align: center; font: 12.5px var(--sans); color: var(--t-mu); }
-.rt-scr { padding: 18px 22px 20px; overflow-x: auto; font: 400 15.5px/1.65 var(--t-mono); color: var(--t-fg); }
+.rt-title { flex: 1; margin-right: 52px; min-height: 1em; text-align: center; font: var(--t-ttl) var(--sans); color: var(--t-mu); }
+.rt-title.no-dots { margin-right: 0; }
+/* the screen; when the window is taller than what is in it (tree_height), tree_align places it (--t-va) */
+.rt-scr { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: var(--t-va, flex-start);
+  padding: 18px var(--t-pad) 20px; overflow-x: auto; font: 400 var(--t-tree)/var(--t-lh, 1.65) var(--t-mono); color: var(--t-fg); }
+.rt-ln, .rt-end, .rt-echo { font-size: var(--t-cmd); }
+.rt-ln.is-off { display: none; }
+.rtree.no-cursor .rt-k { display: none !important; }
 .rt-scr .rl { display: block; white-space: pre; }
 .rt-scr b { font-weight: 600; }
 .rt-pr { color: var(--t-pr); }
@@ -8764,13 +8775,31 @@ html[data-fx~="glow"] .research-banner.is-editorial:hover,
   }
 }
 @media (max-width: 720px) {
-  .rt-scr { padding: 14px 12px 16px; font-size: min(12px, 3vw); }
+  .rtree { --t-cmd: var(--t-cmd-p, min(12px, 3vw)); --t-tree: var(--t-tree-p, min(12px, 3vw)); --t-ttl: var(--t-ttl-p, 12.5px); --t-pad: var(--t-pad-p, 12px); --t-h: var(--t-h-p, auto); }
+  .rt-scr { padding: 14px var(--t-pad) 16px; }
   .rt-title { margin-right: 0; }
   .rtree[data-say="serif"] .rt-say { font-size: 17px; }
   .rtree { --say-size: var(--say-size-p, 17px); }
   .rt-below { margin-top: 16px; font-size: 18px; }
 }
+/* tree_open: the window opens from small when the card comes into view (assets/js/research-tree.js adds is-on) */
+.js .rtree[data-open]:not(.is-on) .rt-stage { opacity: 0; scale: 0.8; }
+.js .rtree[data-open].is-on .rt-stage { animation: rt-open 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.12) both; }
+@keyframes rt-open { from { scale: 0.8; opacity: 0; } to { scale: 1; opacity: 1; } }
+html.lite .rtree .rt-stage { animation: none !important; opacity: 1; scale: 1; }
+/* tree_drag: drag the window by its title bar; let go and it springs back */
+.rtree[data-drag] .rt-bar { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rtree.is-dragging .rt-bar { cursor: grabbing; }
+.rt-stage.is-back { transition: transform 0.7s cubic-bezier(0.25, 1.4, 0.4, 1); }
+/* tree_glow_text: the letters glow softly, like a screen's, and so does the cursor */
+.rtree.glow-text .rt-scr { text-shadow: 0 0 7px rgba(130, 170, 255, 0.5); }
+.rtree.glow-text .rt-dir { text-shadow: 0 0 9px color-mix(in srgb, var(--t-dir) 70%, transparent); }
+.rtree.glow-text .rt-top, .rtree.glow-text .rt-mid { text-shadow: 0 0 12px rgba(246, 248, 255, 0.42); }
+.rtree.glow-text .rt-k { box-shadow: 0 0 8px var(--t-k), 0 0 16px color-mix(in srgb, var(--t-k) 50%, transparent); }
+/* tree_rain: code rain on a canvas behind the words (drawn by assets/js/research-tree.js) */
+.rt-rain { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .rt-k { animation: none; }
   .js .rtree[data-typing] .rt-o { transition: none; }
+  .js .rtree[data-open] .rt-stage { animation: none; opacity: 1; scale: 1; }
 }
