@@ -160,10 +160,16 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600{% if page.section == "home" and site.home.roles_fx == "typewriter" %}&family=Special+Elite{% endif %}&display=swap">
+{%- assign hello_on = false %}
+{%- if page.section == "home" and site.hello.enabled and site.home.layout == "headline" %}{% assign hello_on = true %}{% endif %}
+{%- comment %} hello → name_font_query / motto_font_query: the Google Fonts request for the opening's two faces (home page only) {% endcomment %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:{% if hello_on %}ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400{% else %}opsz,wght@6..72,600{% endif %}{% if page.section == "home" and site.home.roles_fx == "typewriter" %}&family=Special+Elite{% endif %}{% if hello_on and site.hello.name_font_query %}&family={{ site.hello.name_font_query }}{% endif %}{% if hello_on and site.hello.motto_font_query %}&family={{ site.hello.motto_font_query }}{% endif %}&display=swap">
 {%- if page.map and site.effects.globe != true %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin>
 {%- endif %}
 <link rel="stylesheet" href="/assets/css/site.css?v={{ site.time | date: '%s' }}">
+{%- if hello_on %}
+<link rel="stylesheet" href="/assets/css/hello.css?v={{ site.time | date: '%s' }}">
+{%- endif %}
 {% include analytics.html %}

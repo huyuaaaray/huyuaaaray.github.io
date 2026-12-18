@@ -21,20 +21,7 @@ scripts:
        greeting_size, icon_size, photo_width, photo_ratio, hero_gap, about_gap, icons_position) {% endcomment %}
   {%- assign tunnel_on = false %}{% if site.effects.opening_tunnel %}{% assign tunnel_on = true %}{% endif %}
   {%- assign icons_at = h.icons_position | default: "text" %}
-  {%- capture hero_vars -%}
-  --photo-w: {{ h.photo_width | default: 440 }}px; --photo-ar: {{ h.photo_ratio | default: '4 / 5' }}; --slogan-px: {{ h.slogan_size | default: 62 }}px; --slogan-n: {{ h.slogan_size | default: 62 }};
-  {%- if h.roles_size %} --roles-px: {{ h.roles_size }}px;{% endif %}
-  {%- if h.about_title_size %} --about-title-px: {{ h.about_title_size }}px;{% endif %}
-  {%- if h.about_size %} --about-px: {{ h.about_size }}px;{% endif %}
-  {%- if h.greeting_size %} --greet-px: {{ h.greeting_size }}px;{% endif %}
-  {%- if h.icon_size %} --icon-px: {{ h.icon_size }}px;{% endif %}
-  {%- if h.hero_gap %} --hero-gap: {{ h.hero_gap }}px;{% endif %}
-  {%- if h.about_gap %} --about-gap: {{ h.about_gap }}px;{% endif %}
-  {%- if h.icons_gap %} --icons-gap: {{ h.icons_gap }}px;{% endif %}
-  {%- if h.photo_blur != nil %} --dof: {{ h.photo_blur }}px;{% endif %}
-  {%- if h.quote_offset %} --quote-y: {{ h.quote_offset }}px;{% endif %}
-  {%- if h.quote_size %} --quote-k: {{ h.quote_size }};{% endif %}
-  {%- endcapture %}
+  {%- capture hero_vars %}{% include hero-vars.html %}{% endcapture %}
   {%- capture hero_links %}<div class="photo-links" id="contact"{% if tunnel_on %} data-land style="--d: 1s"{% endif %}>{% include social-links.html email=true %}{% include travel-icon.html %}</div>{% endcapture %}
   <section class="intro intro-headline" aria-labelledby="name" style="{{ hero_vars | strip }}">
     <h1 class="visually-hidden" id="name">{{ a.name }}</h1>

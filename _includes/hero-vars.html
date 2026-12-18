@@ -1,0 +1,14 @@
+{%- comment %} The CSS variables of the big headline (home → slogan_size, photo_width …), shared by the hero in index.html and the opening in hello.html {% endcomment %}
+{%- assign h = site.home -%}
+  --photo-w: {{ h.photo_width | default: 440 }}px; --photo-ar: {{ h.photo_ratio | default: '4 / 5' }}; --slogan-px: {{ h.slogan_size | default: 62 }}px; --slogan-n: {{ h.slogan_size | default: 62 }};
+  {%- if h.roles_size %} --roles-px: {{ h.roles_size }}px;{% endif %}
+  {%- if h.about_title_size %} --about-title-px: {{ h.about_title_size }}px;{% endif %}
+  {%- if h.about_size %} --about-px: {{ h.about_size }}px;{% endif %}
+  {%- if h.greeting_size %} --greet-px: {{ h.greeting_size }}px;{% endif %}
+  {%- if h.icon_size %} --icon-px: {{ h.icon_size }}px;{% endif %}
+  {%- if h.hero_gap %} --hero-gap: {{ h.hero_gap }}px;{% endif %}
+  {%- if h.about_gap %} --about-gap: {{ h.about_gap }}px;{% endif %}
+  {%- if h.icons_gap %} --icons-gap: {{ h.icons_gap }}px;{% endif %}
+  {%- if h.photo_blur != nil %} --dof: {{ h.photo_blur }}px;{% endif %}
+  {%- if h.quote_offset %} --quote-y: {{ h.quote_offset }}px;{% endif %}
+  {%- if h.quote_size %} --quote-k: {{ h.quote_size }};{% endif %}

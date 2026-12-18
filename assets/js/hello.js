@@ -1,0 +1,162 @@
+/* The opening screen (_config.yml → hello): the name flies into the header, the slogan glides onto the headline.
+   Everything rides on a smoothed scroll value, so it feels like a drift rather than a scrub. Markup in _includes/hello.html,
+   styles in assets/css/hello.css. Without this script the home page looks like it always did. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var hello = document.getElementById('hello');
+  var hint = document.getElementById('hint');
+  var bigWords = document.querySelectorAll('#bigGhost .w');
+  var slotWords = document.querySelectorAll('#brandName .w');
+  var flyWords = [document.getElementById('fw1'), document.getElementById('fw2')];
+  var flyDot = document.querySelector('#fw2 .dot');
+  var mottoGhost = document.getElementById('mottoGhost');
+  var flyMotto = document.getElementById('flyMotto');
+  var fmSans = document.getElementById('fmSans'), fmSerif = document.getElementById('fmSerif');
+  var realMotto = document.querySelector('#hero .hero-slogan');
+  var realSlogan = realMotto && realMotto.querySelector('.slogan');
+  var veil = document.getElementById('veil');
+  if (!hello || bigWords.length < 2 || slotWords.length < 2 || !flyWords[0] || !flyWords[1] || !mottoGhost || !flyMotto || !fmSans || !fmSerif || !realMotto) return;
+
+  var fmSansP = fmSans.querySelector('.motto-sans');
+  var cloneSlogan = fmSerif.querySelector('.slogan');
+  if (cloneSlogan) cloneSlogan.classList.add('is-lit', 'is-instant');
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slow = (hello.getAttribute('data-speed') || 'slow') !== 'fast';
+  var darkOpen = hello.getAttribute('data-dark') === 'true';
+  root.classList.add('hello-on');
+  root.classList.toggle('dark-open', darkOpen);
+
+  var S = [], MS = null, ME = null, R = 1.5, D = 400;
+  var bigPx = 128, OPS = [128, 23], WGT = [300, 400], WC0 = [[17, 17, 17], [0, 33, 165]], WC1 = [17, 17, 17], MC0 = [52, 46, 43], MC1 = [52, 46, 43];
+  var landed = false, cur = window.scrollY, target = window.scrollY, running = false, lastY = window.scrollY;
+  var SMOOTH = 0.16;
+  var litTimer = null;
+
+  function rgb(str) { var m = /rgba?\(([^)]+)\)/.exec(str || ''); if (!m) return [17, 17, 17]; var p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2]]; }
+  function mixc(a, b, t) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')'; }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function smooth(t) { t = clamp01(t); return t * t * (3 - 2 * t); }
+  function easeSine(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
+
+  // where everything starts (the invisible twins in the opening) and where it ends (the header slot, the real headline)
+  function measure() {
+    var sy = window.scrollY;
+    root.style.setProperty('--hello-m-w', Math.round(realMotto.getBoundingClientRect().width) + 'px');
+    var gp = mottoGhost.querySelector('.motto-sans');
+    root.style.setProperty('--hello-m-sans-w', Math.round(gp.getBoundingClientRect().width) + 'px');
+    S = Array.prototype.map.call(bigWords, function (w) {
+      var r = w.getBoundingClientRect();
+      return { x: r.left, y: r.top + sy, w: r.width, h: r.height };
+    });
+    var g = gp.getBoundingClientRect(), e = realMotto.getBoundingClientRect();
+    MS = { x: g.left, y: g.top + sy };
+    ME = { x: e.left, y: e.top + sy };
+    bigPx = parseFloat(getComputedStyle(bigWords[0]).fontSize) || 128;
+    var slotPx = parseFloat(getComputedStyle(slotWords[0]).fontSize) || 23;
+    OPS = [Math.min(144, bigPx), Math.min(144, slotPx)];
+    WGT = [parseFloat(getComputedStyle(bigWords[0]).fontWeight) || 300, parseFloat(getComputedStyle(slotWords[0]).fontWeight) || 400];
+    WC0 = [rgb(getComputedStyle(bigWords[0]).color), rgb(getComputedStyle(bigWords[1]).color)];
+    WC1 = rgb(getComputedStyle(slotWords[0]).color);
+    MC0 = rgb(getComputedStyle(gp).color);
+    var realText = realMotto.querySelector('.slogan-text');
+    MC1 = rgb(getComputedStyle(realText || realMotto).color);
+    var sansPx = parseFloat(getComputedStyle(gp).fontSize) || 21;
+    var serifPx = parseFloat(getComputedStyle(realText || realMotto).fontSize) || 51;
+    R = serifPx / sansPx;
+    D = Math.max(260, hello.offsetHeight * (slow ? 0.72 : 0.46));
+  }
+
+  // once the slogan has landed, the headline draws its quote mark and marker strokes the way the site does
+  function playEffects() {
+    if (!realSlogan) return;
+    clearTimeout(litTimer);
+    realSlogan.classList.add('is-reset');
+    realSlogan.classList.remove('is-lit', 'is-settled', 'is-instant');
+    void realSlogan.offsetWidth;
+    realSlogan.classList.remove('is-reset');
+    litTimer = setTimeout(function () { realSlogan.classList.add('is-lit'); }, reduce ? 0 : 160);
+  }
+  function resetEffects() {
+    if (!realSlogan) return;
+    clearTimeout(litTimer);
+    realSlogan.classList.add('is-reset');
+    realSlogan.classList.remove('is-lit', 'is-settled', 'is-instant');
+    void realSlogan.offsetWidth;
+    realSlogan.classList.remove('is-reset');
+  }
+
+  function render() {
+    var sy = window.scrollY;
+    var raw = clamp01(cur / D);
+    var pn = reduce ? (raw < 1 ? 0 : 1) : easeSine(clamp01(raw / 0.92));
+    var pm = reduce ? (raw < 1 ? 0 : 1) : easeSine(clamp01((raw - 0.06) / 0.94));
+
+    if (raw >= 0.999) {
+      if (!landed) { landed = true; root.classList.add('landed'); playEffects(); }
+    } else {
+      if (landed) { landed = false; root.classList.remove('landed'); resetEffects(); }
+      // the header's title may be mid-shrink (effects → header_shrink), so read its size every frame
+      var slotPx = parseFloat(getComputedStyle(slotWords[0]).fontSize) || 23;
+      var kEnd = slotPx / bigPx;
+      var fvs = '"opsz" ' + (OPS[0] + (Math.min(144, slotPx) - OPS[0]) * pn).toFixed(1) + ', "wght" ' + Math.round(WGT[0] + (WGT[1] - WGT[0]) * pn);
+      for (var i = 0; i < 2; i++) {
+        var s = S[i], e = slotWords[i].getBoundingClientRect();
+        var sx = s.x, sy0 = s.y - sy;
+        var k = 1 + (kEnd - 1) * pn;
+        flyWords[i].style.transform = 'translate3d(' + (sx + (e.left - sx) * pn).toFixed(2) + 'px,' + (sy0 + (e.top - sy0) * pn).toFixed(2) + 'px,0) scale(' + k.toFixed(4) + ')';
+        flyWords[i].style.fontVariationSettings = fvs;
+      }
+      // the words turn to the title colour (on a dark opening: quickly, once the veil is mostly gone) and the period fades out
+      var tc = darkOpen ? smooth((raw - 0.2) / 0.1) : pn;
+      flyWords[0].style.color = mixc(WC0[0], WC1, tc);
+      flyWords[1].style.color = mixc(WC0[1], WC1, tc);
+      if (fmSansP) fmSansP.style.color = mixc(MC0, MC1, tc);
+      if (flyDot) { var dp = clamp01((pn - 0.12) / 0.5); flyDot.style.opacity = String(1 - dp * dp * (3 - 2 * dp)); }
+      if (veil) veil.style.opacity = String(1 - smooth(raw / 0.5));
+      root.classList.toggle('is-dark', darkOpen && raw < 0.25);
+      // the slogan glides to the headline and crossfades from its small face into the big one
+      var msx = MS.x, msy = MS.y - sy, mex = ME.x, mey = ME.y - sy;
+      flyMotto.style.transform = 'translate3d(' + (msx + (mex - msx) * pm).toFixed(2) + 'px,' + (msy + (mey - msy) * pm).toFixed(2) + 'px,0)';
+      var f = clamp01((pm - (darkOpen ? 0.3 : 0.22)) / 0.5); f = f * f * (3 - 2 * f);
+      fmSans.style.opacity = String(1 - f);
+      fmSans.style.transform = 'scale(' + (1 + (R - 1) * f).toFixed(4) + ')';
+      fmSerif.style.opacity = String(f);
+      fmSerif.style.transform = 'scale(' + (1 / R + (1 - 1 / R) * f).toFixed(4) + ')';
+    }
+    if (hint) hint.style.opacity = String(Math.max(0, 1 - raw * 3));
+    root.classList.toggle('is-top', raw < 0.02);
+
+    // the header hides on the way down once the opening is behind us, and comes back on the way up
+    var dy = sy - lastY;
+    if (Math.abs(dy) >= 6) {
+      root.classList.toggle('hdr-hide', dy > 0 && sy > hello.offsetHeight + 160 && !document.querySelector('dialog[open]'));
+      lastY = sy;
+    }
+  }
+
+  function loop() {
+    var diff = target - cur;
+    if (Math.abs(diff) < 0.05) { cur = target; render(); running = false; return; }
+    cur += diff * SMOOTH;
+    render();
+    requestAnimationFrame(loop);
+  }
+  function onScroll() {
+    target = window.scrollY;
+    if (reduce) { cur = target; render(); return; }
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  }
+  function relayout() { measure(); target = window.scrollY; if (!running) { cur = target; render(); } }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', relayout);
+  window.addEventListener('load', relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  relayout();
+  setTimeout(relayout, 400); setTimeout(relayout, 1200);
+  // the brand link is the landing slot: clicking it while at the top just stays put
+  var brand = document.getElementById('brand');
+  if (brand) brand.addEventListener('click', function (e) { if (location.pathname === '/' || location.pathname === '/index.html') { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } });
+})();

@@ -957,6 +957,40 @@ photos:
   all_label: All places
   empty: Photos are on their way.
 
+# ---------------------------------------------------------------------------
+# hello — the opening screen of the home page (_includes/hello.html, assets/css/hello.css, assets/js/hello.js)
+# The page opens on one quiet screen: your name big in the bottom-left corner, the slogan small on the right.
+# As the visitor scrolls, the name shrinks into the header's top-left corner — its colour goes to title_color and
+# the period fades out on the way — and the slogan glides onto the big headline, whose quote mark and marker strokes
+# then draw themselves. Scrolling back up plays it in reverse. Without JavaScript the page looks like it always did.
+hello:
+  enabled: true
+  name_font: Fraunces            # the big name's face (a Google Font); the header's name uses it too on the home page
+  name_font_query: "Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700"   # what head.html asks Google Fonts for
+  name_weight: 300               # the big name's weight
+  title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
+  name_size: 128                 # px on computers; phones cap it at 24% of the screen width
+  name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
+  name_x: 10                     # px, nudges the name right (negative = left) from the left edge of the content
+  name_y: 32                     # px, nudges the name down (negative = up) from its resting line, 14% up the screen
+  first_color: "#111111"         # "Yu"
+  last_color: "#0021a5"          # "Hu." — the period follows it; in the header both words use title_color
+  title_color: "#111111"         # the colour the name lands with in the header (dark mode uses the theme's text colour)
+  motto: ""                      # the small line on the right; empty = home → slogan_big + slogan
+  motto_font: Newsreader         # its face; Newsreader is already loaded, another Google Font needs motto_font_query
+  motto_font_query: ""           # e.g. "Lora:wght@400" when motto_font is not Newsreader
+  motto_weight: 400
+  motto_italic: false
+  motto_muted: false             # true = grey instead of the text colour
+  motto_size: 22                 # px
+  motto_width: 400               # px, how wide the line may run before wrapping
+  motto_x: 0                     # px, nudges it left (negative) or right from the right edge of the content
+  motto_y: -178                  # px, nudges it up (negative) or down from the middle of the screen
+  speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
+  period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
+  dark: false                    # true = the opening is near-black and fades into the page as you scroll
+                                 # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
+
 not_found:
   title: Page not found
   game_hint: Press space or tap the game to play
@@ -974,7 +1008,7 @@ effects:
   ripple: true
   hover_glow: true
   theme_toggle: true
-  intro: true
+  intro: false            # the old intro overlay; off while hello (the opening screen below) is on — two openings would fight
   title_letters: true
   footer_weather_art: true
   local_weather: true
@@ -1032,7 +1066,7 @@ effects:
   liquid_buttons: true
   paper_grain: true
   name_drink: true
-  smart_header: true
+  smart_header: false     # hello.js hides the header on the way down itself, only once the opening is behind you
   header_sky: false
   header_fireflies: false   # fireflies in the header (header → fx is used instead)
   opening_tunnel: false   # the opening on the home page (home → tunnel_background); off: the page just appears

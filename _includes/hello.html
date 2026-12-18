@@ -1,0 +1,37 @@
+{%- comment -%}
+  The opening screen of the home page (_config.yml → hello).
+  One quiet screen: the name big in the bottom-left corner, the slogan small on the right. As the visitor scrolls,
+  the name shrinks into the header's top-left corner (turning to the title colour and losing its period on the way)
+  and the slogan glides onto the homepage headline, whose quote mark and marker strokes then draw themselves.
+  Styles: assets/css/hello.css · motion: assets/js/hello.js
+{%- endcomment -%}
+{%- assign he = site.hello -%}
+{%- assign name_parts = site.author.name | split: " " -%}
+{%- assign he_first = name_parts | first -%}
+{%- assign he_last = name_parts | last -%}
+{%- capture he_motto -%}{% if he.motto and he.motto != "" %}{{ he.motto }}{% else %}{{ site.home.slogan_big | strip }} {{ site.home.slogan | strip }}{% endif %}{%- endcapture -%}
+{%- capture hero_vars %}{% include hero-vars.html %}{% endcapture -%}
+{%- if he.dark -%}{%- assign he_first_default = "#f3f1ed" -%}{%- assign he_last_default = "#8ea2ff" -%}{%- else -%}{%- assign he_first_default = "#111111" -%}{%- assign he_last_default = "#0021a5" -%}{%- endif -%}
+<style id="hello-vars">
+  html { --hello-size: {{ he.name_size | default: 128 }}px; --hello-dx: {{ he.name_x | default: 0 }}px; --hello-dy: {{ he.name_y | default: 0 }}px;
+    --hello-font: "{{ he.name_font | default: 'Fraunces' | escape }}", var(--serif); --hello-weight: {{ he.name_weight | default: 300 }}; --hello-title-weight: {{ he.title_weight | default: 400 }}; --hello-track: {{ he.name_tracking | default: -0.02 }}em;
+    --hello-first: {{ he.first_color | default: he_first_default | escape }}; --hello-last: {{ he.last_color | default: he_last_default | escape }}; --hello-title: {{ he.title_color | default: '#111111' | escape }};
+    --hello-m-font: "{{ he.motto_font | default: 'Newsreader' | escape }}", var(--serif); --hello-m-weight: {{ he.motto_weight | default: 400 }}; --hello-m-style: {% if he.motto_italic %}italic{% else %}normal{% endif %}; --hello-m-size: {{ he.motto_size | default: 22 }}px; --hello-m-width: {{ he.motto_width | default: 400 }}px; --hello-m-dx: {{ he.motto_x | default: 0 }}px; --hello-m-dy: {{ he.motto_y | default: 0 }}px;
+    --hello-m-color: {% if he.dark %}{% if he.motto_muted %}#9aa4b8{% else %}#e7eaf1{% endif %}{% else %}{% if he.motto_muted %}var(--muted){% else %}var(--text){% endif %}{% endif %}; }
+</style>
+<section class="hello" id="hello" aria-hidden="true" data-speed="{{ he.speed | default: 'slow' | escape }}"{% if he.dark %} data-dark="true"{% endif %}>
+  <div class="hello-in">
+    {%- comment %} invisible twins: the script measures them to know where the flight starts {% endcomment %}
+    <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><br><i class="w hu">{{ he_last | escape }}.</i></div>
+    <div class="motto-ghost" id="mottoGhost"><p class="motto-sans">{{ he_motto | strip | escape }}</p></div>
+  </div>
+  <div class="cue" id="hint"><i></i></div>
+</section>
+<div class="fly" id="fly" aria-hidden="true"{% if he.period_hint != false %} data-hint="true"{% endif %}><i class="w" id="fw1">{{ he_first | escape }}</i><i class="w hu" id="fw2">{{ he_last | escape }}<span class="dot">.</span></i></div>
+<div class="fly-motto" id="flyMotto" aria-hidden="true">
+  <div class="fm-sans" id="fmSans"><p class="motto-sans">{{ he_motto | strip | escape }}</p></div>
+  <div class="fm-serif intro-headline" id="fmSerif" style="{{ hero_vars | strip }}"><div class="hero-slogan">{% include slogan.html %}</div></div>
+</div>
+{%- if he.dark %}
+<div class="veil" id="veil" aria-hidden="true"></div>
+{%- endif %}

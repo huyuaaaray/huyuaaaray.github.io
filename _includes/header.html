@@ -3,14 +3,23 @@
 <header class="site-header"{% if site.header.fx and site.header.fx != "none" %} data-season="{{ site.header.fx | escape }}" data-season-amount="{{ site.header.fx_amount | default: 1 }}"{% if site.header.fx_fall_on_page %} data-season-fall="{{ site.header.fx_fall_depth | default: 0.4 }}" data-season-fall-amount="{{ site.header.fx_fall_amount | default: 0.3 }}"{% endif %}{% endif %}>
   <div class="container header-inner">
     {%- comment %} header.show_name puts "Yu Hu" in the top-left corner; header.logo_in_footer moves the gator to the footer {% endcomment %}
+    {%- comment %} hello (the opening screen, home page only): the name in the corner is where the big name lands, so it is
+         split into its two words, has no period, and the letter effects (header → name_fx) stay off {% endcomment %}
+    {%- assign hello_slot = false %}
+    {%- if page.section == "home" and site.hello.enabled and site.home.layout == "headline" and site.header.show_name %}{% assign hello_slot = true %}{% endif %}
+    {%- assign hello_parts = site.author.name | split: " " %}
+    {%- capture brand_name_html %}
+      {%- if hello_slot %}<span class="brand-name" id="brandName"><i class="w">{{ hello_parts | first | escape }}</i> <i class="w hu">{{ hello_parts | last | escape }}</i></span>
+      {%- elsif site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
+    {%- endcapture %}
     {%- if site.header.logo_in_footer %}
-    <a class="brand-home" href="/" aria-label="{{ site.author.name }}, home" data-name-fx="{{ site.header.name_fx | default: 'decode' | escape }}">
-      {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
+    <a class="brand-home" href="/"{% if hello_slot %} id="brand"{% endif %} aria-label="{{ site.author.name }}, home" data-name-fx="{% if hello_slot %}none{% else %}{{ site.header.name_fx | default: 'decode' | escape }}{% endif %}">
+      {{- brand_name_html | strip -}}
     </a>
     {%- else %}
-    <a class="brand" href="/" aria-label="{{ site.author.name }}, home" data-name-fx="{{ site.header.name_fx | default: 'decode' | escape }}">
+    <a class="brand" href="/"{% if hello_slot %} id="brand"{% endif %} aria-label="{{ site.author.name }}, home" data-name-fx="{% if hello_slot %}none{% else %}{{ site.header.name_fx | default: 'decode' | escape }}{% endif %}">
       <img src="/images/header-icon.png" alt="" width="98" height="96">
-      {%- if site.header.show_name %}<span class="brand-name">{{ site.author.name }}</span>{% endif %}
+      {{- brand_name_html | strip -}}
     </a>
     {%- endif %}
     <div class="header-right">
