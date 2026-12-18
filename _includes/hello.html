@@ -19,7 +19,7 @@
     --hello-m-font: "{{ he.motto_font | default: 'Newsreader' | escape }}", var(--serif); --hello-m-weight: {{ he.motto_weight | default: 400 }}; --hello-m-style: {% if he.motto_italic %}italic{% else %}normal{% endif %}; --hello-m-size: {{ he.motto_size | default: 22 }}px; --hello-m-width: {{ he.motto_width | default: 400 }}px; --hello-m-dx: {{ he.motto_x | default: 0 }}px; --hello-m-dy: {{ he.motto_y | default: 0 }}px;
     --hello-m-color: {% if he.dark %}{% if he.motto_muted %}#9aa4b8{% else %}#e7eaf1{% endif %}{% else %}{% if he.motto_muted %}var(--muted){% else %}var(--text){% endif %}{% endif %}; }
 </style>
-<section class="hello" id="hello" aria-hidden="true" data-speed="{{ he.speed | default: 'slow' | escape }}"{% if he.dark %} data-dark="true"{% endif %}>
+<section class="hello" id="hello" aria-hidden="true" data-speed="{{ he.speed | default: 'slow' | escape }}" data-once="{{ he.once | default: 'session' | escape }}"{% if he.dark %} data-dark="true"{% endif %}{% if he.hide_header_until_landed != false %} data-hide-header="true"{% endif %}>
   <div class="hello-in">
     {%- comment %} invisible twins: the script measures them to know where the flight starts {% endcomment %}
     <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><br><i class="w hu">{{ he_last | escape }}.</i></div>

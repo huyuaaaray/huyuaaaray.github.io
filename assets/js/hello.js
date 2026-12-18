@@ -22,11 +22,21 @@
   var cloneSlogan = fmSerif.querySelector('.slogan');
   if (cloneSlogan) cloneSlogan.classList.add('is-lit', 'is-instant');
 
+  // hello → once: play the opening once per visit (session), once per browser (ever), or every time (always)
+  var once = hello.getAttribute('data-once') || 'session';
+  var store = null;
+  try { store = once === 'ever' ? window.localStorage : once === 'session' ? window.sessionStorage : null; } catch (e) { store = null; }
+  var seen = false;
+  try { seen = !!(store && store.getItem('hello-seen')); } catch (e) { seen = false; }
+  if (seen) return; // the plain home page: nothing of the opening is shown (everything is gated on html.hello-on)
+  function remember() { try { if (store) store.setItem('hello-seen', String(Date.now())); } catch (e) { /* storage blocked */ } }
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var slow = (hello.getAttribute('data-speed') || 'slow') !== 'fast';
   var darkOpen = hello.getAttribute('data-dark') === 'true';
   root.classList.add('hello-on');
   root.classList.toggle('dark-open', darkOpen);
+  root.classList.toggle('hide-right', hello.getAttribute('data-hide-header') === 'true');
 
   var S = [], MS = null, ME = null, R = 1.5, D = 400;
   var bigPx = 128, OPS = [128, 23], WGT = [300, 400], WC0 = [[17, 17, 17], [0, 33, 165]], WC1 = [17, 17, 17], MC0 = [52, 46, 43], MC1 = [52, 46, 43];
@@ -94,7 +104,7 @@
     var pm = reduce ? (raw < 1 ? 0 : 1) : easeSine(clamp01((raw - 0.06) / 0.94));
 
     if (raw >= 0.999) {
-      if (!landed) { landed = true; root.classList.add('landed'); playEffects(); }
+      if (!landed) { landed = true; root.classList.add('landed'); playEffects(); remember(); }
     } else {
       if (landed) { landed = false; root.classList.remove('landed'); resetEffects(); }
       // the header's title may be mid-shrink (effects → header_shrink), so read its size every frame
@@ -156,7 +166,15 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   relayout();
   setTimeout(relayout, 400); setTimeout(relayout, 1200);
-  // the brand link is the landing slot: clicking it while at the top just stays put
+  // once landed, the name in the corner opens the plain home page (site.js would only scroll back up into the opening)
   var brand = document.getElementById('brand');
-  if (brand) brand.addEventListener('click', function (e) { if (location.pathname === '/' || location.pathname === '/index.html') { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } });
+  if (brand && once !== 'always') {
+    brand.addEventListener('click', function (e) {
+      if (!root.classList.contains('landed')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      remember();
+      location.href = brand.getAttribute('href') || '/';
+    }, true);
+  }
 })();

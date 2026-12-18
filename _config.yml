@@ -971,7 +971,7 @@ hello:
   title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
   name_size: 128                 # px on computers; phones cap it at 24% of the screen width
   name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
-  name_x: 10                     # px, nudges the name right (negative = left) from the left edge of the content
+  name_x: -20                    # px, nudges the name right (negative = left) from the left edge of the content
   name_y: 32                     # px, nudges the name down (negative = up) from its resting line, 14% up the screen
   first_color: "#111111"         # "Yu"
   last_color: "#0021a5"          # "Hu." — the period follows it; in the header both words use title_color
@@ -985,9 +985,13 @@ hello:
   motto_size: 22                 # px
   motto_width: 400               # px, how wide the line may run before wrapping
   motto_x: 0                     # px, nudges it left (negative) or right from the right edge of the content
-  motto_y: -178                  # px, nudges it up (negative) or down from the middle of the screen
+  motto_y: -90                   # px, nudges it up (negative) or down from the middle of the screen
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
+  once: session                  # how often the opening plays: session = once per visit (a new tab or window plays it again;
+                                 # after that the home page, and the name in the corner, open the plain page), ever = once per
+                                 # browser (until its site data is cleared), always = every time the home page loads
+  hide_header_until_landed: true # the header's links and icons stay hidden until the name has landed, then fade in
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 

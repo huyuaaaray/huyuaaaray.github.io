@@ -60,6 +60,10 @@ html.hello-on .brand-home .brand-name { font-weight: var(--hello-title-weight); 
 html.hello-on #brandName { visibility: hidden; }
 html.hello-on.landed #brandName { visibility: visible; }
 
+/* hello → hide_header_until_landed: the header's links, icons and divider stay out of sight until the name has landed, then fade in */
+html.hello-on.hide-right .site-header .header-right { transition: opacity 700ms var(--ease) 150ms; }
+html.hello-on.hide-right:not(.landed) .site-header .header-right { opacity: 0; pointer-events: none; transition: opacity 250ms var(--ease); }
+
 /* the header stays see-through until the name has landed, and hides itself on the way down once the opening is behind us */
 html.hello-on:not(.landed) .site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent !important; box-shadow: none !important; }
 html.hello-on .site-header { transition: transform 360ms var(--ease), background 400ms var(--ease); }
