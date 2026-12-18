@@ -988,10 +988,16 @@ hello:
   motto_y: -90                   # px, nudges it up (negative) or down from the middle of the screen
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
-  once: session                  # how often the opening plays: session = once per visit (a new tab or window plays it again;
-                                 # after that the home page, and the name in the corner, open the plain page), ever = once per
-                                 # browser (until its site data is cleared), always = every time the home page loads
+  once: direct                   # when the opening plays. direct = whenever someone arrives from outside (a typed address,
+                                 # a bookmark, a link on another site); coming from a page of this site — the name in the corner,
+                                 # CV, Travel — opens the plain page. session = once per visit (a new tab plays it again),
+                                 # ever = once per browser (until its site data is cleared), always = every time
   hide_header_until_landed: true # the header's links and icons stay hidden until the name has landed, then fade in
+  phone:                         # phones and small tablets (up to 720px wide): the slogan sits right above the name,
+    name_vw: 27                  #   the name is this % of the screen width per line (two lines),
+    motto_size: 18               #   the slogan is this many px,
+    gap: 30                      #   this far above the name (px), and the name stands
+    bottom_vh: 11                #   this % of the screen height above the bottom edge
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 

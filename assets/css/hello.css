@@ -86,12 +86,15 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   :root:not([data-theme="light"]):not(.dark-open) { --hello-first: var(--text); --hello-last: var(--accent); --hello-m-color: var(--text); }
 }
 
-/* ---- phones and tablets ---- */
+/* ---- phones and small tablets (hello → phone): the slogan sits right above the name, both in the bottom-left corner ---- */
 @media (max-width: 720px) {
-  .bigname, .fly { font-size: min(var(--hello-size), 24vw); }
-  .bigname { left: 24px; bottom: 12vh; transform: translate(0, 0); }
-  .motto-ghost { right: auto; left: 24px; top: 20%; width: min(var(--hello-m-width), calc(100vw - 48px)); transform: translate(0, 0); }
+  .bigname, .fly { font-size: min(var(--hello-size), var(--hello-p-vw, 27vw)); line-height: 0.92; }
+  .bigname { left: 24px; bottom: var(--hello-p-bottom, 11vh); transform: translate(0, 0); }
+  .motto-sans { font-size: var(--hello-p-m-size, 18px); line-height: 1.45; }
+  .motto-ghost { right: auto; left: 24px; top: auto; bottom: calc(var(--hello-p-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 1.84 + var(--hello-p-gap, 30px)); width: min(var(--hello-m-width), calc(100vw - 48px)); transform: translate(0, 0); }
   .hello-in { padding: 0 24px; }
+  .cue { height: 48px; }
+  html.hello-on .hello { min-height: 560px; }
 }
 
 /* ---- reduced motion: the pieces simply swap, no flight ---- */

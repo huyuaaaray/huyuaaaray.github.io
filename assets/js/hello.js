@@ -22,12 +22,18 @@
   var cloneSlogan = fmSerif.querySelector('.slogan');
   if (cloneSlogan) cloneSlogan.classList.add('is-lit', 'is-instant');
 
-  // hello → once: play the opening once per visit (session), once per browser (ever), or every time (always)
-  var once = hello.getAttribute('data-once') || 'session';
+  // hello → once: when the opening plays. direct = whenever someone arrives from outside (a typed address, a bookmark, a link
+  // on another site); coming from a page of this site — the name in the corner, CV, Travel — opens the plain page.
+  // session = once per visit, ever = once per browser, always = every time.
+  var once = hello.getAttribute('data-once') || 'direct';
   var store = null;
   try { store = once === 'ever' ? window.localStorage : once === 'session' ? window.sessionStorage : null; } catch (e) { store = null; }
   var seen = false;
-  try { seen = !!(store && store.getItem('hello-seen')); } catch (e) { seen = false; }
+  if (once === 'direct') {
+    try { var ref = document.referrer ? new URL(document.referrer) : null; seen = !!(ref && ref.origin === location.origin); } catch (e) { seen = false; }
+  } else {
+    try { seen = !!(store && store.getItem('hello-seen')); } catch (e) { seen = false; }
+  }
   if (seen) return; // the plain home page: nothing of the opening is shown (everything is gated on html.hello-on)
   function remember() { try { if (store) store.setItem('hello-seen', String(Date.now())); } catch (e) { /* storage blocked */ } }
 
