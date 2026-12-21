@@ -102,6 +102,11 @@
 <div class="read-progress" aria-hidden="true"></div>
 {%- endif %}
 {% include header.html %}
+{%- comment %} travel → neon_extras → progress: a thin light bar fixed to the top of the screen that fills as you scroll (travel-fx.js) {% endcomment %}
+{%- if page.section == "travel" and site.travel.neon_extras.progress %}
+{%- assign tpc = site.travel.neon_extras.progress_colors | default: "#ff2bd6,#29f0ff" %}
+<span class="tprog" aria-hidden="true" style="--tp-a: {{ tpc[0] | default: '#ff2bd6' | escape }}; --tp-b: {{ tpc[1] | default: '#29f0ff' | escape }}"><i></i>{% if site.travel.neon_extras.progress_label != false %}<b></b>{% endif %}</span>
+{%- endif %}
 <main id="main">
 {%- if page.section == "home" and site.hello.enabled and site.home.layout == "headline" %}
 {% include hello.html %}

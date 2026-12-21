@@ -1,11 +1,14 @@
 {%- comment -%}
-  The Travel page's title (travel → title_style): a neon sign, the departure board, or plain text.
+  The Travel page's title (travel → title_style): a glitching cyber-neon sign, a neon tube sign, the departure board, or plain text.
   Neon: the letters are split by travel-fx.js so one can stutter; styles in site.css under "Travel: neon title".
 {%- endcomment -%}
 {%- assign t = site.travel -%}
 {%- if t.title_style == "neon" -%}
 {%- assign ne = t.neon -%}
 <h1 class="neon-title" data-neon{% if ne.flicker != false %} data-flicker{% endif %}{% if ne.uppercase %} data-uppercase{% endif %} style="--neon: {{ ne.color | default: '#ff2bd6' | escape }}; --neon-size: {{ ne.size | default: 64 }}px;{% if ne.font and ne.font != "" %} --neon-font: &quot;{{ ne.font | escape }}&quot;;{% endif %}">{{ t.title | escape }}</h1>
+{%- elsif t.title_style == "glitch" -%}
+{%- assign g = t.glitch -%}
+<h1 class="glitch-title" data-glitch data-t="{{ t.title | escape }}"{% if g.twitch != false %} data-twitch{% endif %}{% if g.uppercase != false %} data-uppercase{% endif %} style="--gl: {{ g.color | default: '#ff2bd6' | escape }}; --gl-a: {{ g.ghost_a | default: '#29f0ff' | escape }}; --gl-b: {{ g.ghost_b | default: '#3a5bff' | escape }}; --gl-size: {{ g.size | default: 88 }}px;{% if g.font and g.font != "" %} --gl-font: &quot;{{ g.font | escape }}&quot;;{% endif %}">{{ t.title | escape }}</h1>
 {%- elsif t.title_style == "plain" -%}
 <h1>{{ t.title | escape }}</h1>
 {%- else -%}

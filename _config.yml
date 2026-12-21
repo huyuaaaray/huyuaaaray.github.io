@@ -441,8 +441,22 @@ home:
 
 travel:
   title: Travel
-  title_style: neon            # how the TRAVEL title is drawn: neon = a glowing tube sign that switches on, hums and now and then
-                               # stutters; flap = the departure board (like CV, effects → flap_titles); plain = ordinary text
+  title_style: glitch          # how the TRAVEL title is drawn: glitch = pink cyber neon with cyan / blue ghosts that twitch (travel → glitch);
+                               # neon = a glowing tube sign that switches on, hums and stutters (travel → neon);
+                               # flap = the departure board (like CV, effects → flap_titles); plain = ordinary text
+  glitch:
+    color: "#ff2bd6"           # the body of the letters (fluorescent pink, like the plane)
+    ghost_a: "#29f0ff"         # the ghost shifted up-left (cyan) — only a horizontal band of it shows
+    ghost_b: "#3a5bff"         # the ghost shifted down-right (blue)
+    font: "Russo One"          # a heavy display face; "" = the site's heading font
+    font_query: "Russo+One"
+    size: 88                   # px on computers (phones scale it down)
+    uppercase: true            # TRAVEL
+    twitch: true               # every few seconds the ghosts jump to other bands for a moment; false = they hold still
+  neon_extras:                 # cyber-neon touches elsewhere on the page, each its own switch
+    progress: true             # a thin pink → cyan light bar under the header that fills as you scroll (with a small label of what's next)
+    progress_colors: ["#ff2bd6", "#29f0ff"]
+    progress_label: true       # "34% · GLOBE ▼" at the bar's tip; false = just the bar
   neon:
     color: "#ff2bd6"           # the tube's colour (fluorescent pink, like the plane); try "#29f0ff" (cyan) or "#ffb300" (amber)
     font: "Tilt Neon"          # a Google Font with a neon look; "" = the site's heading font
@@ -980,13 +994,16 @@ hello:
   name_font_query: "Bellefair"                                                     # what head.html asks Google Fonts for
   name_weight: 400               # the big name's weight
   title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
-  name_size: 107                 # px on computers; phones cap it at 24% of the screen width
-  name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
+  name_size: 72                  # px on computers; phones cap it at 24% of the screen width
+  name_tracking: 0.18            # em, letter-spacing of the name (negative = tighter)
+  name_case: upper               # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
   name_left: 51                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
-  name_bottom: 362               # px from the bottom edge of the screen
-  first_color: "#111111"         # "Yu"
-  last_color: "#242ec2"          # "Hu." — the period follows it; in the header both words use title_color
+  name_bottom: 380               # px from the bottom edge of the screen
+  first_color: "#17161a"         # "Yu"
+  last_color: "#17161a"          # "Hu." — the period follows it; in the header both words use title_color
+  period: false                  # the period after the last name: true = Hu., false = none
+  period_color: "#8a8378"        # its colour; "" = the same as last_color
   title_color: "#111111"         # the colour the name lands with in the header (dark mode uses the theme's text colour)
   motto: ""                      # the small line on the right; empty = home → slogan_big + slogan
   motto_font: Newsreader         # its face; Newsreader is already loaded, another Google Font needs motto_font_query
@@ -996,8 +1013,11 @@ hello:
   motto_muted: false             # true = grey instead of the text colour
   motto_size: 23                 # px
   motto_width: 520               # px, how wide the line may run before wrapping
+  align_edges: true              # the motto's right margin and the header icons' right margin follow the name's left margin, on phones too
+                                 # (then motto_x / keep_right below and phone → motto's right margin are ignored)
+  motto_align: right             # the motto's lines: right (ragged left, flush with its right edge) or left
   motto_anchor: right            # the edge motto_x counts from: left or right
-  motto_x: 53                    # px from that edge
+  motto_x: 51                    # px from that edge
   motto_anchor_y: bottom         # the line motto_y counts from: top (px from the top edge), center (px from the middle, negative = up), bottom (px from the bottom edge)
   motto_y: 147
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
@@ -1009,22 +1029,25 @@ hello:
   hide_header_until_landed: true # the header's links, icons and divider start hidden and fade in slowly as you scroll, fully there when the name lands
   keep_tabs: true                #   …except the text tabs (CV), which stay visible the whole time
   keep_icons: [scholar]          #   …and these icons (github, linkedin, scholar), which stay visible too
+  keep_right: 51                 #   px from the right edge of the screen to where that group ends at the start (the layout tool writes these)
+  keep_gap: 18                   #   px between the kept items at the start
+  keep_dy: 0                     #   px the group sits lower (negative = higher) at the start
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
   byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
-  byline_style: mono             # mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
+  byline_style: name             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
     name_layout: stacked         #   stacked or inline, like name_layout above
-    name_vw: 25                  #   the name is this % of the screen width per line
-    name_x: 23                   #   px from the left edge
-    name_bottom: 16.5            #   % of the screen height above the bottom edge
-    motto_size: 19               #   px
+    name_vw: 27                  #   the name is this % of the screen width per line
+    name_x: 21                   #   px from the left edge
+    name_bottom: 17.5            #   % of the screen height above the bottom edge
+    motto_size: 17               #   px
     motto_width: 0               #   px; 0 = the screen width minus the margins
-    gap: 0                       #   px between the slogan and what sits below it
+    gap: 30                      #   px between the slogan and what sits below it
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
-    motto_x: 48                  #   px from the left edge (free only)
-    motto_bottom: 75.1           #   % of the screen height above the bottom edge (free only)
+    motto_x: 144                 #   px from the left edge (free only)
+    motto_bottom: 78.8           #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 

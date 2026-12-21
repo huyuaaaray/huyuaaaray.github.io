@@ -118,3 +118,30 @@
   }
   setTimeout(stutter, 4200);
 })();
+
+
+/* travel → neon_extras → progress: the light bar under the header fills with the page; its label names what comes next */
+(function () {
+  'use strict';
+  var bar = document.querySelector('.tprog');
+  if (!bar) return;
+  document.documentElement.classList.add('has-tprog');
+  var label = bar.querySelector('b');
+  var marks = [['#map', 'Globe'], ['.trip-stats', 'Stats'], ['.states-map', 'States'], ['.places', 'Places'], ['.travel-music', 'Soundtrack']]
+    .map(function (m) { var el = document.querySelector(m[0]); return el ? { el: el, name: m[1] } : null; }).filter(Boolean);
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var p = Math.min(1, Math.max(0, window.scrollY / max));
+    bar.style.setProperty('--tp', p.toFixed(4));
+    if (!label) return;
+    var next = null, y = window.scrollY + window.innerHeight * 0.5;
+    for (var i = 0; i < marks.length; i++) { var top = marks[i].el.getBoundingClientRect().top + window.scrollY; if (top > y) { next = marks[i].name; break; } }
+    label.textContent = Math.round(p * 100) + '% · ' + (next ? next + ' ▼' : 'End');
+    label.classList.toggle('is-on', p > 0.02 && p < 0.995);
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();

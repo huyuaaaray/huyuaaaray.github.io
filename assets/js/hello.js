@@ -39,6 +39,10 @@
   var hideRight = hello.getAttribute('data-hide-header') === 'true' && !!headerRight;
   var keepRight = hello.getAttribute('data-keep-right') === 'true';
   var keptEls = [], hiddenEls = [], KDX = [];
+  var KEEP_RIGHT = hello.hasAttribute('data-keep-right-px') ? parseFloat(hello.getAttribute('data-keep-right-px')) : null;
+  var KEEP_GAP = parseFloat(hello.getAttribute('data-keep-gap')) || 0;
+  var KEEP_DY = parseFloat(hello.getAttribute('data-keep-dy')) || 0;
+  var ALIGN_EDGES = hello.getAttribute('data-align-edges') === 'true';
   root.classList.toggle('hide-right', hideRight);
   if (hideRight) {
     var keepTabs = hello.getAttribute('data-keep-tabs') === 'true';
@@ -92,16 +96,27 @@
     var serifPx = parseFloat(getComputedStyle(realText || realMotto).fontSize) || 51;
     R = serifPx / sansPx;
     D = Math.max(260, hello.offsetHeight * (slow ? 0.72 : 0.46));
-    // how far each kept part of the header sits from where it would be with the hidden parts gone (packed to the right)
+    // where each kept part of the header starts: laid out right-to-left from keep_right (px from the screen's right edge;
+    // unset = the header's own edge), keep_gap apart, keep_dy lower — and how far that is from its normal place
     if (hideRight && keptEls.length) {
       var savedT = keptEls.map(function (el) { return el.style.transform; });
       keptEls.forEach(function (el) { el.style.transform = 'none'; });
-      var normal = keptEls.map(function (el) { return el.getBoundingClientRect().left; });
-      var savedD = hiddenEls.map(function (el) { return el.style.display; });
-      hiddenEls.forEach(function (el) { el.style.display = 'none'; });
-      var packed = keptEls.map(function (el) { return el.getBoundingClientRect().left; });
-      hiddenEls.forEach(function (el, i) { el.style.display = savedD[i]; });
-      KDX = keptEls.map(function (el, i) { return keepRight ? Math.max(0, packed[i] - normal[i]) : 0; });
+      var rects = keptEls.map(function (el) { return el.getBoundingClientRect(); });
+      var margin = KEEP_RIGHT;
+      if (ALIGN_EDGES) {
+        // hello → align_edges: the group ends where the motto ends — the name's left margin, measured from the right edge
+        var phone = window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+        var mv = getComputedStyle(root).getPropertyValue(phone ? '--hello-p-name-x' : '--hello-name-left');
+        var m = parseFloat(mv); if (!isNaN(m)) margin = m;
+      }
+      var edge = margin == null ? headerRight.getBoundingClientRect().right : window.innerWidth - margin;
+      var cursor = edge;
+      KDX = [];
+      for (var k = keptEls.length - 1; k >= 0; k--) {
+        var startLeft = cursor - rects[k].width;
+        KDX[k] = keepRight ? startLeft - rects[k].left : 0;
+        cursor = startLeft - KEEP_GAP;
+      }
       keptEls.forEach(function (el, i) { el.style.transform = savedT[i]; });
     }
   }
@@ -141,7 +156,7 @@
       // what stays in the header waits at the far right and glides back as the name lands; the rest fades in slowly on the way
       if (hideRight) {
         var ho = reduce ? 0 : smooth((pn - 0.12) / 0.78);
-        for (var j = 0; j < keptEls.length; j++) keptEls[j].style.transform = 'translate3d(' + (KDX[j] * (1 - pn)).toFixed(1) + 'px,0,0)';
+        for (var j = 0; j < keptEls.length; j++) keptEls[j].style.transform = 'translate3d(' + (KDX[j] * (1 - pn)).toFixed(1) + 'px,' + (KEEP_DY * (1 - pn)).toFixed(1) + 'px,0)';
         for (var h = 0; h < hiddenEls.length; h++) { hiddenEls[h].style.opacity = String(ho); hiddenEls[h].style.visibility = ho < 0.02 ? 'hidden' : 'visible'; }
       }
       if (landed) { landed = false; root.classList.remove('landed'); resetEffects(); }

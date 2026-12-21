@@ -21,15 +21,19 @@ html.hello-on .hello { display: block; position: relative; height: calc(100vh - 
 .hello[data-layout="inline"] .bigname .nl { display: inline; }
 .bigname .w, .fly .w { font-style: normal; font-optical-sizing: auto; }
 .bigname .hu, .fly .hu { color: var(--hello-last); }
+.bigname .dot, .fly .dot { color: var(--hello-dot, var(--hello-last)); }
+/* hello → name_case: upper = capitals, in the opening and in the header slot it lands on */
+.bigname, .fly, html.hello-on #brandName { text-transform: var(--hello-case, none); }
 
 /* the small line on the right: its own face, one colour */
-.motto-sans { margin: 0; font-family: var(--hello-m-font); font-weight: var(--hello-m-weight); font-style: var(--hello-m-style); font-size: var(--hello-m-size); line-height: 1.5; letter-spacing: 0; color: var(--hello-m-color); text-wrap: pretty; }
+.motto-sans { margin: 0; text-align: var(--hello-m-align, left); font-family: var(--hello-m-font); font-weight: var(--hello-m-weight); font-style: var(--hello-m-style); font-size: var(--hello-m-size); line-height: 1.5; letter-spacing: 0; color: var(--hello-m-color); text-wrap: pretty; }
 .motto-ghost { position: absolute; left: var(--hello-m-left, auto); right: var(--hello-m-right, 112px); top: var(--hello-m-top, 50%); bottom: var(--hello-m-bottom, auto); width: var(--hello-m-width); transform: translateY(var(--hello-m-ty, -50%)); visibility: hidden; }
 
 /* hello → byline: one small line of who-you-are under the name; it fades as the name takes off */
 .byline { position: absolute; left: var(--hello-name-left, 92px); margin: 0; color: var(--muted); white-space: nowrap; }
 .byline[data-pos="above"] { bottom: calc(var(--hello-name-bottom, 80px) + var(--hello-size) * 0.9 * var(--hello-name-lines, 2) + 26px); }
 .byline[data-pos="below"] { bottom: calc(var(--hello-name-bottom, 80px) - 46px); }
+.byline[data-style="name"] { font-family: var(--hello-font); font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
 .byline[data-style="mono"] { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 .byline[data-style="sans"] { font-family: var(--sans); font-size: 14px; letter-spacing: 0.01em; }
 .byline[data-style="serif"] { font-family: var(--serif); font-style: italic; font-size: 17px; }
@@ -109,10 +113,10 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   .hello[data-p-layout="inline"] .bigname .nl { display: inline; }
   .bigname { left: var(--hello-p-name-x, 24px); bottom: var(--hello-p-name-bottom, 11vh); transform: translate(0, 0); }
   .motto-sans { font-size: var(--hello-p-m-size, 18px); line-height: 1.45; }
-  .motto-ghost { right: auto; left: var(--hello-p-name-x, 24px); top: auto; bottom: auto; width: var(--hello-p-m-width, calc(100vw - 48px)); max-width: calc(100vw - 48px); transform: translate(0, 0); }
+  .motto-ghost { right: auto; left: var(--hello-p-name-x, 24px); top: auto; bottom: auto; width: var(--hello-p-m-width, calc(100vw - 48px)); max-width: calc(100vw - var(--hello-p-name-x, 24px) - var(--hello-p-m-right, 24px)); transform: translate(0, 0); }
   /* motto_place: stack = right above the byline and the name; free = wherever the tool put it */
   .hello[data-p-motto="stack"] .motto-ghost { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-gap, 30px) + var(--hello-p-by-extra, 0px)); }
-  .hello[data-p-motto="free"] .motto-ghost { left: var(--hello-p-motto-x, 24px); bottom: var(--hello-p-motto-bottom, 62vh); max-width: calc(100vw - var(--hello-p-motto-x, 24px) - 24px); }
+  .hello[data-p-motto="free"] .motto-ghost { left: var(--hello-p-motto-x, 24px); bottom: var(--hello-p-motto-bottom, 62vh); width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); max-width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); }
   /* the byline: between the slogan and the name, above the name, below it, or not at all */
   .byline, .byline[data-pos="above"], .byline[data-pos="below"] { left: var(--hello-p-name-x, 24px); white-space: normal; max-width: calc(100vw - 48px); bottom: auto; }
   .byline[data-ppos="between"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + 10px); }
@@ -120,6 +124,7 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   .byline[data-ppos="below"] { bottom: calc(var(--hello-p-name-bottom, 11vh) - 34px); }
   .byline[data-ppos="none"] { display: none; }
   .byline[data-style="mono"] { font-size: 11px; }
+  .byline[data-style="name"] { font-size: 13px; letter-spacing: 0.18em; }
   .cue { height: 48px; }
   html.hello-on .hello { min-height: 560px; }
 }

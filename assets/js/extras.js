@@ -111,7 +111,7 @@
   if (has('letters') && !reduceMotion && 'IntersectionObserver' in window) {
     var titles = Array.prototype.filter.call(
       document.querySelectorAll('.section-title, .cv-section > h2, .page-head h1'),
-      function (h) { return !h.classList.contains('flap-title') && !h.hasAttribute('data-neon'); });   // the neon Travel title has its own letters
+      function (h) { return !h.classList.contains('flap-title') && !h.hasAttribute('data-neon') && !h.hasAttribute('data-glitch'); });   // the neon / glitch Travel title draws itself
     var titleIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;

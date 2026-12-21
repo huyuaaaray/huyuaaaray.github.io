@@ -8876,3 +8876,64 @@ html.lite .rtree .rt-stage { animation: none !important; opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
   .neon-title, .neon-title::before, .neon-title .nl.is-flick { animation: none !important; }
 }
+
+/* =========================================================
+   Travel: the title as glitching cyber neon (travel → title_style: glitch)
+   Pink letters with a hot white core; a cyan ghost shifted up-left and a blue ghost shifted down-right, each showing only a
+   horizontal band of itself; every few seconds the bands jump somewhere else for a moment (data-twitch).
+   Colours, face and size come from travel → glitch through the h1's style attribute (--gl, --gl-a, --gl-b, --gl-font, --gl-size).
+   ========================================================= */
+.glitch-title {
+  --gl: #ff2bd6;
+  --gl-a: #29f0ff;
+  --gl-b: #3a5bff;
+  --gl-size: 88px;
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  font-family: var(--gl-font, "Russo One"), Impact, var(--sans);
+  font-weight: 400;
+  line-height: 1;
+  color: color-mix(in srgb, var(--gl) 70%, #fff);
+  text-shadow: 0 0 1px #fff, 0 0 3px #fff, 0 0 10px var(--gl), 0 0 26px var(--gl), 0 0 50px var(--gl);
+}
+.page-head h1.glitch-title, .title-row h1.glitch-title { font-size: var(--gl-size); margin-bottom: 0; letter-spacing: 0.02em; line-height: 1; }
+.page-head:has(> h1.glitch-title) h1.glitch-title { margin-bottom: 16px; }
+.glitch-title[data-uppercase] { text-transform: uppercase; }
+.glitch-title::before, .glitch-title::after {
+  content: attr(data-t);
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.glitch-title::before { color: var(--gl-a); transform: translate(-6px, -3px); clip-path: polygon(0 0, 100% 0, 100% 34%, 0 34%); text-shadow: 0 0 8px var(--gl-a); }
+.glitch-title::after { color: var(--gl-b); transform: translate(7px, 4px); clip-path: polygon(0 58%, 100% 58%, 100% 100%, 0 100%); text-shadow: 0 0 8px var(--gl-b); }
+.glitch-title[data-twitch]::before { animation: gl-twitch-a 2.6s steps(1, end) infinite; }
+.glitch-title[data-twitch]::after { animation: gl-twitch-b 2.6s steps(1, end) infinite; }
+@keyframes gl-twitch-a {
+  0%, 88%, 100% { transform: translate(-6px, -3px); clip-path: polygon(0 0, 100% 0, 100% 34%, 0 34%); }
+  90% { transform: translate(10px, -6px); clip-path: polygon(0 10%, 100% 10%, 100% 26%, 0 26%); }
+  94% { transform: translate(-12px, 2px); clip-path: polygon(0 44%, 100% 44%, 100% 52%, 0 52%); }
+}
+@keyframes gl-twitch-b {
+  0%, 86%, 100% { transform: translate(7px, 4px); clip-path: polygon(0 58%, 100% 58%, 100% 100%, 0 100%); }
+  89% { transform: translate(-9px, 6px); clip-path: polygon(0 66%, 100% 66%, 100% 80%, 0 80%); }
+  93% { transform: translate(14px, -2px); clip-path: polygon(0 20%, 100% 20%, 100% 36%, 0 36%); }
+}
+@media (max-width: 720px) { .page-head h1.glitch-title, .title-row h1.glitch-title { font-size: calc(var(--gl-size) * 0.66); } }
+@media (prefers-reduced-motion: reduce) { .glitch-title::before, .glitch-title::after { animation: none !important; } }
+
+
+/* =========================================================
+   Travel: a light bar along the top of the screen that fills as you scroll (travel → neon_extras → progress)
+   travel-fx.js sets --tp (0–1) and the label's text; the header's bottom edge takes a faint glow of the first colour.
+   ========================================================= */
+html.has-tprog .site-header { box-shadow: 0 1px 0 color-mix(in srgb, var(--tp-a, #ff2bd6) 22%, transparent), 0 6px 24px color-mix(in srgb, var(--tp-a, #ff2bd6) 12%, transparent); }
+.tprog { position: fixed; left: 0; right: 0; top: 0; height: 3px; background: rgba(255, 255, 255, 0.06); pointer-events: none; z-index: 1200; }
+.tprog i { display: block; height: 100%; width: calc(var(--tp, 0) * 100%); background: linear-gradient(90deg, var(--tp-a, #ff2bd6), var(--tp-b, #29f0ff)); box-shadow: 0 0 10px var(--tp-a, #ff2bd6), 0 0 22px var(--tp-b, #29f0ff); transition: width 120ms linear; }
+.tprog b { position: absolute; top: 8px; left: calc(var(--tp, 0) * 100%); transform: translateX(-100%); font-family: var(--mono); font-weight: 400; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tp-b, #29f0ff); white-space: nowrap; padding: 0 8px; opacity: 0; transition: opacity 300ms var(--ease), left 120ms linear; }
+.tprog b.is-on { opacity: 0.9; }
+@media (max-width: 720px) { .tprog b { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tprog i, .tprog b { transition: none; } }

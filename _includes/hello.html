@@ -16,10 +16,10 @@
 <script>(function(){var d=document.documentElement;if(!d.classList.contains('hello-skip'))return;var b=document.getElementById('brand'),n=document.getElementById('brandName');if(b)b.setAttribute('data-name-fx',{{ site.header.name_fx | default: 'decode' | jsonify }});if(n){n.textContent={{ site.author.name | jsonify }};n.removeAttribute('id');}})();</script>
 {%- assign he_layout = he.name_layout | default: 'stacked' -%}
 {%- assign he_p_layout = he.phone.name_layout | default: he_layout -%}
-<section class="hello{% if he.byline and he.byline != "" %} has-byline{% endif %}" id="hello" aria-hidden="true" data-layout="{{ he_layout | escape }}" data-p-layout="{{ he_p_layout | escape }}" data-p-motto="{{ he.phone.motto_place | default: 'stack' | escape }}" data-speed="{{ he.speed | default: 'slow' | escape }}" data-once="{{ he.once | default: 'direct' | escape }}"{% if he.dark %} data-dark="true"{% endif %}{% if he.hide_header_until_landed != false %} data-hide-header="true"{% endif %}{% if he.keep_tabs != false %} data-keep-tabs="true"{% endif %}{% if he.keep_icons %} data-keep-icons="{{ he.keep_icons | join: ' ' | escape }}"{% endif %}{% if he.tabs_from_right != false %} data-keep-right="true"{% endif %}>
+<section class="hello{% if he.byline and he.byline != "" %} has-byline{% endif %}" id="hello" aria-hidden="true" data-layout="{{ he_layout | escape }}" data-p-layout="{{ he_p_layout | escape }}" data-p-motto="{{ he.phone.motto_place | default: 'stack' | escape }}" data-speed="{{ he.speed | default: 'slow' | escape }}" data-once="{{ he.once | default: 'direct' | escape }}"{% if he.dark %} data-dark="true"{% endif %}{% if he.hide_header_until_landed != false %} data-hide-header="true"{% endif %}{% if he.keep_tabs != false %} data-keep-tabs="true"{% endif %}{% if he.keep_icons %} data-keep-icons="{{ he.keep_icons | join: ' ' | escape }}"{% endif %}{% if he.tabs_from_right != false %} data-keep-right="true"{% endif %}{% if he.keep_right %} data-keep-right-px="{{ he.keep_right }}"{% endif %}{% if he.align_edges != false %} data-align-edges="true"{% endif %} data-keep-gap="{{ he.keep_gap | default: 18 }}" data-keep-dy="{{ he.keep_dy | default: 0 }}">
   <div class="hello-in">
     {%- comment %} invisible twins: the script measures them to know where the flight starts {% endcomment %}
-    <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><span class="nl"> </span><i class="w hu">{{ he_last | escape }}.</i></div>
+    <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><span class="nl"> </span><i class="w hu">{{ he_last | escape }}{% if he.period != false %}<span class="dot">.</span>{% endif %}</i></div>
     <div class="motto-ghost" id="mottoGhost"><p class="motto-sans">{{ he_motto | strip | escape }}</p></div>
     {%- if he.byline and he.byline != "" %}
     <p class="byline" id="byline" data-style="{{ he.byline_style | default: 'mono' | escape }}" data-pos="{{ he.byline_position | default: 'above' | escape }}" data-ppos="{{ he.phone.byline_position | default: 'between' | escape }}">{{ he.byline | escape }}</p>
@@ -27,7 +27,7 @@
   </div>
   <div class="cue" id="hint"><i></i></div>
 </section>
-<div class="fly" id="fly" aria-hidden="true"{% if he.period_hint != false %} data-hint="true"{% endif %}><i class="w" id="fw1">{{ he_first | escape }}</i><i class="w hu" id="fw2">{{ he_last | escape }}<span class="dot">.</span></i></div>
+<div class="fly" id="fly" aria-hidden="true"{% if he.period_hint != false %} data-hint="true"{% endif %}><i class="w" id="fw1">{{ he_first | escape }}</i><i class="w hu" id="fw2">{{ he_last | escape }}{% if he.period != false %}<span class="dot">.</span>{% endif %}</i></div>
 <div class="fly-motto" id="flyMotto" aria-hidden="true">
   <div class="fm-sans" id="fmSans"><p class="motto-sans">{{ he_motto | strip | escape }}</p></div>
   <div class="fm-serif intro-headline" id="fmSerif" style="{{ hero_vars | strip }}"><div class="hero-slogan">{% include slogan.html %}</div></div>
