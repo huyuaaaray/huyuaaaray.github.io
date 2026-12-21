@@ -22,19 +22,11 @@
   var cloneSlogan = fmSerif.querySelector('.slogan');
   if (cloneSlogan) cloneSlogan.classList.add('is-lit', 'is-instant');
 
-  // hello → once: when the opening plays. direct = whenever someone arrives from outside (a typed address, a bookmark, a link
-  // on another site); coming from a page of this site — the name in the corner, CV, Travel — opens the plain page.
-  // session = once per visit, ever = once per browser, always = every time.
+  // whether this load plays the opening was decided in head.html (hello → once): html.hello-skip means the plain page
+  if (root.classList.contains('hello-skip')) return;
   var once = hello.getAttribute('data-once') || 'direct';
   var store = null;
   try { store = once === 'ever' ? window.localStorage : once === 'session' ? window.sessionStorage : null; } catch (e) { store = null; }
-  var seen = false;
-  if (once === 'direct') {
-    try { var ref = document.referrer ? new URL(document.referrer) : null; seen = !!(ref && ref.origin === location.origin); } catch (e) { seen = false; }
-  } else {
-    try { seen = !!(store && store.getItem('hello-seen')); } catch (e) { seen = false; }
-  }
-  if (seen) return; // the plain home page: nothing of the opening is shown (everything is gated on html.hello-on)
   function remember() { try { if (store) store.setItem('hello-seen', String(Date.now())); } catch (e) { /* storage blocked */ } }
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,11 +34,29 @@
   var darkOpen = hello.getAttribute('data-dark') === 'true';
   root.classList.add('hello-on');
   root.classList.toggle('dark-open', darkOpen);
-  root.classList.toggle('hide-right', hello.getAttribute('data-hide-header') === 'true');
+  // hello → hide_header_until_landed / keep_tabs / keep_icons / tabs_from_right: which parts of the header stay during the opening
+  var headerRight = document.querySelector('.site-header .header-right');
+  var hideRight = hello.getAttribute('data-hide-header') === 'true' && !!headerRight;
+  var keepRight = hello.getAttribute('data-keep-right') === 'true';
+  var keptEls = [], hiddenEls = [], KDX = [];
+  root.classList.toggle('hide-right', hideRight);
+  if (hideRight) {
+    var keepTabs = hello.getAttribute('data-keep-tabs') === 'true';
+    var keepIcons = (hello.getAttribute('data-keep-icons') || '').split(/\s+/).filter(Boolean);
+    var items = [];
+    Array.prototype.forEach.call(headerRight.children, function (el) {
+      if (el.classList.contains('social')) Array.prototype.push.apply(items, el.children); else items.push(el);
+    });
+    items.forEach(function (el) {
+      var keep = (keepTabs && el.classList.contains('tabs')) || (el.hasAttribute('data-brand') && keepIcons.indexOf(el.getAttribute('data-brand')) !== -1);
+      if (keep) { el.setAttribute('data-hello-keep', ''); keptEls.push(el); } else { el.setAttribute('data-hello-hide', ''); hiddenEls.push(el); }
+    });
+  }
+  var byline = document.getElementById('byline');
 
   var S = [], MS = null, ME = null, R = 1.5, D = 400;
   var bigPx = 128, OPS = [128, 23], WGT = [300, 400], WC0 = [[17, 17, 17], [0, 33, 165]], WC1 = [17, 17, 17], MC0 = [52, 46, 43], MC1 = [52, 46, 43];
-  var landed = false, cur = window.scrollY, target = window.scrollY, running = false, lastY = window.scrollY;
+  var landed = false, cur = window.scrollY, target = window.scrollY, running = false;
   var SMOOTH = 0.16;
   var litTimer = null;
 
@@ -82,6 +92,18 @@
     var serifPx = parseFloat(getComputedStyle(realText || realMotto).fontSize) || 51;
     R = serifPx / sansPx;
     D = Math.max(260, hello.offsetHeight * (slow ? 0.72 : 0.46));
+    // how far each kept part of the header sits from where it would be with the hidden parts gone (packed to the right)
+    if (hideRight && keptEls.length) {
+      var savedT = keptEls.map(function (el) { return el.style.transform; });
+      keptEls.forEach(function (el) { el.style.transform = 'none'; });
+      var normal = keptEls.map(function (el) { return el.getBoundingClientRect().left; });
+      var savedD = hiddenEls.map(function (el) { return el.style.display; });
+      hiddenEls.forEach(function (el) { el.style.display = 'none'; });
+      var packed = keptEls.map(function (el) { return el.getBoundingClientRect().left; });
+      hiddenEls.forEach(function (el, i) { el.style.display = savedD[i]; });
+      KDX = keptEls.map(function (el, i) { return keepRight ? Math.max(0, packed[i] - normal[i]) : 0; });
+      keptEls.forEach(function (el, i) { el.style.transform = savedT[i]; });
+    }
   }
 
   // once the slogan has landed, the headline draws its quote mark and marker strokes the way the site does
@@ -110,8 +132,18 @@
     var pm = reduce ? (raw < 1 ? 0 : 1) : easeSine(clamp01((raw - 0.06) / 0.94));
 
     if (raw >= 0.999) {
-      if (!landed) { landed = true; root.classList.add('landed'); playEffects(); remember(); }
+      if (!landed) {
+        landed = true; root.classList.add('landed'); playEffects(); remember();
+        keptEls.forEach(function (el) { el.style.transform = ''; });
+        hiddenEls.forEach(function (el) { el.style.opacity = ''; el.style.visibility = ''; });
+      }
     } else {
+      // what stays in the header waits at the far right and glides back as the name lands; the rest fades in slowly on the way
+      if (hideRight) {
+        var ho = reduce ? 0 : smooth((pn - 0.12) / 0.78);
+        for (var j = 0; j < keptEls.length; j++) keptEls[j].style.transform = 'translate3d(' + (KDX[j] * (1 - pn)).toFixed(1) + 'px,0,0)';
+        for (var h = 0; h < hiddenEls.length; h++) { hiddenEls[h].style.opacity = String(ho); hiddenEls[h].style.visibility = ho < 0.02 ? 'hidden' : 'visible'; }
+      }
       if (landed) { landed = false; root.classList.remove('landed'); resetEffects(); }
       // the header's title may be mid-shrink (effects → header_shrink), so read its size every frame
       var slotPx = parseFloat(getComputedStyle(slotWords[0]).fontSize) || 23;
@@ -142,14 +174,11 @@
       fmSerif.style.transform = 'scale(' + (1 / R + (1 - 1 / R) * f).toFixed(4) + ')';
     }
     if (hint) hint.style.opacity = String(Math.max(0, 1 - raw * 3));
+    if (byline) byline.style.opacity = String(Math.max(0, 1 - raw * 2.5));
     root.classList.toggle('is-top', raw < 0.02);
 
-    // the header hides on the way down once the opening is behind us, and comes back on the way up
-    var dy = sy - lastY;
-    if (Math.abs(dy) >= 6) {
-      root.classList.toggle('hdr-hide', dy > 0 && sy > hello.offsetHeight + 160 && !document.querySelector('dialog[open]'));
-      lastY = sy;
-    }
+    // the site's smart header (effects → smart_header) may hide the header on the way down, but not before the opening is behind us
+    root.classList.toggle('hello-hold', sy < hello.offsetHeight + 160);
   }
 
   function loop() {
@@ -172,6 +201,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   relayout();
   setTimeout(relayout, 400); setTimeout(relayout, 1200);
+  // switching light / dark mode mid-way changes the colours we interpolate between
+  if (window.MutationObserver) new MutationObserver(relayout).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   // once landed, the name in the corner opens the plain home page (site.js would only scroll back up into the opening)
   var brand = document.getElementById('brand');
   if (brand && once !== 'always') {

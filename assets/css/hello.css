@@ -10,20 +10,33 @@
 /* ---- the opening screen: one full viewport under the header ---- */
 .hello { display: none; }
 html.hello-on .hello { display: block; position: relative; height: calc(100vh - var(--hdr-h, 56px)); height: calc(100svh - var(--hdr-h, 56px)); min-height: 520px; }
-.hello-in { position: relative; height: 100%; max-width: var(--container, 1120px); margin: 0 auto; padding: 0 32px; }
+/* positions are measured from the edges of the screen (the layout tool writes them), so the inner box is the whole screen */
+.hello-in { position: relative; height: 100%; }
 
 /* the big name and its flying twin share one face */
 .bigname, .fly { font-family: var(--hello-font); font-weight: var(--hello-weight); font-size: var(--hello-size); line-height: 0.9; letter-spacing: var(--hello-track); color: var(--hello-first); white-space: nowrap; }
-.bigname { position: absolute; left: 32px; bottom: 14vh; transform: translate(var(--hello-dx), var(--hello-dy)); visibility: hidden; }
+.bigname { position: absolute; left: var(--hello-name-left, 92px); bottom: var(--hello-name-bottom, 80px); visibility: hidden; }
+/* hello → name_layout: the two words stacked (the gap element breaks the line) or on one line (it is a space) */
+.hello[data-layout="stacked"] .bigname .nl { display: block; height: 0; }
+.hello[data-layout="inline"] .bigname .nl { display: inline; }
 .bigname .w, .fly .w { font-style: normal; font-optical-sizing: auto; }
 .bigname .hu, .fly .hu { color: var(--hello-last); }
 
 /* the small line on the right: its own face, one colour */
 .motto-sans { margin: 0; font-family: var(--hello-m-font); font-weight: var(--hello-m-weight); font-style: var(--hello-m-style); font-size: var(--hello-m-size); line-height: 1.5; letter-spacing: 0; color: var(--hello-m-color); text-wrap: pretty; }
-.motto-ghost { position: absolute; right: 32px; top: 50%; width: var(--hello-m-width); transform: translate(var(--hello-m-dx), calc(-50% + var(--hello-m-dy))); visibility: hidden; }
+.motto-ghost { position: absolute; left: var(--hello-m-left, auto); right: var(--hello-m-right, 112px); top: var(--hello-m-top, 50%); bottom: var(--hello-m-bottom, auto); width: var(--hello-m-width); transform: translateY(var(--hello-m-ty, -50%)); visibility: hidden; }
+
+/* hello → byline: one small line of who-you-are under the name; it fades as the name takes off */
+.byline { position: absolute; left: var(--hello-name-left, 92px); margin: 0; color: var(--muted); white-space: nowrap; }
+.byline[data-pos="above"] { bottom: calc(var(--hello-name-bottom, 80px) + var(--hello-size) * 0.9 * var(--hello-name-lines, 2) + 26px); }
+.byline[data-pos="below"] { bottom: calc(var(--hello-name-bottom, 80px) - 46px); }
+.byline[data-style="mono"] { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.byline[data-style="sans"] { font-family: var(--sans); font-size: 14px; letter-spacing: 0.01em; }
+.byline[data-style="serif"] { font-family: var(--serif); font-style: italic; font-size: 17px; }
+html.dark-open .byline { color: rgba(255, 255, 255, 0.62); }
 
 /* the scroll cue: a hairline at the bottom centre with a dot that keeps slipping down it */
-.cue { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1px; height: 64px; background: color-mix(in srgb, var(--text) 22%, transparent); overflow: hidden; }
+.cue { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1px; height: 64px; background: rgba(0, 0, 0, 0.2); background: color-mix(in srgb, var(--text) 22%, transparent); overflow: hidden; }
 .cue i { position: absolute; left: -1.5px; top: -8px; width: 4px; height: 8px; border-radius: 2px; background: var(--mark); animation: hello-cue 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 @keyframes hello-cue { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(74px); opacity: 0; } }
 
@@ -60,14 +73,17 @@ html.hello-on .brand-home .brand-name { font-weight: var(--hello-title-weight); 
 html.hello-on #brandName { visibility: hidden; }
 html.hello-on.landed #brandName { visibility: visible; }
 
-/* hello → hide_header_until_landed: the header's links, icons and divider stay out of sight until the name has landed, then fade in */
-html.hello-on.hide-right .site-header .header-right { transition: opacity 700ms var(--ease) 150ms; }
-html.hello-on.hide-right:not(.landed) .site-header .header-right { opacity: 0; pointer-events: none; transition: opacity 250ms var(--ease); }
+/* hello → hide_header_until_landed: hello.js marks what stays (keep_tabs / keep_icons) with data-hello-keep and the rest with data-hello-hide.
+   The hidden parts start invisible (and out of the tab order) and are faded in by the script as you scroll; the kept parts wait at the far
+   right (tabs_from_right) and glide back to their places as the name lands */
+html.hello-on.hide-right:not(.landed) .site-header .header-right [data-hello-hide] { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
+html.hello-on.hide-right.landed .site-header .header-right [data-hello-hide] { transition: opacity 500ms var(--ease); }
+html.hello-on.hide-right .site-header .header-right [data-hello-keep] { will-change: transform; }
 
-/* the header stays see-through until the name has landed, and hides itself on the way down once the opening is behind us */
+/* the header stays see-through until the name has landed; the site's smart header may hide it later, but never while the opening is still on screen */
 html.hello-on:not(.landed) .site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent !important; box-shadow: none !important; }
-html.hello-on .site-header { transition: transform 360ms var(--ease), background 400ms var(--ease); }
-html.hello-on.hdr-hide .site-header { transform: translateY(-100%); }
+html.hello-on .site-header { transition: transform 350ms var(--ease), background 400ms var(--ease), box-shadow 300ms var(--ease); }
+html.hello-on.hello-hold.header-hidden .site-header { transform: none !important; }
 
 /* ---- dark opening (hello → dark: true): a near-black veil under the name and slogan that fades into the page ---- */
 .veil { display: none; }
@@ -86,13 +102,24 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   :root:not([data-theme="light"]):not(.dark-open) { --hello-first: var(--text); --hello-last: var(--accent); --hello-m-color: var(--text); }
 }
 
-/* ---- phones and small tablets (hello → phone): the slogan sits right above the name, both in the bottom-left corner ---- */
+/* ---- phones and small tablets (hello → phone): the layout tool writes these values ---- */
 @media (max-width: 720px) {
   .bigname, .fly { font-size: min(var(--hello-size), var(--hello-p-vw, 27vw)); line-height: 0.92; }
-  .bigname { left: 24px; bottom: var(--hello-p-bottom, 11vh); transform: translate(0, 0); }
+  .hello[data-p-layout="stacked"] .bigname .nl { display: block; height: 0; }
+  .hello[data-p-layout="inline"] .bigname .nl { display: inline; }
+  .bigname { left: var(--hello-p-name-x, 24px); bottom: var(--hello-p-name-bottom, 11vh); transform: translate(0, 0); }
   .motto-sans { font-size: var(--hello-p-m-size, 18px); line-height: 1.45; }
-  .motto-ghost { right: auto; left: 24px; top: auto; bottom: calc(var(--hello-p-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 1.84 + var(--hello-p-gap, 30px)); width: min(var(--hello-m-width), calc(100vw - 48px)); transform: translate(0, 0); }
-  .hello-in { padding: 0 24px; }
+  .motto-ghost { right: auto; left: var(--hello-p-name-x, 24px); top: auto; bottom: auto; width: var(--hello-p-m-width, calc(100vw - 48px)); max-width: calc(100vw - 48px); transform: translate(0, 0); }
+  /* motto_place: stack = right above the byline and the name; free = wherever the tool put it */
+  .hello[data-p-motto="stack"] .motto-ghost { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-gap, 30px) + var(--hello-p-by-extra, 0px)); }
+  .hello[data-p-motto="free"] .motto-ghost { left: var(--hello-p-motto-x, 24px); bottom: var(--hello-p-motto-bottom, 62vh); max-width: calc(100vw - var(--hello-p-motto-x, 24px) - 24px); }
+  /* the byline: between the slogan and the name, above the name, below it, or not at all */
+  .byline, .byline[data-pos="above"], .byline[data-pos="below"] { left: var(--hello-p-name-x, 24px); white-space: normal; max-width: calc(100vw - 48px); bottom: auto; }
+  .byline[data-ppos="between"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + 10px); }
+  .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + 12px); }
+  .byline[data-ppos="below"] { bottom: calc(var(--hello-p-name-bottom, 11vh) - 34px); }
+  .byline[data-ppos="none"] { display: none; }
+  .byline[data-style="mono"] { font-size: 11px; }
   .cue { height: 48px; }
   html.hello-on .hello { min-height: 560px; }
 }

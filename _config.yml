@@ -441,6 +441,15 @@ home:
 
 travel:
   title: Travel
+  title_style: neon            # how the TRAVEL title is drawn: neon = a glowing tube sign that switches on, hums and now and then
+                               # stutters; flap = the departure board (like CV, effects → flap_titles); plain = ordinary text
+  neon:
+    color: "#ff2bd6"           # the tube's colour (fluorescent pink, like the plane); try "#29f0ff" (cyan) or "#ffb300" (amber)
+    font: "Tilt Neon"          # a Google Font with a neon look; "" = the site's heading font
+    font_query: "Tilt+Neon"    # what head.html asks Google Fonts for; "" when font is ""
+    size: 64                   # px on computers (phones scale it down)
+    uppercase: false           # TRAVEL instead of Travel
+    flicker: true              # now and then one letter stutters like a tired tube; false = a steady glow
   description: Places Yu Hu has lived, worked, and visited, on a map with photos and videos.
   intro: Places I've lived, worked, and visited. Hover over a marker for a quick preview, and click a marker or a card for photos and videos.
   globe_hint: Drag to spin the globe. Click it first, then use your mouse wheel to zoom. Arcs show trips from home; orange dots mark countries I've visited.
@@ -964,17 +973,20 @@ photos:
 # the period fades out on the way — and the slogan glides onto the big headline, whose quote mark and marker strokes
 # then draw themselves. Scrolling back up plays it in reverse. Without JavaScript the page looks like it always did.
 hello:
-  enabled: true
-  name_font: Fraunces            # the big name's face (a Google Font); the header's name uses it too on the home page
-  name_font_query: "Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700"   # what head.html asks Google Fonts for
-  name_weight: 300               # the big name's weight
+  enabled: true                  # the opening replaces the first-visit gator intro (effects → intro) on the home page: when it
+                                 # plays, the intro is skipped and counted as seen; other pages still get the intro as before.
+                                 # effects → smart_header keeps working, but the header never hides while the name is flying.
+  name_font: Bellefair           # the big name's face (a Google Font); the header's name uses it too on the home page
+  name_font_query: "Bellefair"                                                     # what head.html asks Google Fonts for
+  name_weight: 400               # the big name's weight
   title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
-  name_size: 128                 # px on computers; phones cap it at 24% of the screen width
+  name_size: 107                 # px on computers; phones cap it at 24% of the screen width
   name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
-  name_x: -20                    # px, nudges the name right (negative = left) from the left edge of the content
-  name_y: 32                     # px, nudges the name down (negative = up) from its resting line, 14% up the screen
+  name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
+  name_left: 51                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
+  name_bottom: 362               # px from the bottom edge of the screen
   first_color: "#111111"         # "Yu"
-  last_color: "#0021a5"          # "Hu." — the period follows it; in the header both words use title_color
+  last_color: "#242ec2"          # "Hu." — the period follows it; in the header both words use title_color
   title_color: "#111111"         # the colour the name lands with in the header (dark mode uses the theme's text colour)
   motto: ""                      # the small line on the right; empty = home → slogan_big + slogan
   motto_font: Newsreader         # its face; Newsreader is already loaded, another Google Font needs motto_font_query
@@ -982,22 +994,37 @@ hello:
   motto_weight: 400
   motto_italic: false
   motto_muted: false             # true = grey instead of the text colour
-  motto_size: 22                 # px
-  motto_width: 400               # px, how wide the line may run before wrapping
-  motto_x: 0                     # px, nudges it left (negative) or right from the right edge of the content
-  motto_y: -90                   # px, nudges it up (negative) or down from the middle of the screen
+  motto_size: 23                 # px
+  motto_width: 520               # px, how wide the line may run before wrapping
+  motto_anchor: right            # the edge motto_x counts from: left or right
+  motto_x: 53                    # px from that edge
+  motto_anchor_y: bottom         # the line motto_y counts from: top (px from the top edge), center (px from the middle, negative = up), bottom (px from the bottom edge)
+  motto_y: 147
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
   once: direct                   # when the opening plays. direct = whenever someone arrives from outside (a typed address,
                                  # a bookmark, a link on another site); coming from a page of this site — the name in the corner,
                                  # CV, Travel — opens the plain page. session = once per visit (a new tab plays it again),
                                  # ever = once per browser (until its site data is cleared), always = every time
-  hide_header_until_landed: true # the header's links and icons stay hidden until the name has landed, then fade in
-  phone:                         # phones and small tablets (up to 720px wide): the slogan sits right above the name,
-    name_vw: 27                  #   the name is this % of the screen width per line (two lines),
-    motto_size: 18               #   the slogan is this many px,
-    gap: 30                      #   this far above the name (px), and the name stands
-    bottom_vh: 11                #   this % of the screen height above the bottom edge
+  hide_header_until_landed: true # the header's links, icons and divider start hidden and fade in slowly as you scroll, fully there when the name lands
+  keep_tabs: true                #   …except the text tabs (CV), which stay visible the whole time
+  keep_icons: [scholar]          #   …and these icons (github, linkedin, scholar), which stay visible too
+  tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
+  byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
+  byline_style: mono             # mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
+  byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
+  phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
+    name_layout: stacked         #   stacked or inline, like name_layout above
+    name_vw: 25                  #   the name is this % of the screen width per line
+    name_x: 23                   #   px from the left edge
+    name_bottom: 16.5            #   % of the screen height above the bottom edge
+    motto_size: 19               #   px
+    motto_width: 0               #   px; 0 = the screen width minus the margins
+    gap: 0                       #   px between the slogan and what sits below it
+    byline_position: between     #   between (slogan / byline / name), above, below, none
+    motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
+    motto_x: 48                  #   px from the left edge (free only)
+    motto_bottom: 75.1           #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 
@@ -1018,7 +1045,7 @@ effects:
   ripple: true
   hover_glow: true
   theme_toggle: true
-  intro: false            # the old intro overlay; off while hello (the opening screen below) is on — two openings would fight
+  intro: true
   title_letters: true
   footer_weather_art: true
   local_weather: true
@@ -1076,7 +1103,7 @@ effects:
   liquid_buttons: true
   paper_grain: true
   name_drink: true
-  smart_header: false     # hello.js hides the header on the way down itself, only once the opening is behind you
+  smart_header: true
   header_sky: false
   header_fireflies: false   # fireflies in the header (header → fx is used instead)
   opening_tunnel: false   # the opening on the home page (home → tunnel_background); off: the page just appears

@@ -8807,3 +8807,72 @@ html.lite .rtree .rt-stage { animation: none !important; opacity: 1; scale: 1; }
   .js .rtree[data-typing] .rt-o { transition: none; }
   .js .rtree[data-open] .rt-stage { animation: none; opacity: 1; scale: 1; }
 }
+
+/* =========================================================
+   Travel: the title as a neon sign (travel → title_style: neon)
+   The tube switches on with a couple of flashes, then hums softly; travel-fx.js lets one letter stutter now and then.
+   The colour, face and size come from travel → neon through the h1's style attribute (--neon, --neon-font, --neon-size).
+   ========================================================= */
+.neon-title {
+  --neon: #ff2bd6;
+  --neon-size: 64px;
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  font-family: var(--neon-font, "Tilt Neon"), var(--sans);
+  font-weight: 400;
+  font-size: var(--neon-size);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: #fff;
+  -webkit-text-stroke: 0.6px color-mix(in srgb, var(--neon) 55%, #fff);
+  text-shadow: 0 0 2px #fff, 0 0 7px #fff, 0 0 14px var(--neon), 0 0 28px var(--neon), 0 0 52px var(--neon), 0 0 90px var(--neon);
+  animation: neon-on 1.7s steps(1, end) 0.35s both, neon-hum 3.4s ease-in-out 2.1s infinite alternate;
+}
+.page-head h1.neon-title, .title-row h1.neon-title { font-size: var(--neon-size); margin-bottom: 0; letter-spacing: 0.06em; line-height: 1.1; }
+.page-head:has(> h1.neon-title) h1.neon-title { margin-bottom: 16px; }
+.neon-title[data-uppercase] { text-transform: uppercase; }
+/* the glow the sign throws on the wall behind it */
+.neon-title::before {
+  content: "";
+  position: absolute;
+  inset: -45% -16%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--neon) 30%, transparent), transparent);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: neon-wall 3.4s ease-in-out 2.1s infinite alternate;
+}
+.neon-title .nl { display: inline-block; }
+.neon-title .nl.is-flick { animation: neon-flick 2.6s steps(1, end) 1; }
+@keyframes neon-on {
+  0% { opacity: 0; }
+  10% { opacity: 0.85; }
+  14% { opacity: 0.05; }
+  36% { opacity: 0.9; }
+  40% { opacity: 0.25; }
+  46% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes neon-hum {
+  from { text-shadow: 0 0 2px #fff, 0 0 7px #fff, 0 0 14px var(--neon), 0 0 28px var(--neon), 0 0 52px var(--neon), 0 0 90px var(--neon); }
+  to { text-shadow: 0 0 2px #fff, 0 0 6px #fff, 0 0 12px var(--neon), 0 0 24px var(--neon), 0 0 44px var(--neon), 0 0 74px var(--neon); }
+}
+@keyframes neon-wall { from { opacity: 1; } to { opacity: 0.74; } }
+@keyframes neon-flick {
+  0%, 100% { opacity: 1; }
+  6% { opacity: 0.3; text-shadow: 0 0 2px #fff; }
+  8% { opacity: 1; }
+  11% { opacity: 0.45; }
+  12% { opacity: 1; }
+  60% { opacity: 1; }
+  61% { opacity: 0.35; text-shadow: none; }
+  63% { opacity: 1; }
+  64% { opacity: 0.6; }
+  65% { opacity: 1; }
+}
+@media (max-width: 720px) { .page-head h1.neon-title, .title-row h1.neon-title { font-size: calc(var(--neon-size) * 0.72); } }
+@media (prefers-reduced-motion: reduce) {
+  .neon-title, .neon-title::before, .neon-title .nl.is-flick { animation: none !important; }
+}

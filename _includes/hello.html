@@ -11,20 +11,19 @@
 {%- assign he_last = name_parts | last -%}
 {%- capture he_motto -%}{% if he.motto and he.motto != "" %}{{ he.motto }}{% else %}{{ site.home.slogan_big | strip }} {{ site.home.slogan | strip }}{% endif %}{%- endcapture -%}
 {%- capture hero_vars %}{% include hero-vars.html %}{% endcapture -%}
-{%- if he.dark -%}{%- assign he_first_default = "#f3f1ed" -%}{%- assign he_last_default = "#8ea2ff" -%}{%- else -%}{%- assign he_first_default = "#111111" -%}{%- assign he_last_default = "#0021a5" -%}{%- endif -%}
-<style id="hello-vars">
-  html { --hello-size: {{ he.name_size | default: 128 }}px; --hello-dx: {{ he.name_x | default: 0 }}px; --hello-dy: {{ he.name_y | default: 0 }}px;
-    --hello-font: "{{ he.name_font | default: 'Fraunces' | escape }}", var(--serif); --hello-weight: {{ he.name_weight | default: 300 }}; --hello-title-weight: {{ he.title_weight | default: 400 }}; --hello-track: {{ he.name_tracking | default: -0.02 }}em;
-    --hello-first: {{ he.first_color | default: he_first_default | escape }}; --hello-last: {{ he.last_color | default: he_last_default | escape }}; --hello-title: {{ he.title_color | default: '#111111' | escape }};
-    --hello-m-font: "{{ he.motto_font | default: 'Newsreader' | escape }}", var(--serif); --hello-m-weight: {{ he.motto_weight | default: 400 }}; --hello-m-style: {% if he.motto_italic %}italic{% else %}normal{% endif %}; --hello-m-size: {{ he.motto_size | default: 22 }}px; --hello-m-width: {{ he.motto_width | default: 400 }}px; --hello-m-dx: {{ he.motto_x | default: 0 }}px; --hello-m-dy: {{ he.motto_y | default: 0 }}px;
-    --hello-m-color: {% if he.dark %}{% if he.motto_muted %}#9aa4b8{% else %}#e7eaf1{% endif %}{% else %}{% if he.motto_muted %}var(--muted){% else %}var(--text){% endif %}{% endif %};
-    --hello-p-vw: {{ he.phone.name_vw | default: 27 }}vw; --hello-p-m-size: {{ he.phone.motto_size | default: 18 }}px; --hello-p-gap: {{ he.phone.gap | default: 30 }}px; --hello-p-bottom: {{ he.phone.bottom_vh | default: 11 }}vh; }
-</style>
-<section class="hello" id="hello" aria-hidden="true" data-speed="{{ he.speed | default: 'slow' | escape }}" data-once="{{ he.once | default: 'direct' | escape }}"{% if he.dark %} data-dark="true"{% endif %}{% if he.hide_header_until_landed != false %} data-hide-header="true"{% endif %}>
+{%- comment %} when this load skips the opening (see the script in head.html), the header's name goes back to plain text
+     and its letter effect (header → name_fx), so the page is exactly the usual home page {% endcomment %}
+<script>(function(){var d=document.documentElement;if(!d.classList.contains('hello-skip'))return;var b=document.getElementById('brand'),n=document.getElementById('brandName');if(b)b.setAttribute('data-name-fx',{{ site.header.name_fx | default: 'decode' | jsonify }});if(n){n.textContent={{ site.author.name | jsonify }};n.removeAttribute('id');}})();</script>
+{%- assign he_layout = he.name_layout | default: 'stacked' -%}
+{%- assign he_p_layout = he.phone.name_layout | default: he_layout -%}
+<section class="hello{% if he.byline and he.byline != "" %} has-byline{% endif %}" id="hello" aria-hidden="true" data-layout="{{ he_layout | escape }}" data-p-layout="{{ he_p_layout | escape }}" data-p-motto="{{ he.phone.motto_place | default: 'stack' | escape }}" data-speed="{{ he.speed | default: 'slow' | escape }}" data-once="{{ he.once | default: 'direct' | escape }}"{% if he.dark %} data-dark="true"{% endif %}{% if he.hide_header_until_landed != false %} data-hide-header="true"{% endif %}{% if he.keep_tabs != false %} data-keep-tabs="true"{% endif %}{% if he.keep_icons %} data-keep-icons="{{ he.keep_icons | join: ' ' | escape }}"{% endif %}{% if he.tabs_from_right != false %} data-keep-right="true"{% endif %}>
   <div class="hello-in">
     {%- comment %} invisible twins: the script measures them to know where the flight starts {% endcomment %}
-    <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><br><i class="w hu">{{ he_last | escape }}.</i></div>
+    <div class="bigname" id="bigGhost"><i class="w">{{ he_first | escape }}</i><span class="nl"> </span><i class="w hu">{{ he_last | escape }}.</i></div>
     <div class="motto-ghost" id="mottoGhost"><p class="motto-sans">{{ he_motto | strip | escape }}</p></div>
+    {%- if he.byline and he.byline != "" %}
+    <p class="byline" id="byline" data-style="{{ he.byline_style | default: 'mono' | escape }}" data-pos="{{ he.byline_position | default: 'above' | escape }}" data-ppos="{{ he.phone.byline_position | default: 'between' | escape }}">{{ he.byline | escape }}</p>
+    {%- endif %}
   </div>
   <div class="cue" id="hint"><i></i></div>
 </section>

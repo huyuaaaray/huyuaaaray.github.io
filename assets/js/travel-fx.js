@@ -79,3 +79,42 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden && mouse.seen && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
   }
 })();
+
+/* travel → title_style: neon — the title is a neon sign. The letters are split so that, now and then, one of them stutters
+   like a tired tube (travel → neon → flicker). Without this script the sign still glows, it just never flickers. */
+(function () {
+  'use strict';
+  var h = document.querySelector('h1[data-neon]');
+  if (!h) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var text = h.textContent.replace(/\s+/g, ' ').trim();
+  if (!text) return;
+  h.textContent = '';
+  var sr = document.createElement('span');
+  sr.className = 'visually-hidden';
+  sr.textContent = text;
+  h.appendChild(sr);
+  var wrap = document.createElement('span');
+  wrap.className = 'neon-tube';
+  wrap.setAttribute('aria-hidden', 'true');
+  var letters = [];
+  Array.prototype.forEach.call(text, function (ch) {
+    var l = document.createElement('span');
+    l.className = 'nl';
+    l.textContent = ch === ' ' ? '\u00a0' : ch;
+    wrap.appendChild(l);
+    if (ch !== ' ') letters.push(l);
+  });
+  h.appendChild(wrap);
+  if (reduce || !h.hasAttribute('data-flicker') || !letters.length) return;
+  var busy = null;
+  function stutter() {
+    var l = letters[Math.floor(Math.random() * letters.length)];
+    if (l === busy) l = letters[(letters.indexOf(l) + 1) % letters.length];
+    busy = l;
+    l.classList.add('is-flick');
+    setTimeout(function () { l.classList.remove('is-flick'); }, 2600);
+    setTimeout(stutter, 5000 + Math.random() * 7000);
+  }
+  setTimeout(stutter, 4200);
+})();

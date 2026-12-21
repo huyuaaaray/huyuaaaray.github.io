@@ -37,7 +37,7 @@ scripts:
     {%- assign sh = 352 -%}{%- if stype == "track" or stype == "episode" %}{% assign sh = 152 %}{% endif %}
     {%- assign note_icon = true -%}{%- if tm.icon == "spotify" %}{% assign note_icon = false %}{% endif %}
     <div class="title-row">
-    <h1{% if site.effects.flap_titles %} data-flap{% endif %}>{{ t.title | escape }}</h1>
+    {% include travel-title.html %}
     <span class="sp-wrap">
       <button type="button" class="sp-icon{% if note_icon %} is-note{% endif %}" aria-expanded="false" aria-controls="sp-pop" aria-label="{{ tm.title | default: 'Soundtrack' | escape }}: listen on Spotify" title="{{ tm.title | default: 'Soundtrack' | escape }} on Spotify">
         {%- if note_icon %}
@@ -56,7 +56,7 @@ scripts:
     </span>
     </div>
     {%- else %}
-    <h1{% if site.effects.flap_titles %} data-flap{% endif %}>{{ t.title | escape }}</h1>
+    {% include travel-title.html %}
     {%- endif %}
     <p>{% include inline-md.html text=t.intro %}</p>
     <p class="travel-stats">{% include icon.html name="pin" %}<span><span class="count" data-count="{{ places.size }}">{{ places.size }}</span> {% if places.size == 1 %}{{ t.stats.place }}{% else %}{{ t.stats.places }}{% endif %} {{ t.stats.in }} <span class="count" data-count="{{ countries.size }}">{{ countries.size }}</span> {% if countries.size == 1 %}{{ t.stats.country }}{% else %}{{ t.stats.countries }}{% endif %}</span></p>
