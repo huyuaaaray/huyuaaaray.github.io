@@ -223,14 +223,42 @@
      Countries are drawn as dots (visited ones in orange), arcs rise from home
      to every other place, the globe spins slowly until you touch it, and
      clicking a marker or a card flies the camera there. */
+  var buildGlobe = null;   // builds the globe on demand (see below); null once it is built or can't be
   if (mode === 'globe') {
     if (typeof window.Globe === 'function' && webglAvailable()) {
-      try { globeApi = initGlobe(); } catch (e) { globeApi = null; }
-    }
-    if (!globeApi) {
+      // The globe is heavy to build (three.js, a WebGL scene, thousands of land dots), so it is not built the moment the
+      // script runs, which froze the page for seconds in Safari: it is built once the globe comes near the screen and the
+      // browser has a quiet moment — or at the latest a few seconds after the page is up, or the moment something
+      // needs it (a click on a card, the random button).
+      var globeBuilt = false;
+      buildGlobe = function () {
+        if (globeBuilt) return;
+        globeBuilt = true; buildGlobe = null;
+        try { globeApi = initGlobe(); } catch (e) { globeApi = null; }
+        if (!globeApi) mapEl.innerHTML = '<p class="globe-fallback">' + esc(text.globeFallback || '') + '</p>';
+      };
+      var whenQuiet = function () {
+        if (!buildGlobe) return;
+        if ('requestIdleCallback' in window) window.requestIdleCallback(function () { if (buildGlobe) buildGlobe(); }, { timeout: 1500 });
+        else setTimeout(function () { if (buildGlobe) buildGlobe(); }, 0);
+      };
+      // arriving with the star warp, the light spreads and the header slides in for about a second: the globe waits for that
+      var warpArrival = document.documentElement.classList.contains('pt-in') && document.documentElement.getAttribute('data-pt') === 'warp';
+      if ('IntersectionObserver' in window) {
+        var nearObs = new IntersectionObserver(function (es) {
+          if (!es[0].isIntersecting) return;
+          nearObs.disconnect();
+          setTimeout(whenQuiet, warpArrival ? 1400 : 350);   // let the arrival (the warp's light, the title) draw first
+        }, { rootMargin: '600px 0px' });
+        nearObs.observe(mapEl);
+      }
+      setTimeout(whenQuiet, warpArrival ? 4500 : 3500);
+    } else {
       mapEl.innerHTML = '<p class="globe-fallback">' + esc(text.globeFallback || '') + '</p>';
     }
   }
+  // anything that needs the globe right now (a click on a card, the random button) builds it first
+  var ensureGlobe = function () { if (buildGlobe) buildGlobe(); };
   // everything on the page is set up once this script has run (travel:ready, for anything that wants to know)
   requestAnimationFrame(function () { requestAnimationFrame(function () { window.__travelReady = true; try { window.dispatchEvent(new Event('travel:ready')); } catch (e) { /* old browser */ } }); });
 
@@ -249,7 +277,9 @@
     if (homeIndex < 0 && valid.length) homeIndex = valid[0];
     var home = homeIndex >= 0 ? places[homeIndex] : null;
 
-    var world = new window.Globe(mapEl, { rendererConfig: { antialias: true, alpha: true } })
+    var world = new window.Globe(mapEl, { rendererConfig: { antialias: true, alpha: true } });
+    try { if (world.renderer && world.renderer().setPixelRatio) world.renderer().setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); } catch (e) { /* older globe.gl */ }
+    world
       .width(mapEl.clientWidth)
       .height(mapEl.clientHeight)
       .backgroundColor('rgba(0,0,0,0)')
@@ -314,7 +344,10 @@
             .filter(function (f) { return f.properties.name !== 'Antarctica'; })
             .map(cleanFeature)
             .filter(Boolean);
-          world
+          // the dots are the heaviest part to build (thousands of hexagons): they come a moment after the globe itself,
+          // in a quiet moment, so the globe is on screen and turning first
+          var later = function (fn) { if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 2000 }); else setTimeout(fn, 500); };
+          later(function () { world
             .hexPolygonsData(land)
             .hexPolygonResolution(3)
             .hexPolygonMargin(0.42)
@@ -323,7 +356,7 @@
             .hexPolygonsTransitionDuration(0)
             .hexPolygonColor(function (f) {
               return wanted[String(f.properties.name).toLowerCase()] ? '#ff7a50' : 'rgba(175, 190, 255, 0.5)';
-            });
+            }); });
         })
         .catch(function () { /* the dots are optional */ });
     }
@@ -890,8 +923,9 @@
 
     if (map && markers[i] && markers[i].getLatLng) {
       map.flyTo(markers[i].getLatLng(), Math.max(map.getZoom(), 5), { duration: 0.8 });
-    } else if (globeApi) {
-      globeApi.focus(i);
+    } else {
+      ensureGlobe();
+      if (globeApi) globeApi.focus(i);
     }
 
     titleEl.textContent = p.name || '';
@@ -983,6 +1017,7 @@
   var cardLink = (document.documentElement.getAttribute('data-fx') || '').split(/\s+/).indexOf('cardglobe') !== -1;
   function peek(i) {
     if (!cardLink) return;
+    ensureGlobe();
     if (globeApi) globeApi.peek(i);
     else if (map && markers[i] && markers[i].getLatLng) map.panTo(markers[i].getLatLng(), { animate: !reduceMotion, duration: 0.8 });
   }
@@ -1107,6 +1142,7 @@
       var pick = choices[(Math.random() * choices.length) | 0];
       randomBtn.disabled = true;
       var open = function () { randomBtn.disabled = false; openPlace(pick); };
+      ensureGlobe();
       if (globeApi && globeApi.roulette) globeApi.roulette(pick, open);
       else open();
     });

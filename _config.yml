@@ -487,8 +487,9 @@ travel:
   warp_spread_ms: 800         # arriving on Travel, how long the light from the star warp takes to spread out and fade (ms)
   header_after_opening: true   # arriving on Travel, the header waits while the star warp's light spreads out,
                                # then slides down together with the TRAVEL title
-  plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page only;
+  plane_icon:                  # a solid plane after the Google Scholar icon in the header, on the Travel page;
     show: true                 # it moves to the mouse like the other icons, and a click scrolls down to the globe
+    on_photos: true            # also on the photo wall page, where a click goes back to Travel's globe
     color: ""                  # the plane's colour; "" = the same as the other icons
     glow: true                 # a soft glow that breathes around it
     glow_color: "#ff2bd6"      # the glow's colour (fluorescent pink)

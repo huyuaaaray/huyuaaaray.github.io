@@ -32,11 +32,12 @@
       </nav>
       <span class="header-divider" aria-hidden="true"></span>
       <div class="social">{% include social-links.html %}
-        {%- comment %} travel → plane_icon: a solid plane after Google Scholar, on the Travel page only {% endcomment %}
+        {%- comment %} travel → plane_icon: a solid plane after Google Scholar, on the Travel page (and, with on_photos, the photo wall) {% endcomment %}
         {%- assign pl = site.travel.plane_icon %}
-        {%- if page.section == "travel" and pl.show %}
+        {%- assign pl_here = false %}{% if pl.show %}{% if page.section == "travel" %}{% assign pl_here = true %}{% elsif page.section == "photos" and pl.on_photos != false %}{% assign pl_here = true %}{% endif %}{% endif %}
+        {%- if pl_here %}
         {%- capture pl_style -%}{% if pl.color and pl.color != "" %}--plane: {{ pl.color | escape }}; {% endif %}{% if pl.hover_color and pl.hover_color != "" %}--plane-hover: {{ pl.hover_color | escape }}; {% endif %}--plane-glow: {{ pl.glow_color | default: "#ff2bd6" | escape }}; --plane-glow-size: {{ pl.glow_size | default: 10 }}px; --plane-glow-dur: {{ pl.glow_seconds | default: 2.6 }}s{%- endcapture %}
-        <a class="icon-btn plane-btn{% if pl.glow %} plane-glow{% endif %}{% if pl.color and pl.color != "" %} has-color{% endif %}" data-brand="trip" style="{{ pl_style | strip }}" href="#map" aria-label="{{ pl.label | default: 'To the globe' | escape }}" title="{{ pl.label | default: 'To the globe' | escape }}">{% include icon.html name="plane-solid" %}</a>
+        <a class="icon-btn plane-btn{% if pl.glow %} plane-glow{% endif %}{% if pl.color and pl.color != "" %} has-color{% endif %}" data-brand="trip" style="{{ pl_style | strip }}" href="{% if page.section == "travel" %}#map{% else %}/travel/#map{% endif %}" aria-label="{{ pl.label | default: 'To the globe' | escape }}" title="{{ pl.label | default: 'To the globe' | escape }}">{% include icon.html name="plane-solid" %}</a>
         {%- endif %}</div>
       {%- if site.effects.motion_toggle %}
       <button type="button" class="icon-btn motion-toggle" data-brand="theme" aria-pressed="false" aria-label="{{ site.motion_toggle_label | escape }}" title="{{ site.motion_toggle_label | escape }}">

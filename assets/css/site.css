@@ -1981,9 +1981,10 @@ main,
   box-shadow: 0 0 0 1px rgba(159, 176, 255, 0.06), 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
+/* (the cards used to blur what is behind them; with a starfield moving behind two dozen of them, Safari re-blurred them all
+   every frame and the page crawled — the card's own tint does the job) */
 .theme-night .place-card {
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--surface) 88%, #0b1026);
 }
 
 .theme-night .leaflet-tooltip.place-tip {
