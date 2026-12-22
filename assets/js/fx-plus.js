@@ -665,7 +665,10 @@
   }
 
   /* ---------- Slogan: its words light up in orange, one after another ---------- */
-  var slogan = document.querySelector('.slogan');
+  // the page's own headline — not the copy of it that the opening flies in (hello.html's .fly-motto), which comes first in
+  // the page: binding to that one left the real headline's quote mark and marker strokes undrawn whenever the opening
+  // was skipped (arriving from another page of the site)
+  var slogan = Array.prototype.filter.call(document.querySelectorAll('.slogan'), function (s) { return !s.closest('.fly-motto'); })[0] || null;
   if (slogan) {
     // quote style: the sentence arrives as plain text (with <mark> around the highlighted words),
     // so wrap each word in its own span here
@@ -709,7 +712,9 @@
       }, wait);
     };
     if (reduceMotion || !('IntersectionObserver' in window)) slogan.classList.add('is-lit', 'is-instant');
-    else if (slogan.closest('.hero.has-tunnel') && has('tunnel')) {
+    else if (root.classList.contains('hello-play')) {
+      // the opening is playing: the headline lights up once the slogan has landed on it (assets/js/hello.js)
+    } else if (slogan.closest('.hero.has-tunnel') && has('tunnel')) {
       // home, headline layout with the opening: the quote mark pops in and the highlighter strokes
       // are drawn once the slogan has landed (assets/js/hero.js says so), not behind the opening
       window.addEventListener('herolanded', function () {

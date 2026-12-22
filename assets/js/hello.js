@@ -152,6 +152,47 @@
     realSlogan.classList.remove('is-reset');
   }
 
+  /* hello → name_fx: type — the name's letters come one at a time, each fading in (name_fx_ms apart), and only then do the
+     byline, the slogan and the cue appear (name_fx_wait). It happens once, when the opening starts; scrolling before the end
+     finishes it at once, so the flight to the header is never caught mid-word. */
+  var REVEAL = 1;   // 0 while the name is still being typed → 1 once the rest may show (eased over 600 ms)
+  var typing = hello.getAttribute('data-name-fx') === 'type' && !reduce;
+  if (typing) {
+    var typeMs = parseFloat(hello.getAttribute('data-name-fx-ms')) || 170, waitRest = hello.getAttribute('data-name-fx-wait') !== 'false';
+    var chars = [];
+    for (var fi = 0; fi < flyWords.length; fi++) {
+      Array.prototype.slice.call(flyWords[fi].childNodes).forEach(function (n) {
+        if (n.nodeType !== 3) return;
+        var frag = document.createDocumentFragment(), letters = Array.from ? Array.from(n.nodeValue) : n.nodeValue.split('');
+        letters.forEach(function (c, ci) { var sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; if (fi > 0 && ci === 0) sp.setAttribute('data-word-start', ''); frag.appendChild(sp); chars.push(sp); });
+        n.parentNode.replaceChild(frag, n);
+      });
+    }
+    root.setAttribute('data-hello-fx', 'type');
+    if (waitRest) REVEAL = 0;
+    var typed = 0, typeTimer = null, revealFrom = 0;
+    var revealLoop = function () {
+      REVEAL = clamp01((performance.now() - revealFrom) / 600);
+      if (!running) render();
+      if (REVEAL < 1) requestAnimationFrame(revealLoop);
+    };
+    var finishTyping = function () {
+      if (!typing) return;
+      typing = false; clearTimeout(typeTimer);
+      for (var c = 0; c < chars.length; c++) chars[c].classList.add('on');
+      if (REVEAL < 1) { revealFrom = performance.now(); requestAnimationFrame(revealLoop); }
+    };
+    var tick = function () {
+      if (typed >= chars.length) { typeTimer = setTimeout(finishTyping, 260); return; }
+      chars[typed++].classList.add('on');
+      // a breath between the two words, as a typist would take at the space
+      var next = chars[typed];
+      typeTimer = setTimeout(tick, typeMs * (next && next.hasAttribute('data-word-start') ? 1.9 : 1));
+    };
+    typeTimer = setTimeout(tick, 700);   // once the name has slid into place
+    window.addEventListener('scroll', function endOnScroll() { if (window.scrollY > 4) { finishTyping(); window.removeEventListener('scroll', endOnScroll); } }, { passive: true });
+  }
+
   function render() {
     var sy = window.scrollY;
     var raw = clamp01(cur / D);
@@ -200,8 +241,10 @@
       fmSerif.style.opacity = String(f);
       fmSerif.style.transform = 'scale(' + (1 / R + (1 - 1 / R) * f).toFixed(4) + ')';
     }
-    if (hint) hint.style.opacity = String(Math.max(0, 1 - raw * 3));
-    if (byline) byline.style.opacity = String(Math.max(0, 1 - raw * 2.5));
+    var rv = REVEAL * REVEAL * (3 - 2 * REVEAL);
+    if (hint) hint.style.opacity = String(Math.max(0, 1 - raw * 3) * rv);
+    if (byline) byline.style.opacity = String(Math.max(0, 1 - raw * 2.5) * rv);
+    if (flyMotto) flyMotto.style.opacity = String(rv);
     root.classList.toggle('is-top', raw < 0.02);
 
     // the site's smart header (effects → smart_header) may hide the header on the way down, but not before the opening is behind us

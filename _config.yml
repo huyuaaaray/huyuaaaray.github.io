@@ -1009,6 +1009,10 @@ hello:
   ref_width: 1280                # (percent only) the screen width the sizes were set for
   name_size: 76                  # px on computers; phones cap it at 24% of the screen width
   name_tracking: -0.045          # em, letter-spacing of the name (negative = tighter)
+  name_fx: type                  # how the big name arrives: none = it slides in whole; type = its letters come one at a time, each
+                                 #   fading in like a quiet typewriter (once, when the opening starts; scrolling finishes it at once)
+  name_fx_ms: 170                # (type) ms between letters
+  name_fx_wait: true             # (type) the byline, the slogan and the scroll cue wait until the name is complete, then fade in
   name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
   name_left: 3.75                # from the left edge of the screen (% of its width with units: percent, else px)

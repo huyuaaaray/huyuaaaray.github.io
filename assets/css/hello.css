@@ -109,6 +109,12 @@ html.is-top .fly[data-hint] .dot { animation: hello-dip 4.6s ease-in-out 2s infi
 html.hello-on .fly-motto { display: block; position: fixed; left: 0; top: 0; z-index: 1001; pointer-events: none; will-change: transform; backface-visibility: hidden; animation: hello-fade-in 900ms 120ms var(--ease) both; }
 @keyframes hello-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hello-fly-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* hello → name_fx: type — the letters wait, then fade in one after another (hello.js sets .on); the slogan's own fade-in gives
+   way to the script's reveal */
+html[data-hello-fx="type"] .fly .ch { opacity: 0; transition: opacity 300ms var(--ease); }
+html[data-hello-fx="type"] .fly .ch.on { opacity: 1; }
+html[data-hello-fx="type"].landed .fly .ch { opacity: 1; transition: none; }
+html.hello-on[data-hello-fx="type"] .fly-motto { animation: none; }
 .fm-sans, .fm-serif { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; backface-visibility: hidden; }
 .fm-sans { width: var(--hello-m-sans-w, 340px); }
 .fm-serif { opacity: 0; }
