@@ -1006,12 +1006,12 @@ hello:
                                  #   sizes are px at ref_width that scale with the screen's width (within 0.75–2× for the name,
                                  #   0.8–1.8× for the motto) — so every screen, whatever its size or shape, shows the same picture
   ref_width: 1280                # (percent only) the screen width the sizes were set for
-  name_size: 107                 # px on computers; phones cap it at 24% of the screen width
-  name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
+  name_size: 86                  # px on computers; phones cap it at 24% of the screen width
+  name_tracking: -0.045          # em, letter-spacing of the name (negative = tighter)
   name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
-  name_left: 4.22                # from the left edge of the screen (% of its width with units: percent, else px)
-  name_bottom: 52.75             # from the bottom edge of the screen (% of its height with units: percent, else px)
+  name_left: 4.14                # from the left edge of the screen (% of its width with units: percent, else px)
+  name_bottom: 53                # from the bottom edge of the screen (% of its height with units: percent, else px)
   first_color: "#342e2b"         # "Yu"
   last_color: "#342e2b"           # "Hu." — the period follows it; in the header both words use title_color
   period: false                  # the period after the last name: true = Hu., false = none
@@ -1024,18 +1024,20 @@ hello:
   motto_italic: false
   motto_color: ""                # the motto's colour; "" = the theme's text colour (or grey with motto_muted)
   motto_muted: false             # true = grey instead of the text colour
-  motto_size: 23                 # px
-  motto_width: 520               # px, how wide the line may run before wrapping
+  motto_size: 21                 # px
+  motto_width: 460               # px, how wide the line may run before wrapping
   align_edges: true              # the motto's right margin and the header icons' right margin follow the name's left margin, on phones too
                                  # (then motto_x / keep_right below and phone → motto's right margin are ignored)
   motto_align: right             # the motto's lines: right (ragged left, flush with its right edge) or left
   motto_anchor: right            # the edge motto_x counts from: left or right
-  motto_x: 4.22                  # from that edge (% of the width with units: percent, else px)
+  motto_x: 4.14                  # from that edge (% of the width with units: percent, else px)
   motto_anchor_y: bottom         # the line motto_y counts from: top (from the top edge), center (from the middle, negative = up), bottom (from the bottom edge)
   motto_y: 20.88                 # that distance (% of the height with units: percent, else px)
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
   cue_style: chevron             # the scroll cue at the bottom: line (a hairline with a dot sliding down it), chevron, mouse, text,
                                  # circle, chevrons, hint (a small "scroll" line under the motto), ring, pager, pulse, none
+  cue_color: orange              # the cue's colour: "" = the text colour, orange = UF orange (the theme's --mark), or any #hex
+  cue_breathe: true              # the cue glows in and out like a breathing light (chevron, chevrons, circle, pulse, ring)
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
   once: direct                   # when the opening plays. direct = whenever someone arrives from outside (a typed address,
                                  # a bookmark, a link on another site); coming from a page of this site — the name in the corner,
@@ -1044,14 +1046,14 @@ hello:
   hide_header_until_landed: true # the header's links, icons and divider start hidden and fade in slowly as you scroll, fully there when the name lands
   keep_tabs: true                #   …except the text tabs (CV), which stay visible the whole time
   keep_icons: [scholar]          #   …and these icons (github, linkedin, scholar), which stay visible too
-  keep_right: 4.22               #   from the right edge of the screen to where that group ends at the start (% of the width with
+  keep_right: 4.14               #   from the right edge of the screen to where that group ends at the start (% of the width with
                                  #   units: percent, else px; the layout tool writes these)
   keep_gap: 18                   #   px between the kept items at the start
   keep_dy: 0                     #   px the group sits lower (negative = higher) at the start
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
   byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
   byline_color: ""               # the byline's colour; "" = the theme's muted grey
-  byline_gap: 30                 # px between the byline and the name on computers
+  byline_gap: 14                 # px between the byline and the name on computers
   byline_style: mono             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
@@ -1059,15 +1061,15 @@ hello:
     name_layout: stacked         #   stacked or inline, like name_layout above
     name_vw: 18                  #   the name is this % of the screen width per line
     name_x: 6.67                 #   from the left edge (% of the width with units: percent, else px)
-    name_bottom: 18.3            #   % of the screen height above the bottom edge
+    name_bottom: 16.8            #   % of the screen height above the bottom edge
     motto_size: 20               #   px
     motto_width: 0               #   px; 0 = the screen width minus the margins
     gap: 9                       #   px between the slogan and what sits below it
-    byline_gap: 22               #   px between the byline and the name (between / above)
+    byline_gap: 16               #   px between the byline and the name (between / above)
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
-    motto_x: 37.18               #   from the left edge (free only; % of the width with units: percent, else px)
-    motto_bottom: 72             #   % of the screen height above the bottom edge (free only)
+    motto_x: 37.44               #   from the left edge (free only; % of the width with units: percent, else px)
+    motto_bottom: 72.3           #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 
@@ -1407,6 +1409,8 @@ holidays:
   snow_amount: 0.3      # how much holiday snow there is (1 = the full amount, 0 = none)
   snow_depth: 0.4       # (snow_in_header: false only) how far down the screen it falls before it melts away (1 = all the way)
   decorations_seconds: 10   # the holiday decorations (the snowman in the corner and the like) fade away after this many seconds; 0 = they stay
+  banner_memory: tab    # once a banner is closed: tab = it stays closed in that tab only, every new tab shows it again;
+                        # day = it stays closed for the rest of the day in that browser
   new_year:         { show: true, text: "Happy New Year!", effect: fireworks }
   mlk_day:          { show: true, text: "Honoring Dr. Martin Luther King Jr. today.", effect: none }
   valentines:       { show: true, text: "Happy Valentine's Day!", effect: hearts }

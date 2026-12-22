@@ -47,8 +47,16 @@ html.dark-open .byline { color: rgba(255, 255, 255, 0.62); }
 
 /* ---- hello → cue_style: the other nudges to scroll (the default hairline-and-dot is above) ---- */
 .cue-chevron, .cue-mouse, .cue-text, .cue-circle, .cue-chevrons, .cue-hint, .cue-ring, .cue-pager, .cue-pulse { background: none; width: auto; height: auto; overflow: visible; }
-.cue-chevron i { position: static; display: block; width: 14px; height: 14px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; border-radius: 0; background: none; color: var(--text); opacity: 0.6; transform: rotate(45deg); animation: hello-chev 1.8s ease-in-out infinite; margin-bottom: 26px; }
+.cue-chevron i { position: static; display: block; width: 14px; height: 14px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; border-radius: 0; background: none; color: var(--hello-cue, var(--text)); opacity: 0.6; transform: rotate(45deg); animation: hello-chev 1.8s ease-in-out infinite; margin-bottom: 26px; }
 @keyframes hello-chev { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.35; } 50% { transform: translateY(8px) rotate(45deg); opacity: 0.8; } }
+/* hello → cue_breathe: the cue glows in and out like a breathing light, in its own colour (hello → cue_color) */
+.hello[data-cue-breathe] .cue-chevron i { border-width: 2px; animation: hello-chev-breathe 2.4s ease-in-out infinite; }
+@keyframes hello-chev-breathe {
+  0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.3; filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: translateY(6px) rotate(45deg); opacity: 1; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--hello-cue, var(--mark)) 75%, transparent)); }
+}
+.hello[data-cue-breathe] .cue-chevrons i { border-color: var(--hello-cue, var(--text)); animation-name: hello-chevs-breathe; }
+@keyframes hello-chevs-breathe { 0%, 100% { opacity: 0.15; filter: drop-shadow(0 0 0 transparent); } 40% { opacity: 1; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hello-cue, var(--mark)) 70%, transparent)); } }
 .cue-mouse i { position: static; display: block; width: 20px; height: 32px; border: 1.5px solid currentColor; border-radius: 11px; background: none; color: var(--text); opacity: 0.55; margin-bottom: 22px; animation: none; }
 .cue-mouse i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--mark); animation: hello-wheel 1.8s ease-in-out infinite; }
 .cue-mouse i { position: relative; }

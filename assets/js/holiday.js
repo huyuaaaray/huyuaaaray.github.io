@@ -181,7 +181,10 @@
   /* ---------- Banners under the header ---------- */
   function banner(id, text, group) {
     var key = 'banner-closed:' + id + ':' + today;
-    try { if (!preview && !forced && localStorage.getItem(key)) return; } catch (e) { /* ignore */ }
+    // holidays → banner_memory: tab = closing a banner is remembered for this tab only (a fresh tab shows the day's banners
+    // again); day = for the rest of the day in this browser
+    var store = H.banner_memory === 'day' ? localStorage : sessionStorage;
+    try { if (!preview && !forced && store.getItem(key)) return; } catch (e) { /* ignore */ }
     var b = document.createElement('div');
     b.className = 'holiday-banner hb-' + group;
     b.setAttribute('data-h', id);
@@ -191,7 +194,7 @@
     b.querySelector('.hb-text').textContent = text;
     b.querySelector('.hb-close').addEventListener('click', function () {
       b.classList.add('is-leaving');
-      try { localStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
+      try { store.setItem(key, '1'); } catch (e) { /* ignore */ }
       setTimeout(function () { b.remove(); }, 350);
     });
     var header = document.querySelector('.site-header');
