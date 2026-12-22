@@ -1003,7 +1003,7 @@ hello:
   name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
   name_left: 54                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
-  name_bottom: 394               # px from the bottom edge of the screen
+  name_bottom: 412               # px from the bottom edge of the screen
   first_color: "#342e2b"         # "Yu"
   last_color: "#342e2b"           # "Hu." — the period follows it; in the header both words use title_color
   period: false                  # the period after the last name: true = Hu., false = none
@@ -1024,9 +1024,9 @@ hello:
   motto_anchor: right            # the edge motto_x counts from: left or right
   motto_x: 54                    # px from that edge
   motto_anchor_y: bottom         # the line motto_y counts from: top (px from the top edge), center (px from the middle, negative = up), bottom (px from the bottom edge)
-  motto_y: 168
+  motto_y: 167
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
-  cue_style: line                # the scroll cue at the bottom: line (a hairline with a dot sliding down it), chevron, mouse, text,
+  cue_style: chevron             # the scroll cue at the bottom: line (a hairline with a dot sliding down it), chevron, mouse, text,
                                  # circle, chevrons, hint (a small "scroll" line under the motto), ring, pager, pulse, none
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
   once: direct                   # when the opening plays. direct = whenever someone arrives from outside (a typed address,
@@ -1042,7 +1042,7 @@ hello:
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
   byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
   byline_color: ""               # the byline's colour; "" = the theme's muted grey
-  byline_gap: 26                 # px between the byline and the name on computers
+  byline_gap: 23                 # px between the byline and the name on computers
   byline_style: mono             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
@@ -1057,7 +1057,7 @@ hello:
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
     motto_x: 145                 #   px from the left edge (free only)
-    motto_bottom: 72.2           #   % of the screen height above the bottom edge (free only)
+    motto_bottom: 71.5           #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 
