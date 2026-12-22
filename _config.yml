@@ -118,7 +118,7 @@ header:
   name_fx: ink          # the name in the top-left corner: ink (each letter lands like a drop of ink and soaks in;
                         # hover spreads a soft ink cloud behind it), magnet (the letters lean toward the mouse),
                         # decode (it scrambles and resolves, again on hover; needs effects → name_decode) or none
-  name_weight: 500      # the weight of the name in the top-left corner, on every page (600 = the theme's own bold; 500 a touch
+  name_weight: 400      # the weight of the name in the top-left corner, on every page (600 = the theme's own bold; 500 a touch
                         # lighter; 400 regular). The opening page's name lands in the header with this weight too.
 
 home:
@@ -1000,12 +1000,18 @@ hello:
   title_font: site               # the face the name lands with in the header: site = the header's own (Newsreader, as on every other page,
                                  # crossfading in as it lands), name = the opening's face above
   title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
+  units: percent                 # px: the position numbers below are pixels, as the layout tool gives them for one screen size
+                                 # percent: positions are % of the screen (name_left, motto_x, keep_right and the phone's name_x,
+                                 #   motto_x of its width; name_bottom, motto_y of its height), and the name, motto and byline
+                                 #   sizes are px at ref_width that scale with the screen's width (within 0.75–2× for the name,
+                                 #   0.8–1.8× for the motto) — so every screen, whatever its size or shape, shows the same picture
+  ref_width: 1280                # (percent only) the screen width the sizes were set for
   name_size: 107                 # px on computers; phones cap it at 24% of the screen width
   name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
   name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
-  name_left: 54                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
-  name_bottom: 422               # px from the bottom edge of the screen
+  name_left: 4.22                # from the left edge of the screen (% of its width with units: percent, else px)
+  name_bottom: 52.75             # from the bottom edge of the screen (% of its height with units: percent, else px)
   first_color: "#342e2b"         # "Yu"
   last_color: "#342e2b"           # "Hu." — the period follows it; in the header both words use title_color
   period: false                  # the period after the last name: true = Hu., false = none
@@ -1024,9 +1030,9 @@ hello:
                                  # (then motto_x / keep_right below and phone → motto's right margin are ignored)
   motto_align: right             # the motto's lines: right (ragged left, flush with its right edge) or left
   motto_anchor: right            # the edge motto_x counts from: left or right
-  motto_x: 54                    # px from that edge
-  motto_anchor_y: bottom         # the line motto_y counts from: top (px from the top edge), center (px from the middle, negative = up), bottom (px from the bottom edge)
-  motto_y: 167
+  motto_x: 4.22                  # from that edge (% of the width with units: percent, else px)
+  motto_anchor_y: bottom         # the line motto_y counts from: top (from the top edge), center (from the middle, negative = up), bottom (from the bottom edge)
+  motto_y: 20.88                 # that distance (% of the height with units: percent, else px)
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
   cue_style: chevron             # the scroll cue at the bottom: line (a hairline with a dot sliding down it), chevron, mouse, text,
                                  # circle, chevrons, hint (a small "scroll" line under the motto), ring, pager, pulse, none
@@ -1038,7 +1044,8 @@ hello:
   hide_header_until_landed: true # the header's links, icons and divider start hidden and fade in slowly as you scroll, fully there when the name lands
   keep_tabs: true                #   …except the text tabs (CV), which stay visible the whole time
   keep_icons: [scholar]          #   …and these icons (github, linkedin, scholar), which stay visible too
-  keep_right: 54                 #   px from the right edge of the screen to where that group ends at the start (the layout tool writes these)
+  keep_right: 4.22               #   from the right edge of the screen to where that group ends at the start (% of the width with
+                                 #   units: percent, else px; the layout tool writes these)
   keep_gap: 18                   #   px between the kept items at the start
   keep_dy: 0                     #   px the group sits lower (negative = higher) at the start
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
@@ -1048,9 +1055,10 @@ hello:
   byline_style: mono             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
+    ref_width: 390               #   (percent only) the phone width the phone sizes were set for
     name_layout: stacked         #   stacked or inline, like name_layout above
     name_vw: 18                  #   the name is this % of the screen width per line
-    name_x: 26                   #   px from the left edge
+    name_x: 6.67                 #   from the left edge (% of the width with units: percent, else px)
     name_bottom: 18.3            #   % of the screen height above the bottom edge
     motto_size: 20               #   px
     motto_width: 0               #   px; 0 = the screen width minus the margins
@@ -1058,7 +1066,7 @@ hello:
     byline_gap: 22               #   px between the byline and the name (between / above)
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
-    motto_x: 145                 #   px from the left edge (free only)
+    motto_x: 37.18               #   from the left edge (free only; % of the width with units: percent, else px)
     motto_bottom: 72             #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")

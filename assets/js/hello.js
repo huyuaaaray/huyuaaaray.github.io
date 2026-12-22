@@ -41,6 +41,7 @@
   var keepRight = hello.getAttribute('data-keep-right') === 'true';
   var keptEls = [], hiddenEls = [], KDX = [];
   var KEEP_RIGHT = hello.hasAttribute('data-keep-right-px') ? parseFloat(hello.getAttribute('data-keep-right-px')) : null;
+  var KEEP_RIGHT_PCT = hello.hasAttribute('data-keep-right-pct') ? parseFloat(hello.getAttribute('data-keep-right-pct')) : null;   // hello → units: percent
   var KEEP_GAP = parseFloat(hello.getAttribute('data-keep-gap')) || 0;
   var KEEP_DY = parseFloat(hello.getAttribute('data-keep-dy')) || 0;
   var ALIGN_EDGES = hello.getAttribute('data-align-edges') === 'true';
@@ -74,6 +75,10 @@
   // where everything starts (the invisible twins in the opening) and where it ends (the header slot, the real headline)
   function measure() {
     var sy = window.scrollY;
+    // anything in the flow between the header and the opening (a holiday banner, say) is taken off the opening's height,
+    // so what is anchored to the bottom edge stays on screen rather than sliding under it
+    var top = Math.round(hello.getBoundingClientRect().top + sy), hdr = document.querySelector('.site-header');
+    hello.style.height = top > (hdr ? hdr.offsetHeight : 0) + 1 ? 'calc(100svh - ' + top + 'px)' : '';
     root.style.setProperty('--hello-m-w', Math.round(realMotto.getBoundingClientRect().width) + 'px');
     var gp = mottoGhost.querySelector('.motto-sans');
     root.style.setProperty('--hello-m-sans-w', Math.round(gp.getBoundingClientRect().width) + 'px');
@@ -103,12 +108,11 @@
       var savedT = keptEls.map(function (el) { return el.style.transform; });
       keptEls.forEach(function (el) { el.style.transform = 'none'; });
       var rects = keptEls.map(function (el) { return el.getBoundingClientRect(); });
-      var margin = KEEP_RIGHT;
+      var margin = KEEP_RIGHT_PCT != null ? window.innerWidth * KEEP_RIGHT_PCT / 100 : KEEP_RIGHT;
       if (ALIGN_EDGES) {
         // hello → align_edges: the group ends where the motto ends — the name's left margin, measured from the right edge
-        var phone = window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
-        var mv = getComputedStyle(root).getPropertyValue(phone ? '--hello-p-name-x' : '--hello-name-left');
-        var m = parseFloat(mv); if (!isNaN(m)) margin = m;
+        // (measured off the name itself, so it holds in px and in percent alike)
+        var bn = hello.querySelector('.bigname'), m = bn ? bn.getBoundingClientRect().left : NaN; if (!isNaN(m)) margin = m;
       }
       var edge = margin == null ? headerRight.getBoundingClientRect().right : window.innerWidth - margin;
       var cursor = edge;
@@ -214,6 +218,8 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', relayout);
   window.addEventListener('load', relayout);
+  // banners come and go after load (and are closed by hand): lay out again when the body's children change
+  if ('MutationObserver' in window) new MutationObserver(function () { requestAnimationFrame(relayout); }).observe(document.body, { childList: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
   relayout();
   setTimeout(relayout, 400); setTimeout(relayout, 1200);

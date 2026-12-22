@@ -33,10 +33,11 @@ html.hello-on .hello { display: block; position: relative; height: calc(100vh - 
 .byline { position: absolute; left: var(--hello-name-left, 92px); margin: 0; color: var(--hello-by-color, var(--muted)); white-space: nowrap; }
 .byline[data-pos="above"] { bottom: calc(var(--hello-name-bottom, 80px) + var(--hello-size) * 0.9 * var(--hello-name-lines, 2) + var(--hello-by-gap, 26px)); }
 .byline[data-pos="below"] { bottom: calc(var(--hello-name-bottom, 80px) - 46px); }
-.byline[data-style="name"] { font-family: var(--hello-font); font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
-.byline[data-style="mono"] { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-.byline[data-style="sans"] { font-family: var(--sans); font-size: 14px; letter-spacing: 0.01em; }
-.byline[data-style="serif"] { font-family: var(--serif); font-style: italic; font-size: 17px; }
+/* (--hello-by-unit is 1px, or with hello → units: percent, 1px scaled with the screen's width) */
+.byline[data-style="name"] { font-family: var(--hello-font); font-size: calc(15 * var(--hello-by-unit, 1px)); letter-spacing: 0.22em; text-transform: uppercase; }
+.byline[data-style="mono"] { font-family: var(--mono); font-size: calc(12 * var(--hello-by-unit, 1px)); letter-spacing: 0.14em; text-transform: uppercase; }
+.byline[data-style="sans"] { font-family: var(--sans); font-size: calc(14 * var(--hello-by-unit, 1px)); letter-spacing: 0.01em; }
+.byline[data-style="serif"] { font-family: var(--serif); font-style: italic; font-size: calc(17 * var(--hello-by-unit, 1px)); }
 html.dark-open .byline { color: rgba(255, 255, 255, 0.62); }
 
 /* the scroll cue: a hairline at the bottom centre with a dot that keeps slipping down it */
@@ -146,12 +147,13 @@ html.dark-open.is-dark:not(.landed) .site-header .tab, html.dark-open.is-dark:no
 html.dark-open.is-dark:not(.landed) .site-header .header-divider { background: rgba(255, 255, 255, 0.25); }
 html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
 
-/* ---- dark mode: the title follows the theme's text colour; a light opening swaps its two colours for the theme's ---- */
+/* ---- dark mode: the title follows the theme's text colour; a light opening swaps its two colours for the theme's
+   (the second word takes the theme's accent only when the two words were given different colours) ---- */
 :root[data-theme="dark"] { --hello-title: var(--text); --hello-veil: #000; }
-:root[data-theme="dark"]:not(.dark-open) { --hello-first: var(--text); --hello-last: var(--accent); --hello-m-color: var(--text); }
+:root[data-theme="dark"]:not(.dark-open) { --hello-first: var(--text); --hello-last: var(--hello-last-dark, var(--accent)); --hello-m-color: var(--text); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --hello-title: var(--text); --hello-veil: #000; }
-  :root:not([data-theme="light"]):not(.dark-open) { --hello-first: var(--text); --hello-last: var(--accent); --hello-m-color: var(--text); }
+  :root:not([data-theme="light"]):not(.dark-open) { --hello-first: var(--text); --hello-last: var(--hello-last-dark, var(--accent)); --hello-m-color: var(--text); }
 }
 
 /* ---- phones and small tablets (hello → phone): the layout tool writes these values ---- */
@@ -170,8 +172,8 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   .byline[data-ppos="between"], .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-by-gap, 10px)); }
   .byline[data-ppos="below"] { bottom: calc(var(--hello-p-name-bottom, 11vh) - 34px); }
   .byline[data-ppos="none"] { display: none; }
-  .byline[data-style="mono"] { font-size: 11px; }
-  .byline[data-style="name"] { font-size: 13px; letter-spacing: 0.18em; }
+  .byline[data-style="mono"] { font-size: calc(11 * var(--hello-p-by-unit, 1px)); }
+  .byline[data-style="name"] { font-size: calc(13 * var(--hello-p-by-unit, 1px)); letter-spacing: 0.18em; }
   .cue { height: 48px; }
   html.hello-on .hello { min-height: 560px; }
 }
