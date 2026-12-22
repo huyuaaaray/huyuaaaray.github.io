@@ -118,6 +118,8 @@ header:
   name_fx: ink          # the name in the top-left corner: ink (each letter lands like a drop of ink and soaks in;
                         # hover spreads a soft ink cloud behind it), magnet (the letters lean toward the mouse),
                         # decode (it scrambles and resolves, again on hover; needs effects → name_decode) or none
+  name_weight: 500      # the weight of the name in the top-left corner, on every page (600 = the theme's own bold; 500 a touch
+                        # lighter; 400 regular). The opening page's name lands in the header with this weight too.
 
 home:
   description: "Yu Hu is a healthcare AI researcher at the University of Florida College of Medicine, focusing on trustworthy machine learning, clinical LLM evaluation, and the reliability and generalizability of AI in real-world healthcare."
@@ -1003,7 +1005,7 @@ hello:
   name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
   name_left: 54                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
-  name_bottom: 412               # px from the bottom edge of the screen
+  name_bottom: 422               # px from the bottom edge of the screen
   first_color: "#342e2b"         # "Yu"
   last_color: "#342e2b"           # "Hu." — the period follows it; in the header both words use title_color
   period: false                  # the period after the last name: true = Hu., false = none
@@ -1042,7 +1044,7 @@ hello:
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
   byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
   byline_color: ""               # the byline's colour; "" = the theme's muted grey
-  byline_gap: 23                 # px between the byline and the name on computers
+  byline_gap: 30                 # px between the byline and the name on computers
   byline_style: mono             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
@@ -1053,11 +1055,11 @@ hello:
     motto_size: 20               #   px
     motto_width: 0               #   px; 0 = the screen width minus the margins
     gap: 9                       #   px between the slogan and what sits below it
-    byline_gap: 18               #   px between the byline and the name (between / above)
+    byline_gap: 22               #   px between the byline and the name (between / above)
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
     motto_x: 145                 #   px from the left edge (free only)
-    motto_bottom: 71.5           #   % of the screen height above the bottom edge (free only)
+    motto_bottom: 72             #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 

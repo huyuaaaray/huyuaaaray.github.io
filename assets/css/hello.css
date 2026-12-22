@@ -120,7 +120,7 @@ html.hello-on .brand-home .brand-name { font-weight: var(--hello-title-weight); 
 #brandName .hu { color: var(--hello-title); }
 /* hello → title_font: site — the header keeps its own face (Newsreader, as on every other page); the flying name crossfades into it */
 html.hello-on[data-hello-title="site"] .brand-home { font-family: var(--serif); letter-spacing: -0.01em; }
-html.hello-on[data-hello-title="site"] .brand-home .brand-name { font-weight: 600; }
+html.hello-on[data-hello-title="site"] .brand-home .brand-name { font-weight: var(--brand-weight, 600); }   /* header → name_weight */
 html.hello-on[data-hello-title="site"] #brandName { text-transform: none; }
 html.hello-on #brandName { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s 320ms; }
 html.hello-on.landed #brandName { opacity: 1; visibility: visible; transition: opacity 320ms var(--ease); }

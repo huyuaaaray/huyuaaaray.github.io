@@ -7626,7 +7626,7 @@ html.scrolled[data-fx~="shrink"].theme-night .site-header {
   text-decoration: none;
   font-family: var(--serif);
   font-size: 23px;
-  font-weight: 600;
+  font-weight: var(--brand-weight, 600);   /* header → name_weight */
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color 160ms var(--ease), font-size 300ms var(--ease);
