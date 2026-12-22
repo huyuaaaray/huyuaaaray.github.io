@@ -107,7 +107,9 @@ header:
   fx_fall_on_page: true # the petals, leaves and snow also fall out of the header down over the page, like the holiday snow
                         # (not in summer; while the holiday snow is falling in December, it does this job)
   fx_fall_depth: 0.3    # how far down the screen they fall before they fade away (1 = all the way, 0.3 = 30% of the way)
-  fx_fall_amount: 0.3   # how many fall over the page (1 = the full amount), the same scale as holidays → snow_amount
+  fx_fall_amount: 0.7   # how many fall over the page (1 = the full amount), the same scale as holidays → snow_amount
+  summer_sun: false     # summer: false = no sun in the corner, just the wave; its crests throw up droplets, and with fx_fall_on_page
+                        # they fall over the page like the other seasons' petals, leaves and snow
   fx: auto              # header effect: stars (twinkling stars, a shooting star now and then), auto (changes with the season,
                         # by the date in Gainesville), spring, summer, autumn, winter, or none
   height: 56            # the header's height in px
@@ -993,15 +995,17 @@ hello:
   name_font: Bellefair           # the big name's face (a Google Font); the header's name uses it too on the home page
   name_font_query: "Bellefair"                                                     # what head.html asks Google Fonts for
   name_weight: 400               # the big name's weight
+  title_font: site               # the face the name lands with in the header: site = the header's own (Newsreader, as on every other page,
+                                 # crossfading in as it lands), name = the opening's face above
   title_weight: 400              # the weight it lands with in the header (Fraunces is variable, so it eases from one to the other)
-  name_size: 72                  # px on computers; phones cap it at 24% of the screen width
-  name_tracking: 0.18            # em, letter-spacing of the name (negative = tighter)
-  name_case: upper               # upper = YU HU (the header's name follows), normal = as written
+  name_size: 107                 # px on computers; phones cap it at 24% of the screen width
+  name_tracking: -0.02           # em, letter-spacing of the name (negative = tighter)
+  name_case: normal              # upper = YU HU (the header's name follows), normal = as written
   name_layout: inline            # stacked = Yu over Hu. on two lines; inline = Yu Hu. on one line
-  name_left: 51                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
-  name_bottom: 380               # px from the bottom edge of the screen
-  first_color: "#17161a"         # "Yu"
-  last_color: "#17161a"          # "Hu." — the period follows it; in the header both words use title_color
+  name_left: 54                  # px from the left edge of the screen (0 = flush with the edge) — the layout tool writes these
+  name_bottom: 394               # px from the bottom edge of the screen
+  first_color: "#342e2b"         # "Yu"
+  last_color: "#342e2b"           # "Hu." — the period follows it; in the header both words use title_color
   period: false                  # the period after the last name: true = Hu., false = none
   period_color: "#8a8378"        # its colour; "" = the same as last_color
   title_color: "#111111"         # the colour the name lands with in the header (dark mode uses the theme's text colour)
@@ -1010,6 +1014,7 @@ hello:
   motto_font_query: ""           # e.g. "Lora:wght@400" when motto_font is not Newsreader
   motto_weight: 400
   motto_italic: false
+  motto_color: ""                # the motto's colour; "" = the theme's text colour (or grey with motto_muted)
   motto_muted: false             # true = grey instead of the text colour
   motto_size: 23                 # px
   motto_width: 520               # px, how wide the line may run before wrapping
@@ -1017,10 +1022,12 @@ hello:
                                  # (then motto_x / keep_right below and phone → motto's right margin are ignored)
   motto_align: right             # the motto's lines: right (ragged left, flush with its right edge) or left
   motto_anchor: right            # the edge motto_x counts from: left or right
-  motto_x: 51                    # px from that edge
+  motto_x: 54                    # px from that edge
   motto_anchor_y: bottom         # the line motto_y counts from: top (px from the top edge), center (px from the middle, negative = up), bottom (px from the bottom edge)
-  motto_y: 147
+  motto_y: 168
   speed: slow                    # slow (lands after ~72% of a screen of scrolling) or fast (~46%)
+  cue_style: line                # the scroll cue at the bottom: line (a hairline with a dot sliding down it), chevron, mouse, text,
+                                 # circle, chevrons, hint (a small "scroll" line under the motto), ring, pager, pulse, none
   period_hint: true              # while you're at the top, the period dips every few seconds — a nudge to scroll
   once: direct                   # when the opening plays. direct = whenever someone arrives from outside (a typed address,
                                  # a bookmark, a link on another site); coming from a page of this site — the name in the corner,
@@ -1029,25 +1036,28 @@ hello:
   hide_header_until_landed: true # the header's links, icons and divider start hidden and fade in slowly as you scroll, fully there when the name lands
   keep_tabs: true                #   …except the text tabs (CV), which stay visible the whole time
   keep_icons: [scholar]          #   …and these icons (github, linkedin, scholar), which stay visible too
-  keep_right: 51                 #   px from the right edge of the screen to where that group ends at the start (the layout tool writes these)
+  keep_right: 54                 #   px from the right edge of the screen to where that group ends at the start (the layout tool writes these)
   keep_gap: 18                   #   px between the kept items at the start
   keep_dy: 0                     #   px the group sits lower (negative = higher) at the start
   tabs_from_right: true          #   while the others are away, what stays sits at the far right and glides back to its place as you scroll
   byline: "Data Scientist III · University of Florida College of Medicine"   # one small line under the name; "" = none
-  byline_style: name             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
+  byline_color: ""               # the byline's colour; "" = the theme's muted grey
+  byline_gap: 26                 # px between the byline and the name on computers
+  byline_style: mono             # name (the name's own face, small, spaced capitals), mono (small caps, spaced), sans (plain 14px), serif (Newsreader italic)
   byline_position: above         # above the name (like a magazine's kicker) or below it; phones put it between the slogan and the name
   phone:                         # phones and small tablets (up to 720px wide) — the layout tool writes this block for you
     name_layout: stacked         #   stacked or inline, like name_layout above
-    name_vw: 27                  #   the name is this % of the screen width per line
-    name_x: 21                   #   px from the left edge
-    name_bottom: 17.5            #   % of the screen height above the bottom edge
-    motto_size: 17               #   px
+    name_vw: 18                  #   the name is this % of the screen width per line
+    name_x: 26                   #   px from the left edge
+    name_bottom: 18.3            #   % of the screen height above the bottom edge
+    motto_size: 20               #   px
     motto_width: 0               #   px; 0 = the screen width minus the margins
-    gap: 30                      #   px between the slogan and what sits below it
+    gap: 9                       #   px between the slogan and what sits below it
+    byline_gap: 18               #   px between the byline and the name (between / above)
     byline_position: between     #   between (slogan / byline / name), above, below, none
     motto_place: free            #   stack = right above the byline and the name; free = at motto_x / motto_bottom
-    motto_x: 144                 #   px from the left edge (free only)
-    motto_bottom: 78.8           #   % of the screen height above the bottom edge (free only)
+    motto_x: 145                 #   px from the left edge (free only)
+    motto_bottom: 72.2           #   % of the screen height above the bottom edge (free only)
   dark: false                    # true = the opening is near-black and fades into the page as you scroll
                                  # (then set first_color/last_color light, e.g. "#f3f1ed" and "#8ea2ff")
 

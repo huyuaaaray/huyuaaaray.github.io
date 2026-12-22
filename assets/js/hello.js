@@ -33,6 +33,7 @@
   var slow = (hello.getAttribute('data-speed') || 'slow') !== 'fast';
   var darkOpen = hello.getAttribute('data-dark') === 'true';
   root.classList.add('hello-on');
+  root.setAttribute('data-hello-title', hello.getAttribute('data-title-font') || 'name');
   root.classList.toggle('dark-open', darkOpen);
   // hello → hide_header_until_landed / keep_tabs / keep_icons / tabs_from_right: which parts of the header stay during the opening
   var headerRight = document.querySelector('.site-header .header-right');

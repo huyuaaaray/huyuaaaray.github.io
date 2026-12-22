@@ -6,7 +6,8 @@
      header → fx          stars (twinkling stars and a shooting star now and then), auto (by the date in
                           Gainesville: Mar–May spring, Jun–Aug summer, Sep–Nov autumn, Dec–Feb winter),
                           spring, summer, autumn, winter, or none
-                          spring: cherry blossom petals · summer: a warm sun and a wave along the bottom
+                          spring: cherry blossom petals · summer: a wave along the bottom whose crests throw up droplets
+                          (and a warm sun unless header → summer_sun is false)
                           autumn: falling leaves · winter: snow that settles along the bottom edge
                           (to preview one, add ?season=winter to the address; fall works for autumn)
      effects → footer_stars   twinkling stars in the footer, and a shooting star now and then (brighter than the header's)
@@ -86,6 +87,17 @@
     });
   };
 
+  // a teardrop: a plump round head leading, a tapered tail trailing behind the way it moves (angle = direction of travel)
+  var drawDrop = function (g, x, y, r, angle, fill) {
+    g.save(); g.translate(x, y); g.rotate(angle);
+    g.fillStyle = fill;
+    g.beginPath(); g.moveTo(-2.4 * r, 0);
+    g.bezierCurveTo(-1.2 * r, -0.25 * r, -0.45 * r, -r, 0, -r);
+    g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+    g.bezierCurveTo(-0.45 * r, r, -1.2 * r, 0.25 * r, -2.4 * r, 0);
+    g.closePath(); g.fill();
+    g.restore();
+  };
   var PETALS = ['255,183,207', '255,160,190', '255,210,225', '250,140,175'];
   var makePetal = function () { return { vx: 22 + rnd() * 30, vy: 8 + rnd() * 14, sw: 1 + rnd() * 1.5, ph: rnd() * 6, amp: 18, r: rnd() * 6, spin: (rnd() - 0.5) * 3, s: 4 + rnd() * 4, c: PETALS[(rnd() * 4) | 0], f: rnd() * 6 }; };
   var paintPetal = function (g, p, t, a) {
@@ -115,21 +127,94 @@
     spring: function (host) {
       falling(host, 'sfx-spring', 34, makePetal, paintPetal, function (g, W) { var gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255, 190, 215, 0.16)'); gr.addColorStop(0.6, 'rgba(255, 190, 215, 0)'); return gr; });
     },
-    // a warm sun in the corner with slow rays, and a wave along the bottom
+    // waves along the bottom edge: several swells roll through at once, each rearing up as it passes and subsiding again —
+    // and every one that is up throws spray off its crest every which way, to fall back into the water (and, with
+    // header → fx_fall_on_page, on over the edge onto the page). No foam, no breaking: just the water heaving and the spray.
+    // A warm sun in the corner unless header → summer_sun is false.
     summer: function (host) {
-      canvasLayer(host, 'sfx-summer', function (g, W, H, t) {
+      var sun = !hdrEl || hdrEl.getAttribute('data-season-sun') !== 'false';
+      canvasLayer(host, 'sfx-summer', function (g, W, H, t, dt, S) {
         g.clearRect(0, 0, W, H);
-        var sx = W * 0.9, sy = -6, gr = g.createRadialGradient(sx, sy, 0, sx, sy, 180);
-        gr.addColorStop(0, 'rgba(255, 214, 120, 0.55)'); gr.addColorStop(0.35, 'rgba(255, 170, 80, 0.2)'); gr.addColorStop(1, 'rgba(255, 170, 80, 0)');
-        g.fillStyle = gr; g.fillRect(0, 0, W, H);
-        g.save(); g.translate(sx, sy); g.rotate(t * 0.08);
-        for (var i = 0; i < 14; i++) { g.rotate(Math.PI * 2 / 14); g.fillStyle = 'rgba(255, 190, 90, 0.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-14, 260); g.lineTo(14, 260); g.fill(); }
-        g.restore();
-        [['90, 170, 230', 0.35, 4, 1], ['60, 140, 220', 0.25, 2.5, 1.6]].forEach(function (w, k) {
+        if (sun) {
+          var sx = W * 0.9, sy = -6, gr = g.createRadialGradient(sx, sy, 0, sx, sy, 180);
+          gr.addColorStop(0, 'rgba(255, 214, 120, 0.55)'); gr.addColorStop(0.35, 'rgba(255, 170, 80, 0.2)'); gr.addColorStop(1, 'rgba(255, 170, 80, 0)');
+          g.fillStyle = gr; g.fillRect(0, 0, W, H);
+          g.save(); g.translate(sx, sy); g.rotate(t * 0.08);
+          for (var i = 0; i < 14; i++) { g.rotate(Math.PI * 2 / 14); g.fillStyle = 'rgba(255, 190, 90, 0.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-14, 260); g.lineTo(14, 260); g.fill(); }
+          g.restore();
+        }
+        S.d = S.d || []; S.swells = S.swells || [];
+        S.nextSwell = S.nextSwell == null ? 0 : S.nextSwell - dt;
+        // the water's edge at x: two slow ripples, plus every swell that is rolling through
+        var crest = function (x) {
+          var y = H - 6 - 3 * Math.sin(x / 70 + t * 0.9) - 1.5 * Math.sin(x / 27 - t * 1.4);
+          for (var i2 = 0; i2 < S.swells.length; i2++) { var sw = S.swells[i2], u = (x - sw.x) / sw.w; y -= sw.amp * sw.env * Math.exp(-2.2 * u * u); }
+          return y;
+        };
+        // the swells: as many as the water is wide (three on a phone, up to six on a wide screen), each rolling one way or the
+        // other, rearing up over a second or so and subsiding over two or three more; as soon as one has died another is born,
+        // so there are always waves up — and every wave that is up throws spray, the most at its crest, never just one at a time
+        var N = Math.max(3, Math.min(6, Math.round(W / 320))), ws = Math.min(1, W / 700);   // (narrower swells on a phone)
+        if (S.swells.length < N && S.nextSwell <= 0) {
+          S.nextSwell = 0.15 + rnd() * 0.45;
+          S.swells.push({ x: W * (0.06 + rnd() * 0.88), dir: rnd() < 0.5 ? 1 : -1, v: 45 + rnd() * 50, w: (70 + rnd() * 90) * ws, amp: (7 + rnd() * 6) * Math.sqrt(ws), age: 0, env: 0, rise: 0.8 + rnd() * 0.9, acc: 0 });
+        }
+        // how much spray the water throws a second, all the swells together. With header → fx_fall_on_page it is worked back
+        // from the page: the page wants as many droplets on it as the other seasons have petals or flakes, which takes
+        // hand.rate of them a second, and only a fraction (gain: what comes back to the water over what is thrown, both
+        // measured as smoothed rates) of the spray falls back over the edge; otherwise it simply follows header → fx_amount
+        var hand0 = root.__summerDrops, total = (20 + 8 * N) * AMOUNT;
+        S.tr = S.tr == null ? total : S.tr; S.hr = S.hr == null ? total * 0.5 : S.hr; S.corr = S.corr || 1;
+        var gain = Math.max(0.15, Math.min(0.9, S.tr > 5 ? S.hr / S.tr : 0.5));
+        if (hand0 && hand0.rate > 0) { total = Math.min(400, hand0.rate / gain); hand0.total = total; hand0.gain = gain; hand0.swells = S.swells.length; hand0.thrown = S.tr; }
+        // (the swells come and go, so what they actually throw drifts from total; a slow correction keeps it there)
+        S.corr = Math.max(0.5, Math.min(2.5, S.corr * (1 + (total - S.tr) / Math.max(1, total) * dt * 0.5)));
+        var thrown0 = 0, handed0 = 0;
+        for (var i3 = S.swells.length - 1; i3 >= 0; i3--) {
+          var sw2 = S.swells[i3]; sw2.age += dt; sw2.x += sw2.dir * sw2.v * dt;
+          var k = sw2.age / sw2.rise;
+          sw2.env = k < 1 ? Math.pow(k, 1.6) : Math.max(0, 1 - (k - 1) * 0.6);
+          if (sw2.x > W + 100 || sw2.x < -100 || (sw2.env <= 0 && k > 1)) { S.swells.splice(i3, 1); continue; }
+          // its share of the spray goes with its height (a little more than in proportion, so the crests throw most but even a
+          // low wave throws some; 0.41 is a swell's mean share over its life, so N swells together throw about total a second);
+          // off the whole crest, every direction, every speed
+          sw2.acc += total * S.corr * Math.pow(sw2.env, 1.2) / (0.41 * N) * dt;
+          while (sw2.acc >= 1) {
+            sw2.acc -= 1; thrown0++;
+            var x = sw2.x + (rnd() + rnd() - 1) * sw2.w * 0.9, ang = -Math.PI * rnd(), sp = 8 + rnd() * 110, mist = rnd() < 0.3;
+            S.d.push({ x: x, y: crest(x) + rnd() * 2, vx: Math.cos(ang) * sp + sw2.dir * 10 + (rnd() - 0.5) * 30, vy: Math.sin(ang) * sp - sw2.amp * sw2.env * 2, s: mist ? 0.45 + rnd() * 0.35 : 0.75 + rnd() * 0.95, a: mist ? 0.3 + rnd() * 0.3 : 0.5 + rnd() * 0.4, age: 0, life: 0.5 + rnd() * 1.3, tw: 80 + rnd() * 180, ph: rnd() * 6 });
+          }
+        }
+        S.tr += (thrown0 / Math.max(0.001, dt) - S.tr) * Math.min(1, dt / 4);
+        // the water: two bands under the edge, the upper one lighter, the swells heaving in both
+        var water = S.dark ? ['80, 150, 220', '50, 120, 200'] : ['90, 170, 230', '60, 140, 220'];
+        [[water[0], 0.35, 0], [water[1], 0.25, 3]].forEach(function (w) {
           g.beginPath(); g.moveTo(0, H);
-          for (var x = 0; x <= W; x += 8) g.lineTo(x, H - 3 - k * 2 - w[2] * Math.sin(x / 60 + t * w[3] + k));
+          for (var x2 = 0; x2 <= W; x2 += 6) g.lineTo(x2, crest(x2) + w[2]);
           g.lineTo(W, H); g.closePath(); g.fillStyle = 'rgba(' + w[0] + ', ' + w[1] + ')'; g.fill();
         });
+        // the spray: gravity, drag and a lot of turbulence, each drop drawn as a teardrop the way it happens to be moving
+        var dropFill = 'rgba(' + (S.dark ? '170, 215, 255' : '60, 140, 220') + ', ';
+        var hand = root.__summerDrops, hr = hand ? host.getBoundingClientRect() : null;
+        for (var j = S.d.length - 1; j >= 0; j--) {
+          var d = S.d[j];
+          d.age += dt;
+          d.vy += 150 * dt; d.vx += (rnd() - 0.5) * d.tw * dt; d.vy += (rnd() - 0.5) * d.tw * dt;
+          d.vx *= Math.pow(0.45, dt); d.x += d.vx * dt; d.y += d.vy * dt;
+          var fade = Math.max(0, 1 - d.age / d.life);
+          if (d.y > crest(d.x) + 1 && d.vy > 0 && d.age > 0.08) {
+            // back at the water: the spray carries on over the edge onto the page, as long as the page wants more
+            // (handed0 counts every drop that makes it back here, whether or not the page takes it — the page's refusal when
+            // full must not read as spray lost in the air, or the waves would throw more to make up for it)
+            handed0++;
+            if (hand && hand.count < hand.need * 2) { hand.push({ x: hr.left + d.x, y: hr.bottom - 2, vx: d.vx, vy: d.vy, s: d.s, a: d.a * fade, ph: rnd() * 6, tw: d.tw * 0.6 }); hand.count++; }
+            S.d.splice(j, 1); continue;
+          }
+          if (fade <= 0 || d.x < -6 || d.x > W + 6) { S.d.splice(j, 1); continue; }
+          drawDrop(g, d.x, d.y, d.s, Math.atan2(d.vy, d.vx), dropFill + (d.a * Math.sqrt(fade)).toFixed(2) + ')');
+        }
+        S.hr += (handed0 / Math.max(0.001, dt) - S.hr) * Math.min(1, dt / 4);
+        if (S.d.length > 700) S.d.splice(0, S.d.length - 700);
       });
     },
     // leaves tumble across in orange, rust and gold
@@ -213,7 +298,7 @@
   /* ---------- header → fx_fall_on_page: the season's petals, leaves or snow also fall over the page, from the top of the
      screen down to fx_fall_depth of it, fading out over the last third of the way — the same as the holiday snow ---------- */
   var pageFall = function (season) {
-    if (!hdrEl || !hdrEl.hasAttribute('data-season-fall') || !{ spring: 1, autumn: 1, winter: 1 }[season]) return;
+    if (!hdrEl || !hdrEl.hasAttribute('data-season-fall') || !{ spring: 1, summer: 1, autumn: 1, winter: 1 }[season]) return;
     var depth = Math.max(0.1, Math.min(1, parseFloat(hdrEl.getAttribute('data-season-fall')) || 0.4));
     var amount = Math.max(0, Math.min(1, parseFloat(hdrEl.getAttribute('data-season-fall-amount'))));
     if (!(amount > 0)) return;
@@ -222,6 +307,10 @@
     c.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(c, document.body.firstChild);
     var g = c.getContext('2d'), W = 0, H = 0, P = [], last = performance.now(), was = false;
+    // summer: no particles of its own — the header's splashes hand over the droplets that fall past the water's edge,
+    // fx_fall_amount being the share of the spray that does (so what falls on the page matches the splashes above)
+    var hand = null;
+    if (season === 'summer') { hand = root.__summerDrops = []; hand.need = 0; hand.count = 0; hand.rate = 0; hand.dwell = 2.5; }
     var make = season === 'spring' ? makePetal : season === 'autumn' ? makeLeaf
       : function () { return { s: 0.8 + rnd() * 2.2, vy: 21 + rnd() * 36, sw: 0.3 + rnd() * 0.9, ph: rnd() * 6, amp: 24, vx: 0, r: 0, spin: 0 }; };
     var paint = season === 'spring' ? paintPetal : season === 'autumn' ? paintLeaf
@@ -231,6 +320,7 @@
       W = window.innerWidth; H = window.innerHeight;
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (hand) { hand.need = Math.round(Math.min(130, Math.round((W * H) / 12000)) * amount); hand.rate = hand.need / hand.dwell; return; }   // as many as the other seasons keep on the page
       var n = Math.round(Math.min(130, Math.round((W * H) / 12000)) * amount);   // the same count as the holiday snow
       while (P.length < n) { var p = make(); p.x = rnd() * W; p.y = rnd() * H * depth; P.push(p); }
       P.length = n;
@@ -247,6 +337,24 @@
       if (++frames % 60 === 0) dark = isDark();
       g.clearRect(0, 0, W, H);
       var floor = H * depth;
+      if (hand) {
+        // the summer droplets: in from the header's edge, then on along their arcs, slowing to a drizzle's terminal speed.
+        // Each comes in at its own angle — some nearly sideways, some straight down — so they fan out every which way
+        while (hand.length) { var nd = hand.shift(); nd.age = 0; nd.vy = Math.min(nd.vy, 15 + rnd() * 50); nd.vx += (rnd() < 0.5 ? -1 : 1) * (20 + rnd() * 120) * (rnd() < 0.5 ? 1 : 0.4); P.push(nd); }
+        for (var i2 = P.length - 1; i2 >= 0; i2--) {
+          var d = P[i2];
+          d.age += dt;
+          // slower than it was (80%), and it keeps the sideways motion it came in with, losing it only slowly, plus turbulence
+          // and a sway, so each goes its own way
+          d.vy = Math.min(d.vy + 112 * dt, 120); d.vx += (rnd() - 0.5) * 1.5 * (d.tw || 60) * dt; d.vx *= Math.pow(0.82, dt); d.x += (d.vx + Math.sin(t * 1.6 + d.ph) * 10) * dt; d.y += d.vy * dt;
+          var a2 = depth >= 1 ? 1 : clamp01((floor - d.y) / (floor * 0.35));
+          if (d.y > floor + 8 || a2 <= 0 || d.x < -8 || d.x > W + 8) { hand.dwell = hand.dwell * 0.9 + d.age * 0.1; hand.rate = hand.need / Math.max(0.5, hand.dwell); P.splice(i2, 1); continue; }
+          drawDrop(g, d.x, d.y, d.s, Math.atan2(d.vy, d.vx), 'rgba(' + (dark ? '170,215,255' : '60,140,220') + ',' + (d.a * a2).toFixed(3) + ')');
+        }
+        hand.count = P.length;
+        was = true;
+        return;
+      }
       P.forEach(function (p) {
         // down a little faster than in the header, so they reach the page; drifting and turning the same way
         p.y += (season === 'winter' ? p.vy : p.vy * 2.2 + 12) * dt;

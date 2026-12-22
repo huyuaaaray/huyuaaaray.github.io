@@ -30,8 +30,8 @@ html.hello-on .hello { display: block; position: relative; height: calc(100vh - 
 .motto-ghost { position: absolute; left: var(--hello-m-left, auto); right: var(--hello-m-right, 112px); top: var(--hello-m-top, 50%); bottom: var(--hello-m-bottom, auto); width: var(--hello-m-width); transform: translateY(var(--hello-m-ty, -50%)); visibility: hidden; }
 
 /* hello → byline: one small line of who-you-are under the name; it fades as the name takes off */
-.byline { position: absolute; left: var(--hello-name-left, 92px); margin: 0; color: var(--muted); white-space: nowrap; }
-.byline[data-pos="above"] { bottom: calc(var(--hello-name-bottom, 80px) + var(--hello-size) * 0.9 * var(--hello-name-lines, 2) + 26px); }
+.byline { position: absolute; left: var(--hello-name-left, 92px); margin: 0; color: var(--hello-by-color, var(--muted)); white-space: nowrap; }
+.byline[data-pos="above"] { bottom: calc(var(--hello-name-bottom, 80px) + var(--hello-size) * 0.9 * var(--hello-name-lines, 2) + var(--hello-by-gap, 26px)); }
 .byline[data-pos="below"] { bottom: calc(var(--hello-name-bottom, 80px) - 46px); }
 .byline[data-style="name"] { font-family: var(--hello-font); font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
 .byline[data-style="mono"] { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -43,6 +43,48 @@ html.dark-open .byline { color: rgba(255, 255, 255, 0.62); }
 .cue { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1px; height: 64px; background: rgba(0, 0, 0, 0.2); background: color-mix(in srgb, var(--text) 22%, transparent); overflow: hidden; }
 .cue i { position: absolute; left: -1.5px; top: -8px; width: 4px; height: 8px; border-radius: 2px; background: var(--mark); animation: hello-cue 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 @keyframes hello-cue { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(74px); opacity: 0; } }
+
+/* ---- hello → cue_style: the other nudges to scroll (the default hairline-and-dot is above) ---- */
+.cue-chevron, .cue-mouse, .cue-text, .cue-circle, .cue-chevrons, .cue-hint, .cue-ring, .cue-pager, .cue-pulse { background: none; width: auto; height: auto; overflow: visible; }
+.cue-chevron i { position: static; display: block; width: 14px; height: 14px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; border-radius: 0; background: none; color: var(--text); opacity: 0.6; transform: rotate(45deg); animation: hello-chev 1.8s ease-in-out infinite; margin-bottom: 26px; }
+@keyframes hello-chev { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: 0.35; } 50% { transform: translateY(8px) rotate(45deg); opacity: 0.8; } }
+.cue-mouse i { position: static; display: block; width: 20px; height: 32px; border: 1.5px solid currentColor; border-radius: 11px; background: none; color: var(--text); opacity: 0.55; margin-bottom: 22px; animation: none; }
+.cue-mouse i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--mark); animation: hello-wheel 1.8s ease-in-out infinite; }
+.cue-mouse i { position: relative; }
+@keyframes hello-wheel { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(10px); opacity: 0; } 61% { transform: translateY(0); opacity: 0; } }
+.cue-text { display: flex; flex-direction: column; align-items: center; gap: 10px; bottom: 18px; }
+.cue-text span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); writing-mode: vertical-rl; }
+.cue-text i { position: relative; left: auto; top: auto; display: block; width: 1px; height: 40px; border-radius: 0; background: color-mix(in srgb, var(--text) 30%, transparent); overflow: hidden; animation: none; }
+.cue-text i::after { content: ""; position: absolute; left: 0; top: -40px; width: 1px; height: 40px; background: var(--mark); animation: hello-cue-line 2s ease-in-out infinite; }
+@keyframes hello-cue-line { to { transform: translateY(80px); } }
+.cue-circle { bottom: 22px; }
+.cue-circle i { position: relative; left: auto; top: auto; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 50%; background: none; animation: none; }
+.cue-circle i::after { content: ""; width: 9px; height: 9px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: translateY(-2px) rotate(45deg); opacity: 0.7; animation: hello-chev 1.8s ease-in-out infinite; }
+.cue-chevrons { display: flex; flex-direction: column; align-items: center; gap: 4px; bottom: 22px; }
+.cue-chevrons i { position: static; display: block; width: 12px; height: 12px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); border-radius: 0; background: none; transform: rotate(45deg); opacity: 0.2; animation: hello-chevs 1.6s ease-in-out infinite; }
+.cue-chevrons i:nth-child(2) { animation-delay: 0.2s; } .cue-chevrons i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes hello-chevs { 0%, 100% { opacity: 0.15; } 40% { opacity: 0.8; } }
+/* hint: a small "scroll" under the motto, on its side of the screen */
+.cue-hint { left: auto; right: var(--hello-m-right, 112px); bottom: calc(var(--hello-m-bottom, 147px) - 44px); transform: none; display: flex; align-items: center; gap: 10px; }
+.cue-hint span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+.cue-hint i { position: static; display: block; width: 8px; height: 8px; border-right: 1px solid var(--text); border-bottom: 1px solid var(--text); border-radius: 0; background: none; transform: translateY(-3px) rotate(45deg); opacity: 0.6; animation: hello-hint 1.8s ease-in-out infinite; }
+@keyframes hello-hint { 0%, 100% { transform: translateY(-3px) rotate(45deg); } 50% { transform: translateY(3px) rotate(45deg); } }
+.cue-ring { bottom: 20px; width: 84px; height: 84px; }
+.cue-ring svg { position: absolute; inset: 0; width: 84px; height: 84px; animation: hello-spin 14s linear infinite; }
+.cue-ring text { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; fill: var(--muted); }
+.cue-ring i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -7px 0 0 -5px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); border-radius: 0; background: none; transform: rotate(45deg); opacity: 0.7; animation: none; }
+@keyframes hello-spin { to { transform: rotate(360deg); } }
+.cue-pager { display: flex; align-items: center; gap: 12px; bottom: 28px; }
+.cue-pager span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--muted); }
+.cue-pager span:first-child { color: var(--text); }
+.cue-pager i { position: relative; left: auto; top: auto; display: block; width: 48px; height: 1px; border-radius: 0; background: color-mix(in srgb, var(--text) 25%, transparent); overflow: hidden; animation: none; }
+.cue-pager i::after { content: ""; position: absolute; left: -48px; top: 0; width: 48px; height: 1px; background: var(--text); animation: hello-pager 2.2s ease-in-out infinite; }
+@keyframes hello-pager { to { transform: translateX(96px); } }
+.cue-pulse { bottom: 28px; }
+.cue-pulse i { position: relative; left: auto; top: auto; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); animation: none; }
+.cue-pulse i::before, .cue-pulse i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--mark); animation: hello-pulse 2s ease-out infinite; }
+.cue-pulse i::after { animation-delay: 1s; }
+@keyframes hello-pulse { from { transform: scale(0.6); opacity: 0.8; } to { transform: scale(3); opacity: 0; } }
 
 /* ---- the flying copies ---- */
 .fly, .fly-motto { display: none; }
@@ -61,7 +103,9 @@ html.hello-on .fly-motto { display: block; position: fixed; left: 0; top: 0; z-i
 .fm-serif .hero-slogan { width: var(--hello-m-w, 620px); }
 /* while flying, the serif copy is plain text: no quote mark, no marker strokes */
 .fm-serif .slogan.slogan-quote::before, .fm-serif .sl-hl::before, .fm-serif .sl-hl::after { display: none !important; }
-html.landed .fly, html.landed .fly-motto { visibility: hidden; }
+html.hello-on .fly { transition: opacity 320ms var(--ease); }
+html.landed .fly { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s 320ms; animation: none; }
+html.landed .fly-motto { visibility: hidden; }
 
 /* ---- the real headline: hidden until the flying one lands on it, kept still, its effects held back until then ---- */
 html.hello-on:not(.landed) #hero .hero-slogan { visibility: hidden; }
@@ -74,8 +118,12 @@ html.hello-on .brand-home { font-family: var(--hello-font); letter-spacing: var(
 html.hello-on .brand-home .brand-name { font-weight: var(--hello-title-weight); color: var(--hello-title); }
 #brandName .w { font-style: normal; }
 #brandName .hu { color: var(--hello-title); }
-html.hello-on #brandName { visibility: hidden; }
-html.hello-on.landed #brandName { visibility: visible; }
+/* hello → title_font: site — the header keeps its own face (Newsreader, as on every other page); the flying name crossfades into it */
+html.hello-on[data-hello-title="site"] .brand-home { font-family: var(--serif); letter-spacing: -0.01em; }
+html.hello-on[data-hello-title="site"] .brand-home .brand-name { font-weight: 600; }
+html.hello-on[data-hello-title="site"] #brandName { text-transform: none; }
+html.hello-on #brandName { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s 320ms; }
+html.hello-on.landed #brandName { opacity: 1; visibility: visible; transition: opacity 320ms var(--ease); }
 
 /* hello → hide_header_until_landed: hello.js marks what stays (keep_tabs / keep_icons) with data-hello-keep and the rest with data-hello-hide.
    The hidden parts start invisible (and out of the tab order) and are faded in by the script as you scroll; the kept parts wait at the far
@@ -119,8 +167,7 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   .hello[data-p-motto="free"] .motto-ghost { left: var(--hello-p-motto-x, 24px); bottom: var(--hello-p-motto-bottom, 62vh); width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); max-width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); }
   /* the byline: between the slogan and the name, above the name, below it, or not at all */
   .byline, .byline[data-pos="above"], .byline[data-pos="below"] { left: var(--hello-p-name-x, 24px); white-space: normal; max-width: calc(100vw - 48px); bottom: auto; }
-  .byline[data-ppos="between"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + 10px); }
-  .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + 12px); }
+  .byline[data-ppos="between"], .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-by-gap, 10px)); }
   .byline[data-ppos="below"] { bottom: calc(var(--hello-p-name-bottom, 11vh) - 34px); }
   .byline[data-ppos="none"] { display: none; }
   .byline[data-style="mono"] { font-size: 11px; }
@@ -131,6 +178,6 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
 
 /* ---- reduced motion: the pieces simply swap, no flight ---- */
 @media (prefers-reduced-motion: reduce) {
-  .cue i, .fly, .fly-motto, .fly .dot { animation: none !important; }
+  .cue i, .cue i::after, .cue svg, .fly, .fly-motto, .fly .dot { animation: none !important; }
   html.hello-on .site-header { transition: none; }
 }
