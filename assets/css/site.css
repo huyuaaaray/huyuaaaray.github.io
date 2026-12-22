@@ -3642,11 +3642,21 @@ html[data-fx~="magnet"] .news li:not(.is-magnet) {
 }
 
 .holiday-banner {
-  position: relative;
-  z-index: 2;
+  position: sticky;                 /* pinned right under the header as the page scrolls (holidays → banner_pinned) */
+  top: calc(var(--hdr-h, 68px) + 1px);
+  z-index: 999;                     /* under the header, over the page */
   color: #fff;
   font-weight: 600;
   animation: banner-in 500ms var(--ease) both;
+}
+html[data-fx~="shrink"] .holiday-banner { transition: top 300ms var(--ease), transform 350ms var(--ease); }
+html.scrolled[data-fx~="shrink"] .holiday-banner { top: calc(var(--hdr-h-scrolled, 52px) + 1px); }
+html[data-fx~="smarthead"] .holiday-banner { transition: top 300ms var(--ease), transform 350ms var(--ease); }
+html.header-hidden[data-fx~="smarthead"] .holiday-banner { transform: translateY(calc(-100% - var(--hdr-h, 68px) - 8px)); }   /* hides along with the header */
+html[data-banner-pinned="false"] .holiday-banner { position: relative; top: auto; z-index: 2; transform: none; }   /* holidays → banner_pinned: false — it scrolls away with the page */
+@media (max-width: 640px) {
+  .holiday-banner { top: calc(var(--hdr-h-phone, 60px) + 1px); }
+  html.header-hidden[data-fx~="smarthead"] .holiday-banner { transform: translateY(calc(-100% - var(--hdr-h-phone, 60px) - 8px)); }
 }
 
 .holiday-banner.hb-gameday { background: linear-gradient(90deg, #0021a5, #3a52c9 45%, #fa4616); }

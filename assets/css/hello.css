@@ -145,6 +145,7 @@ html.hello-on.hide-right .site-header .header-right [data-hello-keep] { will-cha
 html.hello-on:not(.landed) .site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent !important; box-shadow: none !important; }
 html.hello-on .site-header { transition: transform 350ms var(--ease), background 400ms var(--ease), box-shadow 300ms var(--ease); }
 html.hello-on.hello-hold.header-hidden .site-header { transform: none !important; }
+html.hello-on.hello-hold.header-hidden .holiday-banner { transform: none !important; }   /* the pinned banner stays with it */
 
 /* ---- dark opening (hello → dark: true): a near-black veil under the name and slogan that fades into the page ---- */
 .veil { display: none; }
@@ -166,18 +167,18 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
 
 /* ---- phones and small tablets (hello → phone): the layout tool writes these values ---- */
 @media (max-width: 720px) {
-  .bigname, .fly { font-size: min(var(--hello-size), var(--hello-p-vw, 27vw)); line-height: 0.92; }
+  .bigname, .fly { font-size: min(var(--hello-size-base, var(--hello-size)), var(--hello-p-vw, 27vw)); line-height: 0.92; }
   .hello[data-p-layout="stacked"] .bigname .nl { display: block; height: 0; }
   .hello[data-p-layout="inline"] .bigname .nl { display: inline; }
   .bigname { left: var(--hello-p-name-x, 24px); bottom: var(--hello-p-name-bottom, 11vh); transform: translate(0, 0); }
   .motto-sans { font-size: var(--hello-p-m-size, 18px); line-height: 1.45; }
   .motto-ghost { right: auto; left: var(--hello-p-name-x, 24px); top: auto; bottom: auto; width: var(--hello-p-m-width, calc(100vw - 48px)); max-width: calc(100vw - var(--hello-p-name-x, 24px) - var(--hello-p-m-right, 24px)); transform: translate(0, 0); }
   /* motto_place: stack = right above the byline and the name; free = wherever the tool put it */
-  .hello[data-p-motto="stack"] .motto-ghost { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-gap, 30px) + var(--hello-p-by-extra, 0px)); }
+  .hello[data-p-motto="stack"] .motto-ghost { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size-base, var(--hello-size)), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-gap, 30px) + var(--hello-p-by-extra, 0px)); }
   .hello[data-p-motto="free"] .motto-ghost { left: var(--hello-p-motto-x, 24px); bottom: var(--hello-p-motto-bottom, 62vh); width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); max-width: calc(100vw - var(--hello-p-motto-x, 24px) - var(--hello-p-m-right, 24px)); }
   /* the byline: between the slogan and the name, above the name, below it, or not at all */
   .byline, .byline[data-pos="above"], .byline[data-pos="below"] { left: var(--hello-p-name-x, 24px); white-space: normal; max-width: calc(100vw - 48px); bottom: auto; }
-  .byline[data-ppos="between"], .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-by-gap, 10px)); }
+  .byline[data-ppos="between"], .byline[data-ppos="above"] { bottom: calc(var(--hello-p-name-bottom, 11vh) + min(var(--hello-size-base, var(--hello-size)), var(--hello-p-vw, 27vw)) * 0.92 * var(--hello-p-lines, 2) + var(--hello-p-by-gap, 10px)); }
   .byline[data-ppos="below"] { bottom: calc(var(--hello-p-name-bottom, 11vh) - 34px); }
   .byline[data-ppos="none"] { display: none; }
   .byline[data-style="mono"] { font-size: calc(11 * var(--hello-p-by-unit, 1px)); }
