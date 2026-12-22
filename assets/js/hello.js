@@ -79,6 +79,13 @@
     // so what is anchored to the bottom edge stays on screen rather than sliding under it
     var top = Math.round(hello.getBoundingClientRect().top + sy), hdr = document.querySelector('.site-header');
     hello.style.height = top > (hdr ? hdr.offsetHeight : 0) + 1 ? 'calc(100svh - ' + top + 'px)' : '';
+    // a safety net for small screens: a motto anchored to the bottom edge that would run up past the opening's top (under
+    // the header, or a banner) is let down just far enough to clear it
+    mottoGhost.style.bottom = '';
+    if (getComputedStyle(mottoGhost).bottom !== 'auto') {
+      var hr0 = hello.getBoundingClientRect(), mr0 = mottoGhost.getBoundingClientRect(), over = hr0.top + 6 - mr0.top;
+      if (over > 0) mottoGhost.style.bottom = Math.max(0, hr0.bottom - mr0.bottom - over) + 'px';
+    }
     root.style.setProperty('--hello-m-w', Math.round(realMotto.getBoundingClientRect().width) + 'px');
     var gp = mottoGhost.querySelector('.motto-sans');
     root.style.setProperty('--hello-m-sans-w', Math.round(gp.getBoundingClientRect().width) + 'px');

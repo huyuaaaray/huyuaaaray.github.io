@@ -10,6 +10,9 @@
 /* ---- the opening screen: one full viewport under the header ---- */
 .hello { display: none; }
 html.hello-on .hello { display: block; position: relative; height: calc(100vh - var(--hdr-h, 56px)); height: calc(100svh - var(--hdr-h, 56px)); min-height: 520px; }
+/* a short window (a laptop with the browser's bars open, a phone held sideways): the opening is simply as tall as what is left,
+   its parts being placed in proportion anyway; a floor taller than the screen would push the bottom of it out of sight */
+@media (max-height: 620px) { html.hello-on .hello { min-height: 0; } }
 /* positions are measured from the edges of the screen (the layout tool writes them), so the inner box is the whole screen */
 .hello-in { position: relative; height: 100%; }
 
@@ -185,6 +188,7 @@ html.dark-open .cue { background: rgba(255, 255, 255, 0.3); }
   .byline[data-style="name"] { font-size: calc(13 * var(--hello-p-by-unit, 1px)); letter-spacing: 0.18em; }
   .cue { height: 48px; }
   html.hello-on .hello { min-height: 560px; }
+  @media (max-height: 700px) { html.hello-on .hello { min-height: 0; } }
 }
 
 /* ---- reduced motion: the pieces simply swap, no flight ---- */
